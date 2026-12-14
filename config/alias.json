@@ -1,0 +1,31 @@
+{
+  "$comentario": "Alias manuales. Las claves se normalizan solas (minúsculas, sin tildes ni signos). pokemon: alias -> nombre Showdown. jugadores: nombre en una fuente -> id canónico del jugador (el 'id' del Sheet de jugadores). torneos: nombre -> nombre canónico. Revisa data/revisar.json: los casos 'posible_alias' traen la sugerencia lista para copiar aquí.",
+  "pokemon": {
+    "Lando-T": "Landorus-Therian",
+    "Lando-I": "Landorus",
+    "Urshifu-R": "Urshifu-Rapid-Strike",
+    "Urshifu-S": "Urshifu",
+    "Calyrex-S": "Calyrex-Shadow",
+    "Calyrex-I": "Calyrex-Ice",
+    "Ogerpon-W": "Ogerpon-Wellspring",
+    "Ogerpon-H": "Ogerpon-Hearthflame",
+    "Ogerpon-C": "Ogerpon-Cornerstone",
+    "Indeedee-F": "Indeedee-F",
+    "Tornadus-I": "Tornadus",
+    "Thundurus-I": "Thundurus",
+    "Ninetales-Alola": "Ninetales-Alola",
+    "Basculegion-M": "Basculegion",
+    "Zamazenta-C": "Zamazenta-Crowned",
+    "Zacian-C": "Zacian-Crowned",
+    "Kyurem-B": "Kyurem-Black",
+    "Kyurem-W": "Kyurem-White",
+    "Necrozma-DW": "Necrozma-Dawn-Wings",
+    "Necrozma-DM": "Necrozma-Dusk-Mane",
+    "Floette-Eternal-Mega": "Floette-Mega"
+  },
+  "jugadores": {},
+  "torneos": {
+    "Worlds 2026 San Francisco": "Pokémon World Championships 2026",
+    "Worlds 2026": "Pokémon World Championships 2026"
+  }
+}

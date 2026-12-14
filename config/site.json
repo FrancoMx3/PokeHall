@@ -1,0 +1,11 @@
+{
+  "$comentario": "Datos públicos del sitio. Cambia siteUrl si usas otro dominio (y la variable DATA_BASE_URL en GitHub).",
+  "nombre": "PokeHall",
+  "lema": "El Hall de la Fama del competitivo Pokémon",
+  "siteUrl": "https://pokehall.pages.dev",
+  "repoUrl": "https://github.com/FrancoMx3/PokeHall",
+  "solicitarPerfilUrl": "https://github.com/FrancoMx3/PokeHall/issues/new?template=solicitar-perfil.yml",
+  "ocultarPerfilUrl": "https://github.com/FrancoMx3/PokeHall/issues/new?template=ocultar-perfil.yml",
+  "reportarErrorUrl": "https://github.com/FrancoMx3/PokeHall/issues/new?template=reportar-error.yml",
+  "horasDesactualizado": 48
+}

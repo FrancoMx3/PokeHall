@@ -1,0 +1,25 @@
+{
+  "$comentario": "Formatos y regulaciones que cubre PokeHall. 'alias' sirve para detectar la regulación en nombres de torneo o pestañas; 'limitless' es el código de formato en la API de Limitless; 'desde'/'hasta' permiten deducirla por fecha.",
+  "formatos": [
+    { "id": "vgc", "nombre": "VGC", "descripcion": "Dobles oficiales (Campeonatos Pokémon)", "estilo": "dobles" },
+    { "id": "ou", "nombre": "Smogon OU", "descripcion": "Individuales OverUsed de Smogon", "estilo": "individuales" },
+    { "id": "natdex", "nombre": "National Dex OU", "descripcion": "Individuales con la Pokédex Nacional", "estilo": "individuales" }
+  ],
+  "regulaciones": [
+    { "id": "m-d", "formato": "vgc", "juego": "Champions", "nombre": "Regulación M-D", "corto": "M-D", "alias": ["M-D", "Reg M-D", "Regulation M-D", "Champions M-D", "regmd"], "limitless": "M-D", "showdown": null, "desde": "2026-12-02", "hasta": null, "actual": true },
+    { "id": "m-c", "formato": "vgc", "juego": "Champions", "nombre": "Regulación M-C", "corto": "M-C", "alias": ["M-C", "Reg M-C", "Regulation M-C", "Champions M-C", "regmc"], "limitless": "M-C", "showdown": null, "desde": "2026-09-09", "hasta": "2026-12-01" },
+    { "id": "m-b", "formato": "vgc", "juego": "Champions", "nombre": "Regulación M-B", "corto": "M-B", "alias": ["M-B", "Reg M-B", "Regulation M-B", "Champions M-B", "regmb"], "limitless": "M-B", "showdown": null, "desde": "2026-06-18", "hasta": "2026-09-08" },
+    { "id": "m-a", "formato": "vgc", "juego": "Champions", "nombre": "Regulación M-A", "corto": "M-A", "alias": ["M-A", "Reg M-A", "Regulation M-A", "Champions M-A", "regma"], "limitless": "M-A", "showdown": null, "desde": "2026-04-07", "hasta": "2026-06-17" },
+    { "id": "sv-i", "formato": "vgc", "juego": "Escarlata y Púrpura", "nombre": "Regulación I", "corto": "Reg I", "alias": ["Regulation I", "Reg I", "SV Reg I", "SVI"], "limitless": "SVI", "showdown": "gen9vgc2025regi" },
+    { "id": "sv-h", "formato": "vgc", "juego": "Escarlata y Púrpura", "nombre": "Regulación H", "corto": "Reg H", "alias": ["Regulation H", "Reg H", "SV Reg H", "SVH"], "limitless": "SVH", "showdown": "gen9vgc2024regh" },
+    { "id": "sv-g", "formato": "vgc", "juego": "Escarlata y Púrpura", "nombre": "Regulación G", "corto": "Reg G", "alias": ["Regulation G", "Reg G", "SV Reg G", "SVG"], "limitless": "SVG", "showdown": "gen9vgc2025regg" },
+    { "id": "sv-f", "formato": "vgc", "juego": "Escarlata y Púrpura", "nombre": "Regulación F", "corto": "Reg F", "alias": ["Regulation F", "Reg F", "SV Reg F", "SVF"], "limitless": "SVF", "showdown": "gen9vgc2024regf" },
+    { "id": "sv-e", "formato": "vgc", "juego": "Escarlata y Púrpura", "nombre": "Regulación E", "corto": "Reg E", "alias": ["Regulation E", "Reg E", "SVE"], "limitless": "SVE", "showdown": "gen9vgc2024rege" },
+    { "id": "sv-d", "formato": "vgc", "juego": "Escarlata y Púrpura", "nombre": "Regulación D", "corto": "Reg D", "alias": ["Regulation D", "Reg D", "VGC23"], "limitless": "VGC23", "showdown": "gen9vgc2023regd" },
+    { "id": "sv-c", "formato": "vgc", "juego": "Escarlata y Púrpura", "nombre": "Regulación C", "corto": "Reg C", "alias": ["Regulation C", "Reg C", "23S3"], "limitless": "23S3", "showdown": "gen9vgc2023regulationc" },
+    { "id": "sv-b", "formato": "vgc", "juego": "Escarlata y Púrpura", "nombre": "Regulación B", "corto": "Reg B", "alias": ["Regulation B", "Reg B", "23S2"], "limitless": "23S2", "showdown": "gen9vgc2023series2" },
+    { "id": "sv-a", "formato": "vgc", "juego": "Escarlata y Púrpura", "nombre": "Regulación A", "corto": "Reg A", "alias": ["Regulation A", "Reg A", "23S1"], "limitless": "23S1", "showdown": "gen9vgc2023series1" },
+    { "id": "gen9ou", "formato": "ou", "juego": "Escarlata y Púrpura", "nombre": "SV OU", "corto": "OU", "alias": ["gen9ou", "SV OU", "Gen 9 OU", "OU"], "limitless": null, "showdown": "gen9ou" },
+    { "id": "gen9natdex", "formato": "natdex", "juego": "Escarlata y Púrpura", "nombre": "National Dex OU", "corto": "NatDex", "alias": ["gen9nationaldex", "National Dex", "NatDex", "Nat Dex OU", "NDOU"], "limitless": null, "showdown": "gen9nationaldex" }
+  ]
+}

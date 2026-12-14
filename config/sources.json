@@ -1,0 +1,92 @@
+{
+  "$comentario": "Fuentes del recolector. Para añadir un Google Sheet basta con copiar un bloque 'google-sheets-csv' y pegar la URL de la pestaña (vale la URL de edición: se convierte sola a CSV). Ver README > 'Cómo agregar una fuente nueva'.",
+  "userAgent": "PokeHall/1.0 (+https://github.com/FrancoMx3/PokeHall)",
+  "pausaMs": 1100,
+  "maxPuesto": 5,
+  "excluirTorneos": ["video", "ladder", "showdown ladder", "season", "draft league", "tryout", "friendlies", "-"],
+  "prioridad": {
+    "$comentario": "Orden de confianza por campo: gana la primera fuente con dato. 'default' aplica a los campos no listados.",
+    "default": ["limitless", "pokepaste", "vgcpastes", "sheets"],
+    "sets": ["pokepaste", "limitless", "vgcpastes", "sheets"],
+    "fecha": ["limitless", "vgcpastes", "sheets"],
+    "jugadores": ["limitless"],
+    "jugador_nombre": ["vgcpastes", "sheets", "limitless"],
+    "pais": ["limitless", "vgcpastes", "sheets"],
+    "torneo_nombre": ["vgcpastes", "sheets", "limitless"]
+  },
+  "fuentes": [
+    {
+      "id": "vgcpastes-m-d",
+      "grupo": "vgcpastes",
+      "tipo": "google-sheets-csv",
+      "activa": true,
+      "nombre": "VGCPastes · Champions M-D",
+      "preset": "vgcpastes",
+      "url": "https://docs.google.com/spreadsheets/d/1axlwmzPA49rYkqXh7zHvAtSP-TKbM0ijGYBPRflLSWw/edit?gid=1931060032",
+      "formato": "vgc",
+      "regulacion": "m-d"
+    },
+    {
+      "id": "vgcpastes-m-c",
+      "grupo": "vgcpastes",
+      "tipo": "google-sheets-csv",
+      "activa": true,
+      "nombre": "VGCPastes · Champions M-C",
+      "preset": "vgcpastes",
+      "url": "https://docs.google.com/spreadsheets/d/1axlwmzPA49rYkqXh7zHvAtSP-TKbM0ijGYBPRflLSWw/edit?gid=2001945654",
+      "formato": "vgc",
+      "regulacion": "m-c"
+    },
+    {
+      "id": "vgcpastes-m-b",
+      "grupo": "vgcpastes",
+      "tipo": "google-sheets-csv",
+      "activa": true,
+      "nombre": "VGCPastes · Champions M-B",
+      "preset": "vgcpastes",
+      "url": "https://docs.google.com/spreadsheets/d/1axlwmzPA49rYkqXh7zHvAtSP-TKbM0ijGYBPRflLSWw/edit?gid=1458357160",
+      "formato": "vgc",
+      "regulacion": "m-b"
+    },
+    {
+      "id": "vgcpastes-m-a",
+      "grupo": "vgcpastes",
+      "tipo": "google-sheets-csv",
+      "activa": true,
+      "nombre": "VGCPastes · Champions M-A",
+      "preset": "vgcpastes",
+      "url": "https://docs.google.com/spreadsheets/d/1axlwmzPA49rYkqXh7zHvAtSP-TKbM0ijGYBPRflLSWw/edit?gid=791705272",
+      "formato": "vgc",
+      "regulacion": "m-a"
+    },
+    {
+      "id": "limitless",
+      "grupo": "limitless",
+      "tipo": "limitless",
+      "activa": true,
+      "nombre": "Limitless VGC",
+      "baseUrl": "https://play.limitlesstcg.com/api",
+      "juego": "VGC",
+      "formatos": ["M-D", "M-C", "M-B", "M-A", "SVI", "SVH", "SVG", "SVF"],
+      "incluirCustom": true,
+      "minJugadores": 64,
+      "desde": "2024-01-01",
+      "maxTorneosPorEjecucion": 60,
+      "paginaTam": 100,
+      "maxPaginas": 30
+    },
+    {
+      "id": "pokepaste",
+      "grupo": "pokepaste",
+      "tipo": "pokepaste",
+      "activa": true,
+      "nombre": "PokéPaste",
+      "maxPorEjecucion": 400
+    }
+  ],
+  "jugadores": {
+    "$comentario": "Google Sheet de perfiles (columnas: id, nombre, alias separados por ';', pais, division, twitter, youtube, twitch, bluesky, oculto). Pega aquí la URL de la pestaña cuando la tengas; mientras tanto se usa el CSV de config/jugadores.csv.",
+    "url": null,
+    "archivoLocal": "config/jugadores.csv"
+  }
+}
