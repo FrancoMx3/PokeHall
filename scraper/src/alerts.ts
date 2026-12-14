@@ -7,6 +7,9 @@ import type { Logger } from './log';
  * que su autor no ha arreglado) no se repite cada 3 horas: sigue visible en data/status.json.
  * Sin webhook configurado solo se registra en el log.
  */
+/** Novedades que se publican solas pero conviene conocer: van primero y con 🆕. */
+const NOVEDAD = new Set<string>(['regulacion_nueva', 'especie_nueva']);
+
 export async function sendAlert(opts: {
   webhook: string | undefined;
   fuentes: StatusFuente[];
@@ -27,8 +30,8 @@ export async function sendAlert(opts: {
   if (opts.nuevosRevisar.length) {
     lines.push(`🔍 ${opts.nuevosRevisar.length} caso(s) nuevo(s) para revisar (total ${opts.totalRevisar}):`);
     // Las novedades de formato (regulación o juego nuevo) van primero: son las que piden una revisión.
-    const orden = [...opts.nuevosRevisar].sort((a, b) => Number(b.tipo === 'regulacion_nueva') - Number(a.tipo === 'regulacion_nueva'));
-    for (const r of orden.slice(0, 6)) lines.push(`${r.tipo === 'regulacion_nueva' ? '🆕' : '•'} ${r.mensaje.slice(0, 220)}`);
+    const orden = [...opts.nuevosRevisar].sort((a, b) => Number(NOVEDAD.has(b.tipo)) - Number(NOVEDAD.has(a.tipo)));
+    for (const r of orden.slice(0, 6)) lines.push(`${NOVEDAD.has(r.tipo) ? '🆕' : '•'} ${r.mensaje.slice(0, 220)}`);
   }
   const description = lines.join('\n').slice(0, 3900);
   opts.log.warn(`Alerta:\n${description}`);

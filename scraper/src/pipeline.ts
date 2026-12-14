@@ -359,19 +359,35 @@ export async function runPipeline(opts: PipelineOptions) {
       detalle: {},
     });
 
-  // Especies que no reconoce la Pokédex (posible errata en la fuente).
+  // Especies que no reconoce la Pokédex: o un Pokémon recién lanzado que Showdown aún no incluye, o una
+  // errata de la fuente. Lo nuevo se publica como provisional (ver provisionalSpecies); lo demás se aparta.
+  const provisionales = new Map<string, string>();
   if (dex) {
+    const conocida = (especie: string) => Boolean(dex.species[toId(especie)]);
+    for (const [id, nombre] of provisionalSpecies(merged.equipos, conocida)) provisionales.set(id, nombre);
     const unknown = new Map<string, string[]>();
     for (const e of merged.equipos)
       for (const p of e.pokemon)
-        if (!dex.species[toId(p.especie)])
+        if (!conocida(p.especie) && !provisionales.has(toId(p.especie)))
           unknown.set(p.especie, [...(unknown.get(p.especie) ?? []), e.torneo_id]);
     // Esos equipos no se publican (romperían búsquedas y estadísticas), pero el resto sí: una errata de
     // una fuente no debe bloquear la actualización de todo el sitio.
     if (unknown.size) {
       const antes = merged.equipos.length;
-      merged.equipos = merged.equipos.filter((e) => e.pokemon.every((p) => dex.species[toId(p.especie)]));
+      merged.equipos = merged.equipos.filter((e) => e.pokemon.every((p) => conocida(p.especie) || provisionales.has(toId(p.especie))));
       log.warn(`${antes - merged.equipos.length} equipo(s) apartado(s) por especies desconocidas: ${[...unknown.keys()].join(', ')}`);
+    }
+    for (const [id, nombre] of provisionales) {
+      const es = merged.equipos.filter((e) => e.pokemon.some((p) => toId(p.especie) === id));
+      log.info(`Especie nueva aún sin datos en Showdown, publicada como provisional: ${nombre} (${es.length} equipos)`);
+      revisar.push({
+        tipo: 'especie_nueva',
+        mensaje: `Pokémon nuevo «${nombre}»: aparece en ${es.length} equipos pero Pokémon Showdown aún no lo tiene. Se publica ya (sin tipos ni sprite propio) y se completa solo cuando Showdown lo añada. Si fuera una errata, añade el alias en config/alias.json → pokemon.`,
+        torneo_id: es[0]?.torneo_id ?? null,
+        jugador: null,
+        fuentes: [],
+        detalle: { especie: nombre, torneos: [...new Set(es.map((e) => e.torneo_id))].slice(0, 5) },
+      });
     }
     for (const [especie, torneos] of unknown)
       revisar.push({
@@ -432,7 +448,7 @@ export async function runPipeline(opts: PipelineOptions) {
     enabled: opts.downloadSprites ?? true,
   });
   await writeText(join(opts.spritesDir, 'CREDITOS.txt'), SPRITES_CREDITS);
-  const dexData = buildDexData(dexCache, speciesNames, moveNames, sprites.map);
+  const dexData = buildDexData(dexCache, speciesNames, moveNames, sprites.map, provisionales);
 
   // 7) Base de datos versionada en Git.
   await writeJsonLines(join(paths.db, 'torneos.json'), merged.torneos);
@@ -568,6 +584,8 @@ export function closestSpecies(nombre: string, dex: DexLite): string | null {
   let empate = false;
   for (const [k, entry] of Object.entries(dex.species)) {
     if (Math.abs(k.length - id.length) > max) continue;
+    // «Raichu-Mega-Z» no es una errata de «Raichu-Mega-Y»: es otra forma (una mega nueva).
+    if (otraForma(nombre, entry.name)) continue;
     const d = editDistance(id, k);
     if (d > max) continue;
     if (!mejor || d < mejor.d) {
@@ -576,6 +594,39 @@ export function closestSpecies(nombre: string, dex: DexLite): string | null {
     } else if (d === mejor.d && entry.name !== mejor.name) empate = true;
   }
   return mejor && !empate ? mejor.name : null;
+}
+
+/**
+ * Dos nombres de la misma especie que solo difieren en un fragmento de una o dos letras («Mega-Y» y
+ * «Mega-Z», «Mega-X»): son formas distintas, no una errata.
+ */
+export function otraForma(a: string, b: string): boolean {
+  const ta = a.toLowerCase().split(/[-\s]+/);
+  const tb = b.toLowerCase().split(/[-\s]+/);
+  if (ta.length < 2 || ta.length !== tb.length || ta[0] !== tb[0]) return false;
+  const distintos = ta.map((t, i) => [t, tb[i]!] as const).filter(([x, y]) => x !== y);
+  return distintos.length === 1 && distintos[0]![0].length <= 2 && distintos[0]![1].length <= 2;
+}
+
+/**
+ * Especies que la Pokédex de Showdown aún no conoce pero que casi seguro son reales (un Pokémon o una
+ * mega recién lanzados): las llevan al menos 2 jugadores distintos en al menos 2 torneos distintos. Una
+ * errata de una fuente no se repite así (y las evidentes ya las corrige closestSpecies). Se publican
+ * como provisionales y, en cuanto Showdown las añade, pasan a ser normales sin hacer nada.
+ */
+export function provisionalSpecies(equipos: Equipo[], conocida: (especie: string) => boolean): Map<string, string> {
+  const vistas = new Map<string, { nombre: string; jugadores: Set<string>; torneos: Set<string> }>();
+  for (const e of equipos)
+    for (const p of e.pokemon) {
+      if (conocida(p.especie)) continue;
+      const id = toId(p.especie);
+      if (!id) continue;
+      const v = vistas.get(id) ?? { nombre: p.especie, jugadores: new Set(), torneos: new Set() };
+      v.jugadores.add(e.jugador_id);
+      v.torneos.add(e.torneo_id);
+      vistas.set(id, v);
+    }
+  return new Map([...vistas].filter(([, v]) => v.jugadores.size >= 2 && v.torneos.size >= 2).map(([id, v]) => [id, v.nombre]));
 }
 
 /**

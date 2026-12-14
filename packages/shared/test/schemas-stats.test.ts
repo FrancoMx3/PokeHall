@@ -33,7 +33,7 @@ describe('estadísticas', () => {
     expect(rilla.pct).toBe(100);
     expect(s.especies.find((e) => e.id === 'incineroar')!.titulos).toBe(1);
     expect(s.nucleos[0]!.pct).toBe(100);
-    expect(s.timeline[0]!.mes).toBe('2026-11');
+    expect(s.tendencia.puntos).toEqual([]); // 2 equipos: ningún periodo representativo
   });
 });
 

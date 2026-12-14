@@ -105,11 +105,18 @@ export function buildDexData(
   speciesNames: Iterable<string>,
   moveNames: Iterable<string>,
   sprites: DexData['sprites'],
+  /** Especies jugadas que Showdown aún no tiene (ver provisionalSpecies): id -> nombre. */
+  provisionales: Map<string, string> = new Map(),
 ): DexData {
   const species: DexData['species'] = {};
   for (const name of speciesNames) {
     const s = cache?.species[toId(name)];
     if (s) species[toId(name)] = { n: s.name, t: s.types, num: s.num, ...(s.baseStats ? { bs: s.baseStats } : {}) };
+    else if (provisionales.has(toId(name))) {
+      // Número de la especie base si es una forma nueva («Raichu-Mega-Z»), para ordenarla junto a ella.
+      const base = cache?.species[toId(name.split('-')[0])];
+      species[toId(name)] = { n: provisionales.get(toId(name))!, t: [], num: base?.num ?? 0, p: 1 };
+    }
   }
   const moves: DexData['moves'] = {};
   for (const name of moveNames) {

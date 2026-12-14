@@ -1,4 +1,4 @@
-import type { EspecieStats, MetaStats, UsoItem } from './contract';
+import type { EspecieStats, MetaStats, Muestras, UsoItem } from './contract';
 import type { Equipo } from './schemas';
 
 function top(counter: Map<string, number>, n: number): UsoItem[] {
@@ -15,6 +15,69 @@ function inc(m: Map<string, number>, k: string | null | undefined) {
 
 const round = (x: number) => Math.round(x * 1000) / 10;
 
+/** Un periodo de la evolución necesita al menos este número de equipos… */
+export const MIN_EQUIPOS_PERIODO = 10;
+/** …y al menos esta fracción de los equipos de la regulación (los restos tras un cambio de regulación no cuentan). */
+export const MIN_FRACCION_PERIODO = 0.05;
+
+/** Lunes (UTC) de la semana de una fecha YYYY-MM-DD. */
+function lunes(fecha: string): string {
+  const d = new Date(`${fecha.slice(0, 10)}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7));
+  return d.toISOString().slice(0, 10);
+}
+
+function masDias(fecha: string, dias: number): string {
+  const d = new Date(`${fecha}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + dias);
+  return d.toISOString().slice(0, 10);
+}
+
+function finDeMes(mes: string): string {
+  const [y, m] = mes.split('-').map(Number) as [number, number];
+  return new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10);
+}
+
+interface Periodo {
+  desde: string;
+  hasta: string;
+  equipos: number;
+  uso: Map<string, number>;
+}
+
+/**
+ * Evolución del uso. Elige la granularidad más fina que sea honesta: por meses si hay 3 o más meses con
+ * datos suficientes; si no (una regulación recién empezada), por semanas si hay 2 o más; si no, por
+ * meses si hay 2; y si tampoco, ninguna (la web lo explica en lugar de dibujar un punto suelto).
+ */
+export function computeTrend(equipos: Equipo[], ids: string[]): MetaStats['tendencia'] {
+  const minimo = Math.max(MIN_EQUIPOS_PERIODO, equipos.length * MIN_FRACCION_PERIODO);
+  const agrupar = (clave: (fecha: string) => string, fin: (desde: string) => string) => {
+    const m = new Map<string, Periodo>();
+    for (const e of equipos) {
+      const k = clave(e.fecha);
+      const p = m.get(k) ?? { desde: k, hasta: fin(k), equipos: 0, uso: new Map() };
+      p.equipos++;
+      for (const id of new Set(e.pokemon.map((x) => x.especie_id))) inc(p.uso, id);
+      m.set(k, p);
+    }
+    return [...m.values()].filter((p) => p.equipos >= minimo).sort((a, b) => a.desde.localeCompare(b.desde));
+  };
+  const meses = agrupar((f) => `${f.slice(0, 7)}-01`, (d) => finDeMes(d.slice(0, 7)));
+  const semanas = meses.length >= 3 ? [] : agrupar(lunes, (d) => masDias(d, 6));
+  const [unidad, elegidos]: ['mes' | 'semana', Periodo[]] =
+    meses.length >= 3 ? ['mes', meses] : semanas.length >= 2 ? ['semana', semanas] : meses.length >= 2 ? ['mes', meses] : ['mes', []];
+  return {
+    unidad,
+    puntos: elegidos.map((p) => ({
+      desde: p.desde,
+      hasta: p.hasta,
+      equipos: p.equipos,
+      uso: Object.fromEntries(ids.map((id) => [id, round((p.uso.get(id) ?? 0) / p.equipos)])),
+    })),
+  };
+}
+
 /** Estadísticas de uso de una regulación (se precalculan en el recolector). */
 export function computeMetaStats(regulacion: string, equipos: Equipo[], opts = { topEspecies: 60, topNucleos: 30 }): MetaStats {
   const total = equipos.length;
@@ -30,18 +93,20 @@ export function computeMetaStats(regulacion: string, equipos: Equipo[], opts = {
       movimientos: Map<string, number>;
       companeros: Map<string, number>;
       formas: Map<string, number>;
+      muestras: Muestras;
     }
   >();
   const pares = new Map<string, number>();
-  const porMes = new Map<string, { equipos: number; uso: Map<string, number> }>();
+  const cobertura: Muestras = { objetos: 0, habilidades: 0, teratipos: 0, movimientos: 0 };
+  let pokemon = 0;
 
   for (const e of equipos) {
     const ids = [...new Set(e.pokemon.map((p) => p.especie_id))].sort();
-    const mes = e.fecha.slice(0, 7);
-    const m = porMes.get(mes) ?? { equipos: 0, uso: new Map() };
-    m.equipos++;
-    porMes.set(mes, m);
+    const vistos = new Set<string>();
     for (const p of e.pokemon) {
+      // Una especie cuenta una vez por equipo, aunque una fuente la repita por error.
+      if (vistos.has(p.especie_id)) continue;
+      vistos.add(p.especie_id);
       const s =
         acc.get(p.especie_id) ??
         {
@@ -54,38 +119,49 @@ export function computeMetaStats(regulacion: string, equipos: Equipo[], opts = {
           movimientos: new Map(),
           companeros: new Map(),
           formas: new Map(),
+          muestras: { objetos: 0, habilidades: 0, teratipos: 0, movimientos: 0 },
         };
       s.usos++;
+      pokemon++;
       if (e.puesto === 1) s.titulos++;
+      inc(s.formas, p.especie);
+      const datos: [keyof Muestras, boolean][] = [
+        ['objetos', Boolean(p.objeto)],
+        ['habilidades', Boolean(p.habilidad)],
+        ['teratipos', Boolean(p.teratipo)],
+        ['movimientos', p.movimientos.length > 0],
+      ];
+      for (const [k, hay] of datos)
+        if (hay) {
+          s.muestras[k]++;
+          cobertura[k]++;
+        }
       inc(s.objetos, p.objeto);
       inc(s.habilidades, p.habilidad);
       inc(s.teratipos, p.teratipo);
-      inc(s.formas, p.especie);
-      for (const mv of p.movimientos) inc(s.movimientos, mv);
+      for (const mv of new Set(p.movimientos)) inc(s.movimientos, mv);
       for (const other of ids) if (other !== p.especie_id) inc(s.companeros, other);
       acc.set(p.especie_id, s);
-      inc(m.uso, p.especie_id);
     }
     for (let i = 0; i < ids.length; i++)
       for (let j = i + 1; j < ids.length; j++) inc(pares, `${ids[i]}|${ids[j]}`);
   }
 
-  const especies: EspecieStats[] = [...acc.entries()]
-    .map(([id, s]) => ({
-      id,
-      // Nombre a mostrar: la forma más usada (p. ej. "Charizard-Mega-Y" si casi siempre lleva su piedra).
-      especie: top(s.formas, 1)[0]?.n ?? s.especie,
-      usos: s.usos,
-      pct: total ? round(s.usos / total) : 0,
-      titulos: s.titulos,
-      objetos: top(s.objetos, 6),
-      habilidades: top(s.habilidades, 4),
-      teratipos: top(s.teratipos, 6),
-      movimientos: top(s.movimientos, 10),
-      companeros: top(s.companeros, 8),
-    }))
-    .sort((a, b) => b.usos - a.usos || a.id.localeCompare(b.id))
-    .slice(0, opts.topEspecies);
+  const ordenadas = [...acc.entries()].sort((a, b) => b[1].usos - a[1].usos || a[0].localeCompare(b[0]));
+  const especies: EspecieStats[] = ordenadas.slice(0, opts.topEspecies).map(([id, s]) => ({
+    id,
+    // Nombre a mostrar: la forma más usada (p. ej. "Charizard-Mega-Y" si casi siempre lleva su piedra).
+    especie: top(s.formas, 1)[0]?.n ?? s.especie,
+    usos: s.usos,
+    pct: total ? round(s.usos / total) : 0,
+    titulos: s.titulos,
+    objetos: top(s.objetos, 6),
+    habilidades: top(s.habilidades, 4),
+    teratipos: top(s.teratipos, 6),
+    movimientos: top(s.movimientos, 10),
+    companeros: top(s.companeros, 8),
+    muestras: s.muestras,
+  }));
 
   const nucleos = [...pares.entries()]
     .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
@@ -95,22 +171,25 @@ export function computeMetaStats(regulacion: string, equipos: Equipo[], opts = {
       return { a, b, usos: c, pct: total ? round(c / total) : 0 };
     });
 
-  const topIds = especies.slice(0, 12).map((s) => s.id);
-  const timeline = [...porMes.entries()]
-    .sort((a, b) => a[0].localeCompare(b[0]))
-    .map(([mes, m]) => ({
-      mes,
-      equipos: m.equipos,
-      uso: Object.fromEntries(topIds.map((id) => [id, m.equipos ? round((m.uso.get(id) ?? 0) / m.equipos) : 0])),
-    }));
-
+  const fraccion = (n: number) => (pokemon ? Math.round((n / pokemon) * 1000) / 1000 : 0);
   return {
     regulacion,
     equipos: total,
     torneos: new Set(equipos.map((e) => e.torneo_id)).size,
+    campeones: equipos.filter((e) => e.puesto === 1).length,
     especies,
     nucleos,
-    timeline,
+    uso: Object.fromEntries(ordenadas.map(([id, s]) => [id, total ? round(s.usos / total) : 0])),
+    cobertura: {
+      objetos: fraccion(cobertura.objetos),
+      habilidades: fraccion(cobertura.habilidades),
+      teratipos: fraccion(cobertura.teratipos),
+      movimientos: fraccion(cobertura.movimientos),
+    },
+    tendencia: computeTrend(
+      equipos,
+      especies.map((e) => e.id),
+    ),
   };
 }
 

@@ -5,7 +5,7 @@ import type { Division, Equipo, Jugador, Redes } from './schemas';
  * Contrato de los JSON publicados en web/public/data/ (los leen la web y el bot por URL).
  * Cambiar estos tipos es un cambio de contrato: actualiza DATA_VERSION y docs/BITACORA.md.
  */
-export const DATA_VERSION = 4;
+export const DATA_VERSION = 5;
 
 export interface RegResumen extends RegulacionDef {
   equipos: number;
@@ -110,26 +110,63 @@ export interface EspecieStats {
   teratipos: UsoItem[];
   movimientos: UsoItem[];
   companeros: UsoItem[];
+  /**
+   * Equipos de esta especie en los que la fuente publica cada dato del set (v5). Es el denominador de
+   * objetos, habilidades, teratipos y movimientos: muchas fuentes solo dan las especies, y dividir entre
+   * todos los equipos infravaloraría cada porcentaje.
+   */
+  muestras: Muestras;
+}
+
+export interface Muestras {
+  objetos: number;
+  habilidades: number;
+  teratipos: number;
+  movimientos: number;
+}
+
+/** Un periodo (mes o semana) de la evolución del uso. */
+export interface PuntoTendencia {
+  /** Primer y último día del periodo (YYYY-MM-DD). */
+  desde: string;
+  hasta: string;
+  equipos: number;
+  /** Porcentaje (0–100, un decimal) de los equipos del periodo que llevan cada especie del ranking. */
+  uso: Record<string, number>;
 }
 
 export interface MetaStats {
   regulacion: string;
   equipos: number;
   torneos: number;
+  /** Campeonatos disputados (equipos campeones: uno por torneo y división; v5). Referencia de los títulos. */
+  campeones: number;
   especies: EspecieStats[];
   nucleos: { a: string; b: string; usos: number; pct: number }[];
+  /** Uso (%) de TODAS las especies de la regulación, también las que no entran en `especies` (v5). */
+  uso: Record<string, number>;
   /**
-   * Uso mensual (YYYY-MM) de las especies más usadas. `uso[id]` es YA un porcentaje (0–100, un decimal)
-   * de los `equipos` de ese mes: no hay que volver a dividir.
+   * Fracción (0–1) de Pokémon de la regulación con cada dato del set (v5). Una sección con muy poca
+   * cobertura (teratipos en Champions, que no tiene Teracristal) no se muestra.
    */
-  timeline: { mes: string; equipos: number; uso: Record<string, number> }[];
+  cobertura: Muestras;
+  /**
+   * Evolución del uso de las especies del ranking (v5; sustituye a `timeline`). Por meses si hay al
+   * menos 3 meses representativos; si no, por semanas. Solo incluye periodos con datos suficientes
+   * (≥ 10 equipos y ≥ 5 % de la regulación): sin ellos un único torneo pequeño decidiría la línea.
+   */
+  tendencia: { unidad: 'mes' | 'semana'; puntos: PuntoTendencia[] };
 }
 
 /** [anchoLienzo, altoLienzo, x, y, ancho, alto, fotogramas] (ver DexData.sprites). */
 export type SpriteGeom = [number, number, number, number, number, number, number];
 
 export interface DexData {
-  species: Record<string, { n: string; t: string[]; num: number; bs?: Record<string, number> }>;
+  /**
+   * `p: 1` (v5): especie provisional, ya jugada en torneos pero que Pokémon Showdown aún no incluye en su
+   * Pokédex (un Pokémon o una mega recién lanzados). Sin tipos ni estadísticas hasta que Showdown la añada.
+   */
+  species: Record<string, { n: string; t: string[]; num: number; bs?: Record<string, number>; p?: 1 }>;
   moves: Record<string, { n: string; t: string; c: 'Physical' | 'Special' | 'Status' }>;
   /**
    * especie (id) -> ruta relativa de sprite animado (`a`) y estático (`s`) dentro de /sprites, y desde v4

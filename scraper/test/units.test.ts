@@ -1,10 +1,11 @@
 import { describe, expect, it, vi } from 'vitest';
 import { compileAlias, type CandidatoEquipo, type DexLite } from '@pokehall/shared';
-import { applySpeciesAliases, closestSpecies } from '../src/pipeline';
+import { applySpeciesAliases, closestSpecies, otraForma, provisionalSpecies } from '../src/pipeline';
 import { sheetCsvUrl } from '../src/config';
 import { parseDateLoose } from '../src/dates';
 import { isAllowed, parseRobots } from '../src/robots';
 import { sendAlert } from '../src/alerts';
+import { buildDexData } from '../src/dex';
 import { analyzeSprite } from '../src/sprite-meta';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -142,5 +143,45 @@ describe('geometría de sprites (caja visible y fotogramas)', () => {
   it('no adivina con archivos que no son imágenes', () => {
     expect(analyzeSprite(new Uint8Array([1, 2, 3]), 'x.gif')).toBeNull();
     expect(analyzeSprite(new Uint8Array([1, 2, 3]), 'x.png')).toBeNull();
+  });
+});
+
+describe('Pokémon nuevos (contingencia)', () => {
+  const dex = {
+    species: Object.fromEntries(
+      ['Raichu', 'Raichu-Mega-X', 'Raichu-Mega-Y', 'Urshifu-Rapid-Strike', 'Incineroar'].map((n) => [n.toLowerCase().replace(/[^a-z0-9]/g, ''), { name: n }]),
+    ),
+    megaStones: {},
+  } as unknown as DexLite;
+
+  it('una mega nueva («Mega-Z») no se «corrige» a otra que ya existe', () => {
+    expect(otraForma('Raichu-Mega-Z', 'Raichu-Mega-Y')).toBe(true);
+    expect(closestSpecies('Raichu-Mega-Z', dex)).toBeNull();
+    // Una errata de verdad en el nombre de la forma sí se corrige.
+    expect(otraForma('Urshifu-Rapid-Strke', 'Urshifu-Rapid-Strike')).toBe(false);
+    expect(closestSpecies('Urshifu-Rapid-Strke', dex)).toBe('Urshifu-Rapid-Strike');
+  });
+
+  const equipo = (jugador: string, torneo: string, especie: string) =>
+    ({ jugador_id: jugador, torneo_id: torneo, pokemon: [{ especie }, { especie: 'Incineroar' }] }) as never;
+  const conocida = (e: string) => Boolean(dex.species[e.toLowerCase().replace(/[^a-z0-9]/g, '')]);
+
+  it('se publica como provisional si la llevan 2 jugadores en 2 torneos', () => {
+    const r = provisionalSpecies([equipo('a', 't1', 'Raichu-Mega-Z'), equipo('b', 't2', 'Raichu-Mega-Z')], conocida);
+    expect([...r]).toEqual([['raichumegaz', 'Raichu-Mega-Z']]);
+  });
+
+  it('una errata aislada (un solo jugador o un solo torneo) no se publica como especie', () => {
+    expect(provisionalSpecies([equipo('a', 't1', 'Incineroaar'), equipo('a', 't2', 'Incineroaar')], conocida).size).toBe(0);
+    expect(provisionalSpecies([equipo('a', 't1', 'Incineroaar'), equipo('b', 't1', 'Incineroaar')], conocida).size).toBe(0);
+  });
+});
+
+describe('Pokédex publicada con especies provisionales', () => {
+  it('incluye la especie nueva marcada como provisional, sin tipos inventados', () => {
+    const cache = { descargado: '', moves: {}, species: { raichu: { name: 'Raichu', num: 26, types: ['Electric'] } } } as never;
+    const d = buildDexData(cache, ['Raichu', 'Raichu-Mega-Z'], [], {}, new Map([['raichumegaz', 'Raichu-Mega-Z']]));
+    expect(d.species.raichumegaz).toEqual({ n: 'Raichu-Mega-Z', t: [], num: 26, p: 1 });
+    expect(d.species.raichu!.p).toBeUndefined();
   });
 });

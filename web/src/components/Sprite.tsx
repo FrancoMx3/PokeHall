@@ -44,7 +44,8 @@ function SpriteInner({ especie, size = 64, animated = true, className = '', suel
     );
   if (!actual) return <Silhouette especie={especie} size={size} className={className} />;
   const { src, geom } = actual;
-  const pixel = src.endsWith('.png') ? 'sprite-static' : '';
+  // Solo el pixel art de gen5 se escala sin suavizado (la ilustración dex/ y los GIF, no).
+  const pixel = /(^|\/)gen5\//.test(src) ? 'sprite-static' : '';
   const img = {
     src,
     alt: especie,

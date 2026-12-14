@@ -1,13 +1,25 @@
 import type { EspecieStats, Manifest, MetaStats } from '@pokehall/shared';
 import { AnimatePresence, motion } from 'framer-motion';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
 import { Crown, IconSearch } from '../components/Icons';
 import { Sprite } from '../components/Sprite';
 import { EmptyState, ErrorState, Loading, NotFound, PageTitle } from '../components/States';
 import { TypeBadge } from '../components/TypeBadge';
 import { useI18n } from '../i18n';
-import { monthlySeries, previousRegulation, seriesDelta } from '../lib/meta-series';
+import {
+  formatShare,
+  niceMax,
+  pointsDelta,
+  previousRegulation,
+  seriesDelta,
+  MUESTRA_PEQUENA,
+  pointsPerTeam,
+  trendSeries,
+  usageIn,
+  visibleSections,
+  type PuntoSerie,
+} from '../lib/meta-series';
 import { useData } from '../lib/data';
 import { EASE } from '../lib/motion';
 import { groupRegs, juegoName, regName } from '../lib/regs';
@@ -54,7 +66,13 @@ export default function MetaPage() {
     [manifest.data, reg],
   );
   const metaAnterior = useData<MetaStats>(anterior ? `meta/${anterior.id}.json` : null).data;
-  const actualCorto = manifest.data?.regulaciones.find((r) => r.id === reg)?.corto ?? '';
+  const actual = manifest.data?.regulaciones.find((r) => r.id === reg);
+  const juegoActual = manifest.data?.juegos.find((j) => j.id === actual?.juego);
+  const comparacion = {
+    anterior: anterior ? { corto: anterior.corto, meta: metaAnterior } : null,
+    actual: actual?.corto ?? '',
+    juego: juegoActual ? juegoName(juegoActual, lang) : '',
+  };
 
   return (
     <div>
@@ -101,11 +119,14 @@ export default function MetaPage() {
       ) : (
         <>
           <p className="mb-6 text-center text-sm text-[var(--text-muted)]">
-            {t('meta.resumen', {
-              equipos: formatNumber(data.equipos, lang),
-              torneos: formatNumber(data.torneos, lang),
-            })}
+            {t('meta.nEquipos', { n: formatNumber(data.equipos, lang) })} · {t('meta.nTorneos', { n: formatNumber(data.torneos, lang) })}
           </p>
+          {data.equipos < MUESTRA_PEQUENA && (
+            <p role="note" className="mx-auto -mt-3 mb-6 max-w-xl rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] px-4 py-2.5 text-center text-sm text-[var(--text-muted)]">
+              <strong className="text-[var(--text)]">{t('meta.muestraPequena')}</strong>{' '}
+              {t('meta.muestraPequenaDetalle', { n: data.equipos, pts: formatNumber(pointsPerTeam(data.equipos), lang) })}
+            </p>
+          )}
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
             {/* Ranking de uso: una sola serie (magnitud) en un único tono dorado. */}
             <section aria-labelledby="ranking" className="panel rounded-2xl p-3 sm:p-4">
@@ -163,17 +184,7 @@ export default function MetaPage() {
                     exit={{ opacity: 0, y: -8 }}
                     transition={{ duration: 0.3 }}
                   >
-                    <SpeciesDetail
-                      e={selected}
-                      meta={data}
-                      reg={reg!}
-                      names={names}
-                      comparativa={
-                        anterior && metaAnterior
-                          ? { corto: anterior.corto, actual: actualCorto, meta: metaAnterior }
-                          : null
-                      }
-                    />
+                    <SpeciesDetail e={selected} meta={data} reg={reg!} names={names} comparacion={comparacion} />
                   </motion.div>
                 )}
               </AnimatePresence>
@@ -248,288 +259,378 @@ function Core({
   );
 }
 
+interface Comparacion {
+  /** Regulación anterior del mismo juego (null: es la primera del juego). */
+  anterior: { corto: string; meta: MetaStats | null } | null;
+  actual: string;
+  juego: string;
+}
+
+/**
+ * Ficha de un Pokémon. Tiene SIEMPRE la misma estructura, sea cual sea la especie: cabecera, tres cifras,
+ * evolución del uso y sets. Lo que no se puede calcular se explica en su sitio en lugar de desaparecer,
+ * y las secciones de sets se deciden por regulación (no por especie).
+ */
 function SpeciesDetail({
   e,
   meta,
   reg,
   names,
-  comparativa,
+  comparacion,
 }: {
   e: EspecieStats;
   meta: MetaStats;
   reg: string;
   names: Map<string, string>;
-  comparativa: { corto: string; actual: string; meta: MetaStats } | null;
+  comparacion: Comparacion;
 }) {
   const { t, lang } = useI18n();
   const dex = useDex();
   const types = typesOf(dex, e.especie);
-  const serie = useMemo(
-    // `uso` ya viene en porcentaje del mes (ver MetaStats.timeline); antes se dividía otra vez entre los
-    // equipos y la línea bajaba en los meses con más torneos aunque el uso real subiera.
-    () => monthlySeries(meta, e.id),
-    [meta, e.id],
-  );
-  const listas: [string, EspecieStats['objetos']][] = [
-    [t('meta.objetos'), e.objetos],
-    [t('meta.habilidades'), e.habilidades],
-    [t('meta.teratipos'), e.teratipos],
-    [t('meta.movimientos'), e.movimientos],
-  ];
-  const sinSets = e.habilidades.length === 0 && e.movimientos.length === 0;
+  const provisional = dex?.species[e.id]?.p === 1;
+  const serie = useMemo(() => trendSeries(meta, e.id), [meta, e.id]);
+  const secciones = visibleSections(meta);
   return (
-    <article className="panel rounded-2xl p-5" aria-label={e.especie}>
+    <article className="panel rounded-2xl p-5 sm:p-6" aria-label={e.especie}>
       <header className="flex items-center gap-4">
         {/* El disco va DETRÁS: el sprite también se posiciona para quedar por encima de él. */}
         <div className="relative isolate shrink-0">
-          <div
-            aria-hidden
-            className="absolute inset-2 -z-10 rounded-full bg-[var(--surface-sunken)]"
-          />
-          <Sprite especie={e.especie} size={96} className="relative" />
+          <div aria-hidden className="absolute inset-2 -z-10 rounded-full bg-[var(--surface-sunken)]" />
+          <Sprite especie={e.especie} size={96} suelo={0.1} className="relative" />
         </div>
         <div className="min-w-0 flex-1">
           <h2 className="ink truncate text-2xl font-bold">{e.especie}</h2>
-          <div className="mt-1 flex flex-wrap gap-1">
+          <div className="mt-1.5 flex flex-wrap items-center gap-1">
             {types.map((ty) => (
               <TypeBadge key={ty} type={ty} small />
             ))}
+            {provisional && (
+              <span className="chip !py-0.5 text-[11px]" title={t('meta.provisionalAyuda')}>
+                {t('meta.provisional')}
+              </span>
+            )}
           </div>
-          <p className="mt-2 text-sm text-[var(--text-muted)]">
-            <strong className="text-[var(--text)]">{formatNumber(e.pct, lang)}%</strong> ·{' '}
-            {t('meta.usos', { usos: e.usos, total: meta.equipos })} ·{' '}
-            {t('meta.titulos', { n: e.titulos })}
-          </p>
         </div>
       </header>
 
-      {comparativa && <Comparativa e={e} {...comparativa} />}
-      {serie.length > 1 && <Sparkline serie={serie} label={t('meta.evolucion')} />}
+      <Cifras e={e} meta={meta} comparacion={comparacion} />
 
-      <div className="mt-5 grid gap-5 sm:grid-cols-2">
-        {listas
-          .filter(([, l]) => l.length > 0)
-          .map(([titulo, lista]) => (
-            <UsageList key={titulo} titulo={titulo} lista={lista} total={e.usos} />
-          ))}
+      <section className="mt-6" aria-labelledby={`tendencia-${e.id}`}>
+        {serie.length >= 2 ? (
+          <TrendChart id={`tendencia-${e.id}`} serie={serie} unidad={meta.tendencia.unidad} />
+        ) : (
+          <TrendEmpty id={`tendencia-${e.id}`} />
+        )}
+      </section>
+
+      <div className="mt-6 -mb-5">
+        {secciones.length > 0 ? (
+          // Dos columnas que se rellenan solas: sin huecos aunque una sección tenga 1 fila y otra 6.
+          <div className="gap-x-6 sm:columns-2">
+            {secciones.map((k) => (
+              <div key={k} className="break-inside-avoid pb-5">
+                <UsageList titulo={t(`meta.${k}`)} lista={e[k]} muestras={e.muestras[k]} />
+              </div>
+            ))}
+          </div>
+        ) : (
+          <p className="rounded-xl border border-dashed border-[var(--border-strong)] px-4 py-3 text-sm text-[var(--text-muted)]">
+            {t('meta.soloEspecies')}
+          </p>
+        )}
       </div>
-      {sinSets && <p className="mt-4 text-xs text-[var(--text-faint)]">{t('meta.sinSets')}</p>}
 
-      {e.companeros.length > 0 && (
-        <section className="mt-5">
-          <h3 className="label mb-2">{t('meta.companeros')}</h3>
-          <ul className="flex flex-wrap gap-2">
-            {e.companeros.slice(0, 8).map((c) => {
-              const name = names.get(c.n) ?? dex?.species[c.n]?.n ?? c.n;
-              return (
-                <li key={c.n}>
-                  <Link
-                    to={`/buscar?reg=${reg}&pk=${e.id},${c.n}`}
-                    title={`${name}: ${Math.round((c.c / e.usos) * 100)}%`}
-                    className="flex flex-col items-center rounded-xl border border-[var(--border)] px-1.5 pb-1 transition hover:border-[var(--border-strong)]"
-                  >
-                    <Sprite especie={name} size={44} animated={false} />
-                    <span className="text-[11px] tabular-nums text-[var(--text-muted)]">
-                      {Math.round((c.c / e.usos) * 100)}%
-                    </span>
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        </section>
-      )}
+      <section className="mt-6">
+        <h3 className="label mb-2">{t('meta.companeros')}</h3>
+        <ul className="grid grid-cols-4 gap-2 sm:grid-cols-8">
+          {e.companeros.slice(0, 8).map((c) => {
+            const name = names.get(c.n) ?? dex?.species[c.n]?.n ?? c.n;
+            const pct = formatShare(c.c, e.usos);
+            return (
+              <li key={c.n}>
+                <Link
+                  to={`/buscar?reg=${reg}&pk=${e.id},${c.n}`}
+                  title={t('meta.companeroAyuda', { especie: name, pct, base: e.especie })}
+                  className="flex flex-col items-center rounded-xl border border-[var(--border)] px-1 pb-1 transition hover:border-[var(--border-strong)] hover:bg-[var(--hover)]"
+                >
+                  <Sprite especie={name} size={44} animated={false} />
+                  <span className="text-[11px] tabular-nums text-[var(--text-muted)]">{pct}%</span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
 
-      <Link
-        to={`/buscar?reg=${reg}&pk=${e.id}`}
-        className="btn btn-primary mt-6 w-full justify-center"
-      >
+      <Link to={`/buscar?reg=${reg}&pk=${e.id}`} className="btn btn-primary mt-6 w-full justify-center">
         <IconSearch size={16} /> {t('meta.verEquipos')}
       </Link>
+      <p className="mt-3 text-center text-[11px] text-[var(--text-faint)]">
+        {t('meta.base')} {t('meta.nEquipos', { n: formatNumber(meta.equipos, lang) })} ·{' '}
+        {t('meta.nTorneos', { n: formatNumber(meta.torneos, lang) })}
+      </p>
     </article>
   );
 }
 
-function UsageList({
-  titulo,
-  lista,
-  total,
-}: {
-  titulo: string;
-  lista: { n: string; c: number }[];
-  total: number;
-}) {
-  return (
-    <section>
-      <h3 className="label mb-2">{titulo}</h3>
-      <ul className="space-y-1.5">
-        {lista.slice(0, 6).map((x) => {
-          const pct = Math.round((x.c / total) * 100);
-          return (
-            <li key={x.n} className="text-sm" title={`${x.n}: ${x.c} / ${total}`}>
-              <div className="flex justify-between gap-2">
-                <span className="truncate">{x.n}</span>
-                <span className="tabular-nums text-[var(--text-muted)]">{pct}%</span>
-              </div>
-              <div className="mt-0.5 h-1 rounded-full bg-[var(--surface-sunken)]" aria-hidden>
-                <div
-                  className="h-full rounded-r-[4px] bg-[var(--bar)]"
-                  style={{ width: `${pct}%` }}
-                />
-              </div>
-            </li>
-          );
-        })}
-      </ul>
-    </section>
-  );
-}
-
-/**
- * Uso en la regulación anterior frente a la actual. Las estadísticas guardan solo las 60 especies más
- * usadas: si no aparece en la anterior, se dice eso en lugar de inventar un 0 %.
- */
-function Comparativa({
-  e,
-  corto,
-  actual,
-  meta,
-}: {
-  e: EspecieStats;
-  corto: string;
-  actual: string;
-  meta: MetaStats;
-}) {
+/** Tres cifras fijas: uso, títulos y variación frente a la regulación anterior. */
+function Cifras({ e, meta, comparacion }: { e: EspecieStats; meta: MetaStats; comparacion: Comparacion }) {
   const { t, lang } = useI18n();
-  const antes = meta.especies.find((x) => x.id === e.id)?.pct ?? null;
-  const delta = antes === null ? null : Math.round((e.pct - antes) * 10) / 10;
+  const { anterior, actual, juego } = comparacion;
+  const antes = anterior?.meta ? usageIn(anterior.meta, e.id) : null;
   return (
-    <dl className="mt-5 grid grid-cols-[1fr_auto_1fr_auto] items-center gap-x-3 rounded-xl border border-[var(--border)] px-4 py-3 text-sm">
-      <div>
-        <dt className="label !mb-0">{corto}</dt>
-        <dd className="num font-display text-lg font-semibold">
-          {antes === null ? '—' : `${formatNumber(antes, lang)}%`}
-        </dd>
-      </div>
-      <span aria-hidden className="text-[var(--text-faint)]">
-        →
-      </span>
-      <div>
-        <dt className="label !mb-0">{actual}</dt>
-        <dd className="num font-display text-lg font-semibold">{formatNumber(e.pct, lang)}%</dd>
-      </div>
-      <dd className="text-right text-[var(--text-muted)]">
-        {delta === null ? t('meta.fueraTop', { reg: corto }) : <Delta valor={delta} />}
-      </dd>
+    <dl className="mt-5 grid grid-cols-3 gap-2">
+      <Cifra etiqueta={t('meta.uso')} sub={t('meta.usos', { usos: formatNumber(e.usos, lang), total: formatNumber(meta.equipos, lang) })}>
+        {formatNumber(e.pct, lang)}
+        <span className="text-sm">%</span>
+      </Cifra>
+      <Cifra etiqueta={t('meta.titulosEtiqueta')} sub={t('meta.deCampeonatos', { n: formatNumber(meta.campeones, lang) })}>
+        {formatNumber(e.titulos, lang)}
+      </Cifra>
+      {!anterior ? (
+        <Cifra etiqueta={t('meta.variacion')} sub={t('meta.primeraDe', { juego })}>
+          <span className="text-[var(--text-faint)]">—</span>
+        </Cifra>
+      ) : antes === null ? (
+        <Cifra etiqueta={t('meta.frente', { reg: anterior.corto })} sub={'\u00a0'}>
+          <span className="skeleton inline-block h-6 w-16 rounded" />
+        </Cifra>
+      ) : (
+        <Cifra
+          etiqueta={t('meta.frente', { reg: anterior.corto })}
+          sub={`${anterior.corto} ${formatNumber(antes, lang)}% → ${actual} ${formatNumber(e.pct, lang)}%`}
+        >
+          <Delta valor={pointsDelta(antes, e.pct)} />
+        </Cifra>
+      )}
     </dl>
   );
 }
 
-/** Variación en puntos porcentuales con flecha; el signo va también en el texto (no solo en el color). */
+function Cifra({ etiqueta, sub, children }: { etiqueta: string; sub: string; children: ReactNode }) {
+  return (
+    <div className="min-w-0 rounded-xl border border-[var(--border)] bg-[var(--surface-sunken)]/40 px-3 py-2.5">
+      <dt className="label !mb-0 truncate">{etiqueta}</dt>
+      <dd className="num mt-1 font-display text-xl font-semibold leading-tight text-[var(--text-strong)]">{children}</dd>
+      <dd className="mt-0.5 line-clamp-2 text-[11px] leading-snug text-[var(--text-muted)]" title={sub}>
+        {sub}
+      </dd>
+    </div>
+  );
+}
+
+/** Variación en puntos porcentuales; el signo va en el texto y en la flecha, no solo en el color. */
 function Delta({ valor }: { valor: number }) {
   const { t, lang } = useI18n();
   const flecha = valor > 0 ? '▲' : valor < 0 ? '▼' : '=';
-  const texto = `${valor > 0 ? '+' : ''}${formatNumber(valor, lang)} ${t('meta.pts')}`;
   return (
-    <span
-      className="num whitespace-nowrap font-semibold text-[var(--text)]"
-      title={t('meta.deltaAyuda')}
-    >
-      <span aria-hidden className={valor > 0 ? 'text-[var(--accent)]' : 'text-[var(--text-faint)]'}>
+    <span className="whitespace-nowrap" title={t('meta.deltaAyuda')}>
+      <span aria-hidden className={`text-[0.7em] ${valor > 0 ? 'text-[var(--accent)]' : 'text-[var(--text-faint)]'}`}>
         {flecha}
       </span>{' '}
-      {texto}
+      {valor > 0 ? '+' : ''}
+      {formatNumber(valor, lang)}
+      <span className="text-sm font-medium text-[var(--text-muted)]"> {t('meta.pts')}</span>
     </span>
   );
 }
 
-/** Uso mensual: línea fina de 2 px, un solo tono, con tooltip por punto (zona de hover ampliada). */
-function Sparkline({
-  serie,
-  label,
-}: {
-  serie: { mes: string; pct: number; equipos: number }[];
-  label: string;
-}) {
+const ALTO_GRAFICO = 'h-36';
+
+function useEtiquetas(unidad: 'mes' | 'semana') {
+  const { t, lang } = useI18n();
+  return {
+    corta: (p: PuntoSerie) =>
+      unidad === 'mes'
+        ? formatDate(p.desde, lang, { month: 'short', year: '2-digit' })
+        : formatDate(p.desde, lang, { day: 'numeric', month: 'short' }),
+    larga: (p: PuntoSerie) =>
+      unidad === 'mes'
+        ? formatDate(p.desde, lang, { month: 'long', year: 'numeric' })
+        : t('meta.semanaDel', { fecha: formatDate(p.desde, lang, { day: 'numeric', month: 'short' }) }),
+  };
+}
+
+/**
+ * Evolución del uso: una serie, línea de 2 px, eje desde 0 con valores redondos, rejilla discreta, punto
+ * por periodo y lectura al pasar el ratón (o tocar). La tabla equivalente queda para lectores de pantalla.
+ */
+function TrendChart({ id, serie, unidad }: { id: string; serie: PuntoSerie[]; unidad: 'mes' | 'semana' }) {
   const { t, lang } = useI18n();
   const [hover, setHover] = useState<number | null>(null);
+  const etiquetas = useEtiquetas(unidad);
+  const tope = niceMax(serie.map((s) => s.pct));
+  const n = serie.length;
+  const x = (i: number) => (n === 1 ? 50 : (i / (n - 1)) * 100);
+  const y = (v: number) => 100 - (v / tope) * 100;
   const delta = seriesDelta(serie);
-  const W = 320;
-  const H = 64;
-  const P = 6;
-  const max = Math.max(10, ...serie.map((s) => s.pct));
-  const x = (i: number) => P + (i * (W - 2 * P)) / (serie.length - 1);
-  const y = (v: number) => H - P - (v / max) * (H - 2 * P);
-  const points = serie.map((s, i) => `${x(i)},${y(s.pct)}`).join(' ');
-  const h = hover !== null ? serie[hover]! : null;
-  const mes = (m: string) => formatDate(`${m}-15`, lang, { month: 'short', year: '2-digit' });
+  const activo = hover !== null ? serie[hover]! : null;
+  const mostrarEtiqueta = (i: number) => n <= 6 || i === 0 || i === n - 1 || i === Math.floor((n - 1) / 2);
   return (
-    <figure className="mt-5">
-      <figcaption className="label mb-1 flex justify-between">
-        <span>{label}</span>
-        <span className="normal-case tracking-normal text-[var(--text-muted)]">
-          {h ? (
-            `${mes(h.mes)} · ${formatNumber(h.pct, lang)}% · ${t('meta.equiposMes', { n: h.equipos })}`
+    <figure>
+      <figcaption className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+        <h3 id={id} className="label !mb-0">
+          {t('meta.tendencia')}{' '}
+          <span className="normal-case tracking-normal text-[var(--text-faint)]">
+            · {t(unidad === 'mes' ? 'meta.porMes' : 'meta.porSemana')}
+          </span>
+        </h3>
+        <span className="min-h-[1.25rem] text-xs text-[var(--text-muted)]" aria-live="polite">
+          {activo ? (
+            <>
+              <strong className="text-[var(--text)]">{etiquetas.larga(activo)}</strong> · {formatNumber(activo.pct, lang)}% ·{' '}
+              {t('meta.equiposPeriodo', { n: formatNumber(activo.equipos, lang) })}
+            </>
           ) : delta !== null ? (
             <>
-              <Delta valor={delta} /> {t('meta.desde', { mes: mes(serie[0]!.mes) })}
+              <Delta valor={delta} /> {t('meta.desde', { periodo: etiquetas.corta(serie[0]!) })}
             </>
-          ) : (
-            ''
-          )}
+          ) : null}
         </span>
       </figcaption>
-      <svg
-        viewBox={`0 0 ${W} ${H}`}
-        className="h-16 w-full overflow-visible"
-        role="img"
-        aria-label={serie.map((s) => `${mes(s.mes)}: ${Math.round(s.pct)}%`).join(', ')}
-        onMouseLeave={() => setHover(null)}
-      >
-        <line x1={P} x2={W - P} y1={H - P} y2={H - P} stroke="var(--border)" strokeWidth={1} />
-        <polyline
-          points={points}
-          fill="none"
-          stroke="var(--bar)"
-          strokeWidth={2}
-          strokeLinejoin="round"
-          strokeLinecap="round"
-        />
-        {serie.map((s, i) => (
-          <g key={s.mes}>
-            {hover === i && (
-              <line
-                x1={x(i)}
-                x2={x(i)}
-                y1={P}
-                y2={H - P}
-                stroke="var(--border-strong)"
-                strokeDasharray="2 3"
-              />
-            )}
-            <circle
-              cx={x(i)}
-              cy={y(s.pct)}
-              r={hover === i || i === serie.length - 1 ? 4 : 0}
-              fill="var(--bar)"
-              stroke="var(--surface-strong)"
+
+      <div className={`relative mt-3 ${ALTO_GRAFICO}`} aria-hidden>
+        <div className="absolute inset-y-2 left-10 right-3">
+          {[tope, tope / 2, 0].map((v) => (
+            <div
+              key={v}
+              className={`absolute inset-x-0 border-t ${v === 0 ? 'border-[var(--border-strong)]' : 'border-dashed border-[var(--border)]'}`}
+              style={{ top: `${y(v)}%` }}
+            >
+              <span className="absolute right-full mr-2 -translate-y-1/2 text-[10px] tabular-nums text-[var(--text-faint)]">
+                {formatNumber(v, lang)}%
+              </span>
+            </div>
+          ))}
+          <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 h-full w-full overflow-visible">
+            <polyline
+              points={serie.map((s, i) => `${x(i)},${y(s.pct)}`).join(' ')}
+              fill="none"
+              stroke="var(--bar)"
               strokeWidth={2}
+              strokeLinejoin="round"
+              strokeLinecap="round"
+              vectorEffect="non-scaling-stroke"
             />
-            <rect
-              x={x(i) - (W - 2 * P) / (serie.length - 1) / 2}
-              y={0}
-              width={(W - 2 * P) / (serie.length - 1)}
-              height={H}
-              fill="transparent"
+          </svg>
+          {activo && hover !== null && (
+            <div className="absolute inset-y-0 border-l border-dashed border-[var(--border-strong)]" style={{ left: `${x(hover)}%` }} />
+          )}
+          {serie.map((s, i) => (
+            <span
+              key={s.desde}
+              className="absolute rounded-full bg-[var(--bar)] ring-2 ring-[var(--surface)] transition-[width,height]"
+              style={{
+                left: `${x(i)}%`,
+                top: `${y(s.pct)}%`,
+                width: hover === i ? 12 : 8,
+                height: hover === i ? 12 : 8,
+                transform: 'translate(-50%, -50%)',
+              }}
+            />
+          ))}
+          {/* Zonas de lectura más anchas que los puntos (ratón y táctil). */}
+          {serie.map((s, i) => (
+            <span
+              key={`zona-${s.desde}`}
+              className="absolute inset-y-0 cursor-crosshair"
+              style={{ left: `${x(i) - 50 / Math.max(1, n - 1)}%`, width: `${100 / Math.max(1, n - 1)}%` }}
               onMouseEnter={() => setHover(i)}
+              onMouseLeave={() => setHover(null)}
+              onClick={() => setHover((h) => (h === i ? null : i))}
             />
-          </g>
-        ))}
-      </svg>
-      <div className="flex justify-between text-[10px] text-[var(--text-faint)]">
-        <span>{mes(serie[0]!.mes)}</span>
-        <span>{mes(serie[serie.length - 1]!.mes)}</span>
+          ))}
+        </div>
       </div>
+      <div className="relative ml-10 mr-3 mt-1 h-4 text-[10px] text-[var(--text-faint)]" aria-hidden>
+        {serie.map((s, i) =>
+          mostrarEtiqueta(i) ? (
+            <span
+              key={s.desde}
+              className="absolute whitespace-nowrap"
+              style={{ left: `${x(i)}%`, transform: i === 0 ? 'none' : i === n - 1 ? 'translateX(-100%)' : 'translateX(-50%)' }}
+            >
+              {etiquetas.corta(s)}
+            </span>
+          ) : null,
+        )}
+      </div>
+      <table className="sr-only">
+        <caption>{t('meta.tendencia')}</caption>
+        <thead>
+          <tr>
+            <th scope="col">{t(unidad === 'mes' ? 'meta.periodoMes' : 'meta.periodoSemana')}</th>
+            <th scope="col">{t('meta.uso')}</th>
+            <th scope="col">{t('meta.equiposColumna')}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {serie.map((s) => (
+            <tr key={s.desde}>
+              <td>{etiquetas.larga(s)}</td>
+              <td>{formatNumber(s.pct, lang)}%</td>
+              <td>{s.equipos}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </figure>
+  );
+}
+
+/** Mismo hueco que el gráfico, con la explicación de por qué aún no hay evolución. */
+function TrendEmpty({ id }: { id: string }) {
+  const { t } = useI18n();
+  return (
+    <figure>
+      <figcaption className="flex min-h-[1.25rem] items-baseline">
+        <h3 id={id} className="label !mb-0">
+          {t('meta.tendencia')}
+        </h3>
+      </figcaption>
+      <div
+        className={`mt-3 grid ${ALTO_GRAFICO} place-items-center rounded-xl border border-dashed border-[var(--border-strong)] px-6 text-center text-sm text-[var(--text-muted)]`}
+      >
+        <p className="max-w-sm text-balance">{t('meta.sinTendencia')}</p>
+      </div>
+      <div className="mt-1 h-4" />
+    </figure>
+  );
+}
+
+/** Lista de uso de un dato del set; el porcentaje es sobre los sets que publican ese dato. */
+function UsageList({ titulo, lista, muestras }: { titulo: string; lista: { n: string; c: number }[]; muestras: number }) {
+  const { t, lang } = useI18n();
+  return (
+    <section>
+      <div className="mb-2 flex items-baseline justify-between gap-2">
+        <h3 className="label !mb-0">{titulo}</h3>
+        {muestras > 0 && (
+          <span className="text-[11px] text-[var(--text-faint)]" title={t('meta.muestrasAyuda')}>
+            {t('meta.deSets', { n: formatNumber(muestras, lang) })}
+          </span>
+        )}
+      </div>
+      {muestras === 0 ? (
+        <p className="text-sm text-[var(--text-faint)]">{t('meta.sinDatoEspecie')}</p>
+      ) : (
+        <ul className="space-y-1.5">
+          {lista.slice(0, 6).map((x) => {
+            const pct = formatShare(x.c, muestras);
+            return (
+              <li key={x.n} className="text-sm" title={`${x.n}: ${x.c} / ${muestras}`}>
+                <div className="flex justify-between gap-2">
+                  <span className="truncate">{x.n}</span>
+                  <span className="tabular-nums text-[var(--text-muted)]">{pct}%</span>
+                </div>
+                <div className="mt-0.5 h-1 rounded-full bg-[var(--surface-sunken)]" aria-hidden>
+                  <div className="h-full rounded-r-[4px] bg-[var(--bar)]" style={{ width: `${Math.max(1, (x.c / muestras) * 100)}%` }} />
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </section>
   );
 }
