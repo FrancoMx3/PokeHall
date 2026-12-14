@@ -110,3 +110,17 @@ Ver la sección "Pasos pendientes" del README y los issues del repo.
 - Datos: lee `DATA_BASE_URL` (por defecto `https://pokehall.pages.dev/data`) con caché en memoria (5 min) + caché del borde (`cf.cacheTtl`). Índices mínimos en `data/bot/*`.
 - `deploy-bot.yml` hace dos pasos con `cloudflare/wrangler-action@v3`: `deploy --var DATA_BASE_URL:…` y luego la carga de secrets (`DISCORD_PUBLIC_KEY`, `DISCORD_APPLICATION_ID`, `DISCORD_BOT_TOKEN`). Se hace en dos pasos porque subir secrets a un Worker que aún no existe puede fallar en el primer despliegue.
 - `register-commands.yml` (manual) registra los comandos globalmente o en un servidor (`guild_id`).
+
+## 10. Adaptadores Limitless y PokéPaste, PWA y extras (Fase 5)
+| Fecha | Decisión | Motivo |
+|---|---|---|
+| 2026-12-13 | **Limitless** incremental (`modo: agregar`): lista torneos por formato (+ `CUSTOM`), filtra por `minJugadores`/`desde`, procesa como máximo `maxTorneosPorEjecucion` (150) del más reciente al más antiguo y marca cada id en `state.json`. | La API pública funciona sin clave; si existe `LIMITLESS_API_KEY` se envía como `X-Access-Key`. 150 torneos ≈ 6 min por ejecución: la primera carga histórica (~830 torneos) se completa en ~1,5 días. |
+| 2026-12-13 | Torneos `CUSTOM`: la regulación se deduce del nombre (`detectRegulation`); si no se reconoce, se marcan como procesados y no se vuelven a mirar. | Las regulaciones nuevas (M-D) aparecen como CUSTOM en Limitless. |
+| 2026-12-13 | Un torneo de los últimos 3 días sin clasificación final **no** se marca como procesado. | Está en curso; se reintenta en la siguiente ejecución. |
+| 2026-12-13 | Especies de Limitless: se usa `decklist[].id` (convención Showdown: `ninetales-alola`), y el nombre visible solo si el id no está en la Pokédex. | El nombre visible ("Alolan Ninetales") no es normalizable. |
+| 2026-12-13 | **PokéPaste** es un enriquecedor (`modo: reemplazar`): genera un candidato gemelo con el set completo para cada equipo con `pokepaste_url`. Descarta pastes cuya huella no coincide. Caché persistente en `data/cache/pokepaste.json` (texto bruto; se re-parsea en cada ejecución). | Determinista, sin volver a descargar; la caché está versionada porque Actions no conserva disco. |
+| 2026-12-13 | PWA con `vite-plugin-pwa` (`generateSW`): precache solo del esqueleto (JS/CSS/HTML/fuentes/iconos); `/data/*` con StaleWhileRevalidate y `/sprites/*` con CacheFirst. | Funciona sin conexión con lo ya visto sin descargar 20 MB de datos al instalar. |
+| 2026-12-13 | Iconos (`web/public/icons/*.svg`) y `og.png` (fuente `icons/og.html`) son arte original renderizado a PNG con Chrome sin interfaz. | Nada de assets oficiales. Para regenerarlos: abrir el SVG/HTML en Chrome y capturar al tamaño indicado. |
+| 2026-12-13 | Página **Meta**: ranking de uso (una sola serie → un solo tono dorado, sin leyenda, valores con color de texto), detalle por especie (objetos, habilidades, teras, movimientos, compañeros, uso mensual) y núcleos. Los ids de compañeros/núcleos son de especie base y se traducen con el propio ranking. | Guía de visualización: magnitud de una serie = barras horizontales de un tono. |
+| 2026-12-13 | **Comparador** (hasta 3, `localStorage`) resalta los Pokémon presentes en ≥ 2 equipos. **Imagen para compartir** 1200×630 generada en el navegador con `html-to-image` (import dinámico). | Sin servidor; los sprites `loading="lazy"` se fuerzan a `eager` antes de capturar. |
+| 2026-12-13 | Bot: añadido `/meta` además de los comandos pedidos. | Extra útil con datos ya precalculados. |
