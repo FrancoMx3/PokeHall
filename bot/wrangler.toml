@@ -1,0 +1,14 @@
+# Cloudflare Worker del bot de Discord de PokeHall.
+# Los secrets (DISCORD_PUBLIC_KEY, DISCORD_APPLICATION_ID, DISCORD_BOT_TOKEN) los sube
+# .github/workflows/deploy-bot.yml desde los GitHub Secrets; nunca se escriben aquí.
+name = "pokehall-bot"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[vars]
+# Se sobrescribe en el despliegue con la variable de repositorio DATA_BASE_URL.
+DATA_BASE_URL = "https://pokehall.pages.dev/data"
+
+[observability]
+enabled = true

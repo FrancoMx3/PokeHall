@@ -1,0 +1,21 @@
+{
+  "name": "@pokehall/bot",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Bot de Discord de PokeHall (Cloudflare Worker con interacciones HTTP)",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "register": "tsx scripts/register-commands.ts",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@pokehall/shared": "*"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261210.1",
+    "tsx": "^4.23.16",
+    "wrangler": "^4.173.1"
+  }
+}

@@ -1,0 +1,5 @@
+# Copia como .dev.vars para `npm run dev -w bot` (no se sube al repo).
+DISCORD_PUBLIC_KEY=
+DISCORD_APPLICATION_ID=
+DISCORD_BOT_TOKEN=
+DATA_BASE_URL=https://pokehall.pages.dev/data
