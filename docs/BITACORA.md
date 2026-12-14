@@ -90,3 +90,14 @@ Tipos en `packages/shared/src/contract.ts` (`DATA_VERSION = 1`).
 
 ## 7. Pendiente / ideas
 Ver la sección "Pasos pendientes" del README y los issues del repo.
+
+## 8. Web (Fase 2)
+- React 19 + React Router 7 (modo librería, `BrowserRouter`) + Tailwind 4 (tokens en `web/src/styles/index.css`) + Framer Motion 12.
+- Tipografías **autoalojadas** con `@fontsource` (Cinzel = inscripción/trofeo; Inter = texto; Silkscreen = detalles pixel). Sin Google Fonts para no filtrar visitas a terceros.
+- Tema oscuro por defecto (`data-theme` en `<html>`, guardado en `localStorage: pokehall:tema`); claro = mármol claro + dorado.
+- Idioma: ES por defecto, EN opcional (`web/src/i18n`, `localStorage: pokehall:idioma`). Toda clave nueva va en `es.ts` y `en.ts` (el tipo obliga).
+- Rutas: `/`, `/buscar`, `/equipo/:reg/:id` (la regulación en la URL evita cargar todas), `/jugador/:id`, `/jugadores`, `/torneo/:id`, `/torneos`, `/meta(/:reg)`, `/comparar`, `/acerca`.
+- Los filtros del buscador viven en la URL (`filtersToParams`/`filtersFromParams` de shared): compartir una búsqueda = copiar el enlace.
+- Arte 100 % propio (SVG/CSS): emblema (arco + trofeo), columnas, haces de luz, pedestales, medallas, laurel. Sprites de Showdown descargados al repo (sin hotlinking).
+- `packages/shared` declara `sideEffects: false` para que Vite descarte Zod del bundle de la web.
+- `public/_redirects` (`/* /index.html 200`) para la SPA y `public/_headers` con caché de `/data` (5 min) y `/sprites` (7 días).
