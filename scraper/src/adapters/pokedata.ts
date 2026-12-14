@@ -301,7 +301,7 @@ export async function runPokedata(fuente: PokedataFuente, ctx: AdapterContext): 
 
   async function optionalJson<T>(url: string): Promise<T | null> {
     try {
-      return await http.json<T>(url);
+      return parseLenientJson<T>(await http.text(url));
     } catch (err) {
       if (err instanceof HttpError && err.status === 404) return null;
       throw err;
@@ -311,5 +311,20 @@ export async function runPokedata(fuente: PokedataFuente, ctx: AdapterContext): 
   async function loadRoster(url: string): Promise<PokedataRoster[]> {
     const r = await optionalJson<PokedataRoster[]>(url);
     return Array.isArray(r) ? r : [];
+  }
+}
+
+/**
+ * JSON de pokedata con alguna errata conocida: valores sin comillas como `"table":Bye`.
+ * Si el JSON estricto falla, se entrecomillan las palabras sueltas usadas como valor.
+ */
+export function parseLenientJson<T>(text: string): T {
+  try {
+    return JSON.parse(text) as T;
+  } catch {
+    const fixed = text.replace(/:\s*([A-Za-z_][A-Za-z0-9_]*)\s*(?=[,}\]])/g, (m, w: string) =>
+      w === 'true' || w === 'false' || w === 'null' ? m : `:"${w}"`,
+    );
+    return JSON.parse(fixed) as T;
   }
 }

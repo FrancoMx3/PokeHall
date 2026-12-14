@@ -8,7 +8,7 @@ import { parseEventDate } from '../src/dates';
 import { qualifierSuffix, speciesFromBracketed, speciesWithForm } from '../src/forms';
 import { parseRobots } from '../src/robots';
 import { bulbapediaSpecies, cleanWiki, parseChampionsTable, parseInfobox } from '../src/adapters/bulbapedia';
-import { parseNewIndex, parseOldIndex, splitNameCountry } from '../src/adapters/pokedata';
+import { parseLenientJson, parseNewIndex, parseOldIndex, splitNameCountry } from '../src/adapters/pokedata';
 import { loadFixtureRoutes, runPipeline } from '../src/pipeline';
 import type { State } from '../src/state';
 
@@ -223,5 +223,13 @@ describe('Bulbapedia tras el desafío de Cloudflare', () => {
     expect(st.ok).toBe(true);
     expect(st.avisos.join(' ')).toMatch(/caché/);
     expect(r.equipos.some((e) => e.torneo_id === 'pokemon-world-championships-2009')).toBe(true);
+  });
+});
+
+describe('JSON tolerante de pokedata', () => {
+  it('entrecomilla valores sueltos como "table":Bye sin tocar true/false/null', () => {
+    const raw = '{"1":{"name":"Ana","table":Bye,"drop":false,"x":null},"2":{"table":3}}';
+    expect(parseLenientJson(raw)).toEqual({ '1': { name: 'Ana', table: 'Bye', drop: false, x: null }, '2': { table: 3 } });
+    expect(parseLenientJson('[1,2]')).toEqual([1, 2]);
   });
 });
