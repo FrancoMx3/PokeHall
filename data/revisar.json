@@ -1,306 +1,26 @@
 [
   {
     "tipo": "posible_alias",
-    "mensaje": "Mismo equipo y puesto en Alpensee Tour #87 con nombres distintos: \"MichaelderBeste\" y \"Michael Kelsch\". Se publicó como un único resultado; si son la misma persona, añade el alias en config/alias.json para unir también sus perfiles.",
-    "torneo_id": "alpensee-tour-87",
-    "jugador": "MichaelderBeste",
-    "fuentes": [
-      "vgcpastes",
-      "pokepaste",
-      "limitless"
-    ],
-    "detalle": {
-      "sugerencia": {
-        "MichaelderBeste": "michaelkelsch"
-      }
-    }
-  },
-  {
-    "tipo": "posible_alias",
-    "mensaje": "Mismo equipo y puesto en Alpensee Tour #86 con nombres distintos: \"Magic_rana\" y \"Mattia\". Se publicó como un único resultado; si son la misma persona, añade el alias en config/alias.json para unir también sus perfiles.",
+    "mensaje": "Mismo equipo y puesto en Alpensee Tour #86 con nombres distintos: \"Mattia\" y \"Magic_rana\". Se publicó como un único resultado; si son la misma persona, añade el alias en config/alias.json para unir también sus perfiles.",
     "torneo_id": "alpensee-tour-86",
-    "jugador": "Magic_rana",
+    "jugador": "Mattia",
     "fuentes": [
+      "limitless",
       "vgcpastes",
-      "pokepaste",
-      "limitless"
+      "pokepaste"
     ],
     "detalle": {
       "sugerencia": {
-        "Magic_rana": "mattia"
-      }
-    }
-  },
-  {
-    "tipo": "posible_alias",
-    "mensaje": "Mismo equipo y puesto en Stuttgart Regional 2027 con nombres distintos: \"Frederik Nielsen\" y \"Frederik Høj Nielsen\". Se publicó como un único resultado; si son la misma persona, añade el alias en config/alias.json para unir también sus perfiles.",
-    "torneo_id": "stuttgart-regional-2027",
-    "jugador": "Frederik Nielsen",
-    "fuentes": [
-      "vgcpastes",
-      "pokepaste",
-      "pokedata"
-    ],
-    "detalle": {
-      "sugerencia": {
-        "Frederik Nielsen": "frederikhjnielsen"
-      }
-    }
-  },
-  {
-    "tipo": "posible_alias",
-    "mensaje": "Mismo equipo y puesto en Gdańsk Regional 2027 con nombres distintos: \"Javier Varela\" y \"javivarela56\". Se publicó como un único resultado; si son la misma persona, añade el alias en config/alias.json para unir también sus perfiles.",
-    "torneo_id": "gdansk-regional-2027",
-    "jugador": "Javier Varela",
-    "fuentes": [
-      "vgcpastes",
-      "pokepaste",
-      "pokedata"
-    ],
-    "detalle": {
-      "sugerencia": {
-        "Javier Varela": "javivarela56"
-      }
-    }
-  },
-  {
-    "tipo": "posible_alias",
-    "mensaje": "Mismo equipo y puesto en Gdańsk Regional 2027 con nombres distintos: \"Jude Gerard Lee Wei Cong\" y \"Jude Lee\". Se publicó como un único resultado; si son la misma persona, añade el alias en config/alias.json para unir también sus perfiles.",
-    "torneo_id": "gdansk-regional-2027",
-    "jugador": "Jude Gerard Lee Wei Cong",
-    "fuentes": [
-      "vgcpastes",
-      "pokepaste",
-      "pokedata"
-    ],
-    "detalle": {
-      "sugerencia": {
-        "Jude Gerard Lee Wei Cong": "judelee"
-      }
-    }
-  },
-  {
-    "tipo": "posible_alias",
-    "mensaje": "Mismo equipo y puesto en Puebla Regional 2027 con nombres distintos: \"Arthur Mosca\" y \"Thurmos7\". Se publicó como un único resultado; si son la misma persona, añade el alias en config/alias.json para unir también sus perfiles.",
-    "torneo_id": "puebla-regional-2027",
-    "jugador": "Arthur Mosca",
-    "fuentes": [
-      "vgcpastes",
-      "pokepaste",
-      "pokedata"
-    ],
-    "detalle": {
-      "sugerencia": {
-        "Arthur Mosca": "thurmos7"
-      }
-    }
-  },
-  {
-    "tipo": "posible_alias",
-    "mensaje": "Mismo equipo y puesto en Nice Regional 2027 con nombres distintos: \"Louis Fontvieille\" y \"SuperPawmi\". Se publicó como un único resultado; si son la misma persona, añade el alias en config/alias.json para unir también sus perfiles.",
-    "torneo_id": "nice-regional-2027",
-    "jugador": "Louis Fontvieille",
-    "fuentes": [
-      "vgcpastes",
-      "pokepaste",
-      "pokedata"
-    ],
-    "detalle": {
-      "sugerencia": {
-        "Louis Fontvieille": "superpawmi"
-      }
-    }
-  },
-  {
-    "tipo": "posible_alias",
-    "mensaje": "Mismo equipo y puesto en Nice Regional 2027 con nombres distintos: \"Francesco Pio Pero\" y \"frpio_pero\". Se publicó como un único resultado; si son la misma persona, añade el alias en config/alias.json para unir también sus perfiles.",
-    "torneo_id": "nice-regional-2027",
-    "jugador": "Francesco Pio Pero",
-    "fuentes": [
-      "vgcpastes",
-      "pokepaste",
-      "pokedata"
-    ],
-    "detalle": {
-      "sugerencia": {
-        "Francesco Pio Pero": "frpiopero"
-      }
-    }
-  },
-  {
-    "tipo": "posible_alias",
-    "mensaje": "Mismo equipo y puesto en Louisville Regional 2027 con nombres distintos: \"Andrew Figueras\" y \"AndrewFVGC\". Se publicó como un único resultado; si son la misma persona, añade el alias en config/alias.json para unir también sus perfiles.",
-    "torneo_id": "louisville-regional-2027",
-    "jugador": "Andrew Figueras",
-    "fuentes": [
-      "vgcpastes",
-      "pokepaste",
-      "pokedata"
-    ],
-    "detalle": {
-      "sugerencia": {
-        "Andrew Figueras": "andrewfvgc"
-      }
-    }
-  },
-  {
-    "tipo": "posible_alias",
-    "mensaje": "Mismo equipo y puesto en Louisville Regional 2027 con nombres distintos: \"Dorian Kang\" y \"slycedbread\". Se publicó como un único resultado; si son la misma persona, añade el alias en config/alias.json para unir también sus perfiles.",
-    "torneo_id": "louisville-regional-2027",
-    "jugador": "Dorian Kang",
-    "fuentes": [
-      "vgcpastes",
-      "pokepaste",
-      "pokedata"
-    ],
-    "detalle": {
-      "sugerencia": {
-        "Dorian Kang": "slycedbread"
-      }
-    }
-  },
-  {
-    "tipo": "posible_alias",
-    "mensaje": "Mismo equipo y puesto en Louisville Regional 2027 con nombres distintos: \"JJ Miller\" y \"relentles_rogue\". Se publicó como un único resultado; si son la misma persona, añade el alias en config/alias.json para unir también sus perfiles.",
-    "torneo_id": "louisville-regional-2027",
-    "jugador": "JJ Miller",
-    "fuentes": [
-      "vgcpastes",
-      "pokepaste",
-      "pokedata"
-    ],
-    "detalle": {
-      "sugerencia": {
-        "JJ Miller": "relentlesrogue"
-      }
-    }
-  },
-  {
-    "tipo": "posible_alias",
-    "mensaje": "Mismo equipo y puesto en Recife Regional 2027 con nombres distintos: \"Nader El bacha\" y \"N7VGC\". Se publicó como un único resultado; si son la misma persona, añade el alias en config/alias.json para unir también sus perfiles.",
-    "torneo_id": "recife-regional-2027",
-    "jugador": "Nader El bacha",
-    "fuentes": [
-      "vgcpastes",
-      "pokepaste",
-      "pokedata"
-    ],
-    "detalle": {
-      "sugerencia": {
-        "Nader El bacha": "n7vgc"
-      }
-    }
-  },
-  {
-    "tipo": "posible_alias",
-    "mensaje": "Mismo equipo y puesto en Recife Regional 2027 con nombres distintos: \"Hugo Nascimento Vilela dos Santos\" y \"Hugo Nascimento\". Se publicó como un único resultado; si son la misma persona, añade el alias en config/alias.json para unir también sus perfiles.",
-    "torneo_id": "recife-regional-2027",
-    "jugador": "Hugo Nascimento Vilela dos Santos",
-    "fuentes": [
-      "vgcpastes",
-      "pokepaste",
-      "pokedata"
-    ],
-    "detalle": {
-      "sugerencia": {
-        "Hugo Nascimento Vilela dos Santos": "hugonascimento"
-      }
-    }
-  },
-  {
-    "tipo": "posible_alias",
-    "mensaje": "Mismo equipo y puesto en Frankfurt Regional 2027 con nombres distintos: \"Sebastian Liu Li\" y \"Sebastian Li\". Se publicó como un único resultado; si son la misma persona, añade el alias en config/alias.json para unir también sus perfiles.",
-    "torneo_id": "frankfurt-regional-2027",
-    "jugador": "Sebastian Liu Li",
-    "fuentes": [
-      "vgcpastes",
-      "pokepaste",
-      "pokedata"
-    ],
-    "detalle": {
-      "sugerencia": {
-        "Sebastian Liu Li": "sebastianli"
-      }
-    }
-  },
-  {
-    "tipo": "posible_alias",
-    "mensaje": "Mismo equipo y puesto en Frankfurt Regional 2027 con nombres distintos: \"Yvar Vlieger\" y \"yvarvgc\". Se publicó como un único resultado; si son la misma persona, añade el alias en config/alias.json para unir también sus perfiles.",
-    "torneo_id": "frankfurt-regional-2027",
-    "jugador": "Yvar Vlieger",
-    "fuentes": [
-      "vgcpastes",
-      "pokepaste",
-      "pokedata"
-    ],
-    "detalle": {
-      "sugerencia": {
-        "Yvar Vlieger": "yvarvgc"
-      }
-    }
-  },
-  {
-    "tipo": "posible_alias",
-    "mensaje": "Mismo equipo y puesto en Brisbane Regional 2027 con nombres distintos: \"Haruki Sato\" y \"Newcon8\". Se publicó como un único resultado; si son la misma persona, añade el alias en config/alias.json para unir también sus perfiles.",
-    "torneo_id": "brisbane-regional-2027",
-    "jugador": "Haruki Sato",
-    "fuentes": [
-      "vgcpastes",
-      "pokepaste",
-      "pokedata"
-    ],
-    "detalle": {
-      "sugerencia": {
-        "Haruki Sato": "newcon8"
-      }
-    }
-  },
-  {
-    "tipo": "posible_alias",
-    "mensaje": "Mismo equipo y puesto en Brisbane Regional 2027 con nombres distintos: \"Jude Gerard Lee Wei Cong\" y \"Jude Lee\". Se publicó como un único resultado; si son la misma persona, añade el alias en config/alias.json para unir también sus perfiles.",
-    "torneo_id": "brisbane-regional-2027",
-    "jugador": "Jude Gerard Lee Wei Cong",
-    "fuentes": [
-      "vgcpastes",
-      "pokepaste",
-      "pokedata"
-    ],
-    "detalle": {
-      "sugerencia": {
-        "Jude Gerard Lee Wei Cong": "judelee"
-      }
-    }
-  },
-  {
-    "tipo": "posible_alias",
-    "mensaje": "Mismo equipo y puesto en Brisbane Regional 2027 con nombres distintos: \"Joshua Sutherland-Smith\" y \"llefface\". Se publicó como un único resultado; si son la misma persona, añade el alias en config/alias.json para unir también sus perfiles.",
-    "torneo_id": "brisbane-regional-2027",
-    "jugador": "Joshua Sutherland-Smith",
-    "fuentes": [
-      "vgcpastes",
-      "pokepaste",
-      "pokedata"
-    ],
-    "detalle": {
-      "sugerencia": {
-        "Joshua Sutherland-Smith": "llefface"
-      }
-    }
-  },
-  {
-    "tipo": "posible_alias",
-    "mensaje": "Mismo equipo y puesto en Baltimore Regional 2027 con nombres distintos: \"Lorenzo Arce\" y \"hamanvgc\". Se publicó como un único resultado; si son la misma persona, añade el alias en config/alias.json para unir también sus perfiles.",
-    "torneo_id": "baltimore-regional-2027",
-    "jugador": "Lorenzo Arce",
-    "fuentes": [
-      "vgcpastes",
-      "pokepaste",
-      "pokedata"
-    ],
-    "detalle": {
-      "sugerencia": {
-        "Lorenzo Arce": "hamanvgc"
-      }
+        "Mattia": "magicrana"
+      },
+      "ids": [
+        "mattia",
+        "magicrana"
+      ],
+      "nombres": [
+        "Mattia",
+        "Magic_rana"
+      ]
     }
   },
   {
@@ -316,1111 +36,15 @@
     "detalle": {
       "sugerencia": {
         "Luca": "vgcluca"
-      }
-    }
-  },
-  {
-    "tipo": "posible_alias",
-    "mensaje": "Mismo equipo y puesto en Alpensee Tour #75 con nombres distintos: \"Dot1Q\" y \"Christian De Nicolo\". Se publicó como un único resultado; si son la misma persona, añade el alias en config/alias.json para unir también sus perfiles.",
-    "torneo_id": "alpensee-tour-75",
-    "jugador": "Dot1Q",
-    "fuentes": [
-      "vgcpastes",
-      "pokepaste",
-      "limitless"
-    ],
-    "detalle": {
-      "sugerencia": {
-        "Dot1Q": "christiandenicolo"
-      }
-    }
-  },
-  {
-    "tipo": "posible_alias",
-    "mensaje": "Mismo equipo y puesto en ValkrixVGC Pokemon Champions League #03 con nombres distintos: \"Lightoz\" y \"Jannik Koch\". Se publicó como un único resultado; si son la misma persona, añade el alias en config/alias.json para unir también sus perfiles.",
-    "torneo_id": "valkrixvgc-pokemon-champions-league-03",
-    "jugador": "Lightoz",
-    "fuentes": [
-      "vgcpastes",
-      "pokepaste",
-      "limitless"
-    ],
-    "detalle": {
-      "sugerencia": {
-        "Lightoz": "jannikkoch"
-      }
-    }
-  },
-  {
-    "tipo": "posible_alias",
-    "mensaje": "Mismo equipo y puesto en Alpensee Tour #74 con nombres distintos: \"M_rada\" y \"m_rada13\". Se publicó como un único resultado; si son la misma persona, añade el alias en config/alias.json para unir también sus perfiles.",
-    "torneo_id": "alpensee-tour-74",
-    "jugador": "M_rada",
-    "fuentes": [
-      "vgcpastes",
-      "pokepaste",
-      "limitless"
-    ],
-    "detalle": {
-      "sugerencia": {
-        "M_rada": "mrada13"
-      }
-    }
-  },
-  {
-    "tipo": "posible_alias",
-    "mensaje": "Mismo equipo y puesto en r/VGC Regulation M-C Kickoff Cup con nombres distintos: \"SableyeVGC\" y \"Ryan Loseto\". Se publicó como un único resultado; si son la misma persona, añade el alias en config/alias.json para unir también sus perfiles.",
-    "torneo_id": "r-vgc-regulation-m-c-kickoff-cup",
-    "jugador": "SableyeVGC",
-    "fuentes": [
-      "vgcpastes",
-      "pokepaste",
-      "limitless"
-    ],
-    "detalle": {
-      "sugerencia": {
-        "SableyeVGC": "ryanloseto"
-      }
-    }
-  },
-  {
-    "tipo": "posible_alias",
-    "mensaje": "Mismo equipo y puesto en Pokémon World Championships 2026 con nombres distintos: \"Vikram T.\" y \"vikramthiagaraj\". Se publicó como un único resultado; si son la misma persona, añade el alias en config/alias.json para unir también sus perfiles.",
-    "torneo_id": "pokemon-world-championships-2026",
-    "jugador": "Vikram T.",
-    "fuentes": [
-      "vgcpastes",
-      "pokepaste",
-      "pokedata"
-    ],
-    "detalle": {
-      "sugerencia": {
-        "Vikram T.": "vikramthiagaraj"
-      }
-    }
-  },
-  {
-    "tipo": "posible_alias",
-    "mensaje": "Mismo equipo y puesto en Pokémon World Championships 2026 con nombres distintos: \"Esa I.\" y \"ursakingvgc\". Se publicó como un único resultado; si son la misma persona, añade el alias en config/alias.json para unir también sus perfiles.",
-    "torneo_id": "pokemon-world-championships-2026",
-    "jugador": "Esa I.",
-    "fuentes": [
-      "vgcpastes",
-      "pokepaste",
-      "pokedata"
-    ],
-    "detalle": {
-      "sugerencia": {
-        "Esa I.": "ursakingvgc"
-      }
-    }
-  },
-  {
-    "tipo": "posible_alias",
-    "mensaje": "Mismo equipo y puesto en Khun Champions Cup #3 con nombres distintos: \"Dext Jude Laroza\" y \"hoshinocpa\". Se publicó como un único resultado; si son la misma persona, añade el alias en config/alias.json para unir también sus perfiles.",
-    "torneo_id": "khun-champions-cup-3",
-    "jugador": "Dext Jude Laroza",
-    "fuentes": [
-      "vgcpastes",
-      "pokepaste",
-      "limitless"
-    ],
-    "detalle": {
-      "sugerencia": {
-        "Dext Jude Laroza": "hoshinocpa"
-      }
-    }
-  },
-  {
-    "tipo": "posible_alias",
-    "mensaje": "Mismo equipo y puesto en Khun Champions Cup #3 con nombres distintos: \"LawrenceVGC J\" y \"LawrenceVGC\". Se publicó como un único resultado; si son la misma persona, añade el alias en config/alias.json para unir también sus perfiles.",
-    "torneo_id": "khun-champions-cup-3",
-    "jugador": "LawrenceVGC J",
-    "fuentes": [
-      "vgcpastes",
-      "pokepaste",
-      "limitless"
-    ],
-    "detalle": {
-      "sugerencia": {
-        "LawrenceVGC J": "lawrencevgc"
-      }
-    }
-  },
-  {
-    "tipo": "posible_alias",
-    "mensaje": "Mismo equipo y puesto en Turin Special Event 2026 con nombres distintos: \"Marco Hemantha Kaludura Silva\" y \"Marco Silva\". Se publicó como un único resultado; si son la misma persona, añade el alias en config/alias.json para unir también sus perfiles.",
-    "torneo_id": "turin-special-event-2026",
-    "jugador": "Marco Hemantha Kaludura Silva",
-    "fuentes": [
-      "vgcpastes",
-      "pokepaste",
-      "pokedata"
-    ],
-    "detalle": {
-      "sugerencia": {
-        "Marco Hemantha Kaludura Silva": "marcosilva"
-      }
-    }
-  },
-  {
-    "tipo": "posible_alias",
-    "mensaje": "Mismo equipo y puesto en Indianapolis Regional 2026 con nombres distintos: \"Evan Scott\" y \"Evan Scott & Jon-LukeVGC\". Se publicó como un único resultado; si son la misma persona, añade el alias en config/alias.json para unir también sus perfiles.",
-    "torneo_id": "indianapolis-regional-2026",
-    "jugador": "Evan Scott",
-    "fuentes": [
-      "vgcpastes",
-      "pokepaste",
-      "pokedata"
-    ],
-    "detalle": {
-      "sugerencia": {
-        "Evan Scott": "evanscottjonlukevgc"
-      }
-    }
-  },
-  {
-    "tipo": "posible_alias",
-    "mensaje": "Mismo equipo y puesto en Delites Champions Cup #1 con nombres distintos: \"Xeb41\" y \"Ioannis Baziotis\". Se publicó como un único resultado; si son la misma persona, añade el alias en config/alias.json para unir también sus perfiles.",
-    "torneo_id": "delites-champions-cup-1",
-    "jugador": "Xeb41",
-    "fuentes": [
-      "vgcpastes",
-      "pokepaste",
-      "limitless"
-    ],
-    "detalle": {
-      "sugerencia": {
-        "Xeb41": "ioannisbaziotis"
-      }
-    }
-  },
-  {
-    "tipo": "posible_alias",
-    "mensaje": "Mismo equipo y puesto en Querétaro Regional 2026 con nombres distintos: \"Otoniel Longorio López\" y \"Otoniel Longorio\". Se publicó como un único resultado; si son la misma persona, añade el alias en config/alias.json para unir también sus perfiles.",
-    "torneo_id": "queretaro-regional-2026",
-    "jugador": "Otoniel Longorio López",
-    "fuentes": [
-      "vgcpastes",
-      "pokepaste",
-      "pokedata"
-    ],
-    "detalle": {
-      "sugerencia": {
-        "Otoniel Longorio López": "otoniellongorio"
-      }
-    }
-  },
-  {
-    "tipo": "posible_alias",
-    "mensaje": "Mismo equipo y puesto en Querétaro Regional 2026 con nombres distintos: \"Roi Gómez García\" y \"Roi Gómez\". Se publicó como un único resultado; si son la misma persona, añade el alias en config/alias.json para unir también sus perfiles.",
-    "torneo_id": "queretaro-regional-2026",
-    "jugador": "Roi Gómez García",
-    "fuentes": [
-      "vgcpastes",
-      "pokepaste",
-      "pokedata"
-    ],
-    "detalle": {
-      "sugerencia": {
-        "Roi Gómez García": "roigomez"
-      }
-    }
-  },
-  {
-    "tipo": "posible_alias",
-    "mensaje": "Mismo equipo y puesto en Pokémon World Championships 2025 con nombres distintos: \"sian l.\" y \"sian0230\". Se publicó como un único resultado; si son la misma persona, añade el alias en config/alias.json para unir también sus perfiles.",
-    "torneo_id": "pokemon-world-championships-2025",
-    "jugador": "sian l.",
-    "fuentes": [
-      "vgcpastes",
-      "pokepaste",
-      "pokedata"
-    ],
-    "detalle": {
-      "sugerencia": {
-        "sian l.": "sian0230"
-      }
-    }
-  },
-  {
-    "tipo": "posible_alias",
-    "mensaje": "Mismo equipo y puesto en Pokémon World Championships 2025 con nombres distintos: \"Sota T.\" y \"yes_no_poke\". Se publicó como un único resultado; si son la misma persona, añade el alias en config/alias.json para unir también sus perfiles.",
-    "torneo_id": "pokemon-world-championships-2025",
-    "jugador": "Sota T.",
-    "fuentes": [
-      "vgcpastes",
-      "pokepaste",
-      "pokedata"
-    ],
-    "detalle": {
-      "sugerencia": {
-        "Sota T.": "yesnopoke"
-      }
-    }
-  },
-  {
-    "tipo": "posible_alias",
-    "mensaje": "Mismo equipo y puesto en North America International 2025 con nombres distintos: \"Marco Hemantha Kaludura Silva\" y \"Marco Silva\". Se publicó como un único resultado; si son la misma persona, añade el alias en config/alias.json para unir también sus perfiles.",
-    "torneo_id": "north-america-international-2025",
-    "jugador": "Marco Hemantha Kaludura Silva",
-    "fuentes": [
-      "vgcpastes",
-      "pokepaste",
-      "pokedata"
-    ],
-    "detalle": {
-      "sugerencia": {
-        "Marco Hemantha Kaludura Silva": "marcosilva"
-      }
-    }
-  },
-  {
-    "tipo": "posible_alias",
-    "mensaje": "Mismo equipo y puesto en North America International 2025 con nombres distintos: \"Francesco Pio Pero\" y \"Francesco P. Pero\". Se publicó como un único resultado; si son la misma persona, añade el alias en config/alias.json para unir también sus perfiles.",
-    "torneo_id": "north-america-international-2025",
-    "jugador": "Francesco Pio Pero",
-    "fuentes": [
-      "vgcpastes",
-      "pokepaste",
-      "pokedata"
-    ],
-    "detalle": {
-      "sugerencia": {
-        "Francesco Pio Pero": "francescoppero"
-      }
-    }
-  },
-  {
-    "tipo": "posible_alias",
-    "mensaje": "Mismo equipo y puesto en Portland Regional 2025 con nombres distintos: \"Zhe Zhang\" y \"Zhang Zhe\". Se publicó como un único resultado; si son la misma persona, añade el alias en config/alias.json para unir también sus perfiles.",
-    "torneo_id": "portland-regional-2025",
-    "jugador": "Zhe Zhang",
-    "fuentes": [
-      "vgcpastes",
-      "pokepaste",
-      "pokedata"
-    ],
-    "detalle": {
-      "sugerencia": {
-        "Zhe Zhang": "zhangzhe"
-      }
-    }
-  },
-  {
-    "tipo": "posible_alias",
-    "mensaje": "Mismo equipo y puesto en Utrecht Special Event 2025 con nombres distintos: \"Hengyue Zhang\" y \"Zhang Hengyue\". Se publicó como un único resultado; si son la misma persona, añade el alias en config/alias.json para unir también sus perfiles.",
-    "torneo_id": "utrecht-special-event-2025",
-    "jugador": "Hengyue Zhang",
-    "fuentes": [
-      "vgcpastes",
-      "pokepaste",
-      "pokedata"
-    ],
-    "detalle": {
-      "sugerencia": {
-        "Hengyue Zhang": "zhanghengyue"
-      }
-    }
-  },
-  {
-    "tipo": "posible_alias",
-    "mensaje": "Mismo equipo y puesto en Utrecht Special Event 2025 con nombres distintos: \"Theo D.\" y \"The Main Flutter\". Se publicó como un único resultado; si son la misma persona, añade el alias en config/alias.json para unir también sus perfiles.",
-    "torneo_id": "utrecht-special-event-2025",
-    "jugador": "Theo D.",
-    "fuentes": [
-      "vgcpastes",
-      "pokepaste",
-      "pokedata"
-    ],
-    "detalle": {
-      "sugerencia": {
-        "Theo D.": "themainflutter"
-      }
-    }
-  },
-  {
-    "tipo": "posible_alias",
-    "mensaje": "Mismo equipo y puesto en Melbourne Regional 2025 con nombres distintos: \"Jude Gerard Lee Wei Cong\" y \"Jude Lee\". Se publicó como un único resultado; si son la misma persona, añade el alias en config/alias.json para unir también sus perfiles.",
-    "torneo_id": "melbourne-regional-2025",
-    "jugador": "Jude Gerard Lee Wei Cong",
-    "fuentes": [
-      "vgcpastes",
-      "pokepaste",
-      "pokedata"
-    ],
-    "detalle": {
-      "sugerencia": {
-        "Jude Gerard Lee Wei Cong": "judelee"
-      }
-    }
-  },
-  {
-    "tipo": "posible_alias",
-    "mensaje": "Mismo equipo y puesto en Lille Regional 2026 con nombres distintos: \"Marco Hemantha Kaludura Silva\" y \"Marco Silva\". Se publicó como un único resultado; si son la misma persona, añade el alias en config/alias.json para unir también sus perfiles.",
-    "torneo_id": "lille-regional-2026",
-    "jugador": "Marco Hemantha Kaludura Silva",
-    "fuentes": [
-      "vgcpastes",
-      "pokepaste",
-      "pokedata"
-    ],
-    "detalle": {
-      "sugerencia": {
-        "Marco Hemantha Kaludura Silva": "marcosilva"
-      }
-    }
-  },
-  {
-    "tipo": "posible_alias",
-    "mensaje": "Mismo equipo y puesto en Lille Regional 2026 con nombres distintos: \"Javier Corrales Martinez\" y \"Javier Corrales\". Se publicó como un único resultado; si son la misma persona, añade el alias en config/alias.json para unir también sus perfiles.",
-    "torneo_id": "lille-regional-2026",
-    "jugador": "Javier Corrales Martinez",
-    "fuentes": [
-      "vgcpastes",
-      "pokepaste",
-      "pokedata"
-    ],
-    "detalle": {
-      "sugerencia": {
-        "Javier Corrales Martinez": "javiercorrales"
-      }
-    }
-  },
-  {
-    "tipo": "posible_alias",
-    "mensaje": "Mismo equipo y puesto en Lille Regional 2026 con nombres distintos: \"Jay Ballester\" y \"jayballevgc\". Se publicó como un único resultado; si son la misma persona, añade el alias en config/alias.json para unir también sus perfiles.",
-    "torneo_id": "lille-regional-2026",
-    "jugador": "Jay Ballester",
-    "fuentes": [
-      "vgcpastes",
-      "pokepaste",
-      "pokedata"
-    ],
-    "detalle": {
-      "sugerencia": {
-        "Jay Ballester": "jayballevgc"
-      }
-    }
-  },
-  {
-    "tipo": "posible_alias",
-    "mensaje": "Mismo equipo y puesto en Milwaukee Regional 2026 con nombres distintos: \"Michael Arand\" y \"Alex Arand\". Se publicó como un único resultado; si son la misma persona, añade el alias en config/alias.json para unir también sus perfiles.",
-    "torneo_id": "milwaukee-regional-2026",
-    "jugador": "Michael Arand",
-    "fuentes": [
-      "vgcpastes",
-      "pokepaste",
-      "pokedata"
-    ],
-    "detalle": {
-      "sugerencia": {
-        "Michael Arand": "alexarand"
-      }
-    }
-  },
-  {
-    "tipo": "posible_alias",
-    "mensaje": "Mismo equipo y puesto en Milwaukee Regional 2026 con nombres distintos: \"Esa I.\" y \"ursakingvgc\". Se publicó como un único resultado; si son la misma persona, añade el alias en config/alias.json para unir también sus perfiles.",
-    "torneo_id": "milwaukee-regional-2026",
-    "jugador": "Esa I.",
-    "fuentes": [
-      "vgcpastes",
-      "pokepaste",
-      "pokedata"
-    ],
-    "detalle": {
-      "sugerencia": {
-        "Esa I.": "ursakingvgc"
-      }
-    }
-  },
-  {
-    "tipo": "posible_alias",
-    "mensaje": "Mismo equipo y puesto en Belo Horizonte Regional 2026 con nombres distintos: \"Pedro H Soares Feitosa\" y \"Pedro Feitosa\". Se publicó como un único resultado; si son la misma persona, añade el alias en config/alias.json para unir también sus perfiles.",
-    "torneo_id": "belo-horizonte-regional-2026",
-    "jugador": "Pedro H Soares Feitosa",
-    "fuentes": [
-      "vgcpastes",
-      "pokepaste",
-      "pokedata"
-    ],
-    "detalle": {
-      "sugerencia": {
-        "Pedro H Soares Feitosa": "pedrofeitosa"
-      }
-    }
-  },
-  {
-    "tipo": "posible_alias",
-    "mensaje": "Mismo equipo y puesto en Monterrey Regional 2026 con nombres distintos: \"Jonathan Josue Barradas Ruiz\" y \"Jonathan Barradas\". Se publicó como un único resultado; si son la misma persona, añade el alias en config/alias.json para unir también sus perfiles.",
-    "torneo_id": "monterrey-regional-2026",
-    "jugador": "Jonathan Josue Barradas Ruiz",
-    "fuentes": [
-      "vgcpastes",
-      "pokepaste",
-      "pokedata"
-    ],
-    "detalle": {
-      "sugerencia": {
-        "Jonathan Josue Barradas Ruiz": "jonathanbarradas"
-      }
-    }
-  },
-  {
-    "tipo": "posible_alias",
-    "mensaje": "Mismo equipo y puesto en Monterrey Regional 2026 con nombres distintos: \"Eder Ulises Z.\" y \"scizor240\". Se publicó como un único resultado; si son la misma persona, añade el alias en config/alias.json para unir también sus perfiles.",
-    "torneo_id": "monterrey-regional-2026",
-    "jugador": "Eder Ulises Z.",
-    "fuentes": [
-      "vgcpastes",
-      "pokepaste",
-      "pokedata"
-    ],
-    "detalle": {
-      "sugerencia": {
-        "Eder Ulises Z.": "scizor240"
-      }
-    }
-  },
-  {
-    "tipo": "posible_alias",
-    "mensaje": "Mismo equipo y puesto en Toronto Regional 2025 con nombres distintos: \"Marco Hemantha Kaludura Silva\" y \"Marco Silva\". Se publicó como un único resultado; si son la misma persona, añade el alias en config/alias.json para unir también sus perfiles.",
-    "torneo_id": "toronto-regional-2025",
-    "jugador": "Marco Hemantha Kaludura Silva",
-    "fuentes": [
-      "vgcpastes",
-      "pokepaste",
-      "pokedata"
-    ],
-    "detalle": {
-      "sugerencia": {
-        "Marco Hemantha Kaludura Silva": "marcosilva"
-      }
-    }
-  },
-  {
-    "tipo": "posible_alias",
-    "mensaje": "Mismo equipo y puesto en Latin America International 2025 con nombres distintos: \"Marco Hemantha Kaludura Silva\" y \"Marco Silva\". Se publicó como un único resultado; si son la misma persona, añade el alias en config/alias.json para unir también sus perfiles.",
-    "torneo_id": "latin-america-international-2025",
-    "jugador": "Marco Hemantha Kaludura Silva",
-    "fuentes": [
-      "vgcpastes",
-      "pokepaste",
-      "pokedata"
-    ],
-    "detalle": {
-      "sugerencia": {
-        "Marco Hemantha Kaludura Silva": "marcosilva"
-      }
-    }
-  },
-  {
-    "tipo": "posible_alias",
-    "mensaje": "Mismo equipo y puesto en Tommy's Tuesday Practice Tour con nombres distintos: \"ChefRich22\" y \"ChefRich100\". Se publicó como un único resultado; si son la misma persona, añade el alias en config/alias.json para unir también sus perfiles.",
-    "torneo_id": "tommy-s-tuesday-practice-tour-2024-10-22",
-    "jugador": "ChefRich22",
-    "fuentes": [
-      "vgcpastes",
-      "pokepaste",
-      "limitless"
-    ],
-    "detalle": {
-      "sugerencia": {
-        "ChefRich22": "chefrich100"
-      }
-    }
-  },
-  {
-    "tipo": "posible_alias",
-    "mensaje": "Mismo equipo y puesto en Gdańsk Regional 2025 con nombres distintos: \"Marco Hemantha Kaludura Silva\" y \"Marco Silva\". Se publicó como un único resultado; si son la misma persona, añade el alias en config/alias.json para unir también sus perfiles.",
-    "torneo_id": "gdansk-regional-2025",
-    "jugador": "Marco Hemantha Kaludura Silva",
-    "fuentes": [
-      "vgcpastes",
-      "pokepaste",
-      "pokedata"
-    ],
-    "detalle": {
-      "sugerencia": {
-        "Marco Hemantha Kaludura Silva": "marcosilva"
-      }
-    }
-  },
-  {
-    "tipo": "posible_alias",
-    "mensaje": "Mismo equipo y puesto en Baltimore Regional 2025 con nombres distintos: \"Dawei Si\" y \"Si Dawei\". Se publicó como un único resultado; si son la misma persona, añade el alias en config/alias.json para unir también sus perfiles.",
-    "torneo_id": "baltimore-regional-2025",
-    "jugador": "Dawei Si",
-    "fuentes": [
-      "vgcpastes",
-      "pokepaste",
-      "pokedata"
-    ],
-    "detalle": {
-      "sugerencia": {
-        "Dawei Si": "sidawei"
-      }
-    }
-  },
-  {
-    "tipo": "posible_alias",
-    "mensaje": "Mismo equipo y puesto en Baltimore Regional 2025 con nombres distintos: \"Christopher Han\" y \"Christopher H.\". Se publicó como un único resultado; si son la misma persona, añade el alias en config/alias.json para unir también sus perfiles.",
-    "torneo_id": "baltimore-regional-2025",
-    "jugador": "Christopher Han",
-    "fuentes": [
-      "vgcpastes",
-      "pokepaste",
-      "pokedata"
-    ],
-    "detalle": {
-      "sugerencia": {
-        "Christopher Han": "christopherh"
-      }
-    }
-  },
-  {
-    "tipo": "posible_alias",
-    "mensaje": "Mismo equipo y puesto en Europe International 2025 con nombres distintos: \"Dylan Yeomans\" y \"Dyl Yeomans\". Se publicó como un único resultado; si son la misma persona, añade el alias en config/alias.json para unir también sus perfiles.",
-    "torneo_id": "europe-international-2025",
-    "jugador": "Dylan Yeomans",
-    "fuentes": [
-      "vgcpastes",
-      "pokepaste",
-      "pokedata"
-    ],
-    "detalle": {
-      "sugerencia": {
-        "Dylan Yeomans": "dylyeomans"
-      }
-    }
-  },
-  {
-    "tipo": "posible_alias",
-    "mensaje": "Mismo equipo y puesto en Mérida Regional 2025 con nombres distintos: \"Marco Antonio Rodriguez Garcia\" y \"Marco Antonio Rodríguez\". Se publicó como un único resultado; si son la misma persona, añade el alias en config/alias.json para unir también sus perfiles.",
-    "torneo_id": "merida-regional-2025",
-    "jugador": "Marco Antonio Rodriguez Garcia",
-    "fuentes": [
-      "vgcpastes",
-      "pokepaste",
-      "pokedata"
-    ],
-    "detalle": {
-      "sugerencia": {
-        "Marco Antonio Rodriguez Garcia": "marcoantoniorodriguez"
-      }
-    }
-  },
-  {
-    "tipo": "posible_alias",
-    "mensaje": "Mismo equipo y puesto en San Antonio Regional 2025 con nombres distintos: \"Shiliang Tang\" y \"Tang Shiliang\". Se publicó como un único resultado; si son la misma persona, añade el alias en config/alias.json para unir también sus perfiles.",
-    "torneo_id": "san-antonio-regional-2025",
-    "jugador": "Shiliang Tang",
-    "fuentes": [
-      "vgcpastes",
-      "pokepaste",
-      "pokedata"
-    ],
-    "detalle": {
-      "sugerencia": {
-        "Shiliang Tang": "tangshiliang"
-      }
-    }
-  },
-  {
-    "tipo": "posible_alias",
-    "mensaje": "Mismo equipo y puesto en San Antonio Regional 2025 con nombres distintos: \"Dawei Si\" y \"Si Dawei\". Se publicó como un único resultado; si son la misma persona, añade el alias en config/alias.json para unir también sus perfiles.",
-    "torneo_id": "san-antonio-regional-2025",
-    "jugador": "Dawei Si",
-    "fuentes": [
-      "vgcpastes",
-      "pokepaste",
-      "pokedata"
-    ],
-    "detalle": {
-      "sugerencia": {
-        "Dawei Si": "sidawei"
-      }
-    }
-  },
-  {
-    "tipo": "posible_alias",
-    "mensaje": "Mismo equipo y puesto en Birmingham Regional 2025 con nombres distintos: \"Alex Gómez Berna\" y \"Alex Gómez\". Se publicó como un único resultado; si son la misma persona, añade el alias en config/alias.json para unir también sus perfiles.",
-    "torneo_id": "birmingham-regional-2025",
-    "jugador": "Alex Gómez Berna",
-    "fuentes": [
-      "vgcpastes",
-      "pokepaste",
-      "pokedata"
-    ],
-    "detalle": {
-      "sugerencia": {
-        "Alex Gómez Berna": "alexgomez"
-      }
-    }
-  },
-  {
-    "tipo": "posible_alias",
-    "mensaje": "Mismo equipo y puesto en Birmingham Regional 2025 con nombres distintos: \"Alberto Cañuelo Gómez\" y \"Alberto Cañuelo\". Se publicó como un único resultado; si son la misma persona, añade el alias en config/alias.json para unir también sus perfiles.",
-    "torneo_id": "birmingham-regional-2025",
-    "jugador": "Alberto Cañuelo Gómez",
-    "fuentes": [
-      "vgcpastes",
-      "pokepaste",
-      "pokedata"
-    ],
-    "detalle": {
-      "sugerencia": {
-        "Alberto Cañuelo Gómez": "albertocanuelo"
-      }
-    }
-  },
-  {
-    "tipo": "posible_alias",
-    "mensaje": "Mismo equipo y puesto en Pokémon World Championships 2024 con nombres distintos: \"Ray Yamanaka\" y \"Ray Y.\". Se publicó como un único resultado; si son la misma persona, añade el alias en config/alias.json para unir también sus perfiles.",
-    "torneo_id": "pokemon-world-championships-2024",
-    "jugador": "Ray Yamanaka",
-    "fuentes": [
-      "vgcpastes",
-      "pokedata",
-      "pokepaste",
-      "bulbapedia"
-    ],
-    "detalle": {
-      "sugerencia": {
-        "Ray Yamanaka": "rayy"
-      }
-    }
-  },
-  {
-    "tipo": "posible_alias",
-    "mensaje": "Mismo equipo y puesto en Pokémon World Championships 2024 con nombres distintos: \"Kevin Han\" y \"Kevin H.\". Se publicó como un único resultado; si son la misma persona, añade el alias en config/alias.json para unir también sus perfiles.",
-    "torneo_id": "pokemon-world-championships-2024",
-    "jugador": "Kevin Han",
-    "fuentes": [
-      "vgcpastes",
-      "pokedata",
-      "pokepaste",
-      "bulbapedia"
-    ],
-    "detalle": {
-      "sugerencia": {
-        "Kevin Han": "kevinh"
-      }
-    }
-  },
-  {
-    "tipo": "posible_alias",
-    "mensaje": "Mismo equipo y puesto en Tommy's Tuesday Practice Tour con nombres distintos: \"Bravado\" y \"Konnar Betts\". Se publicó como un único resultado; si son la misma persona, añade el alias en config/alias.json para unir también sus perfiles.",
-    "torneo_id": "tommy-s-tuesday-practice-tour-2024-07-30",
-    "jugador": "Bravado",
-    "fuentes": [
-      "vgcpastes",
-      "pokepaste",
-      "limitless"
-    ],
-    "detalle": {
-      "sugerencia": {
-        "Bravado": "konnarbetts"
-      }
-    }
-  },
-  {
-    "tipo": "posible_alias",
-    "mensaje": "Mismo equipo y puesto en North America International 2024 con nombres distintos: \"Shiliang Tang\" y \"Tang Shiliang\". Se publicó como un único resultado; si son la misma persona, añade el alias en config/alias.json para unir también sus perfiles.",
-    "torneo_id": "north-america-international-2024",
-    "jugador": "Shiliang Tang",
-    "fuentes": [
-      "vgcpastes",
-      "pokepaste",
-      "pokedata"
-    ],
-    "detalle": {
-      "sugerencia": {
-        "Shiliang Tang": "tangshiliang"
-      }
-    }
-  },
-  {
-    "tipo": "posible_alias",
-    "mensaje": "Mismo equipo y puesto en Tommy's Tuesday Practice Tour con nombres distintos: \"DinoMike\" y \"DinoMike130\". Se publicó como un único resultado; si son la misma persona, añade el alias en config/alias.json para unir también sus perfiles.",
-    "torneo_id": "tommy-s-tuesday-practice-tour-2024-06-04",
-    "jugador": "DinoMike",
-    "fuentes": [
-      "vgcpastes",
-      "pokepaste",
-      "limitless"
-    ],
-    "detalle": {
-      "sugerencia": {
-        "DinoMike": "dinomike130"
-      }
-    }
-  },
-  {
-    "tipo": "posible_alias",
-    "mensaje": "Mismo equipo y puesto en Tommy's Tuesday Practice Tour con nombres distintos: \"TryZen\" y \"TryZenVGC\". Se publicó como un único resultado; si son la misma persona, añade el alias en config/alias.json para unir también sus perfiles.",
-    "torneo_id": "tommy-s-tuesday-practice-tour-2024-05-28",
-    "jugador": "TryZen",
-    "fuentes": [
-      "vgcpastes",
-      "pokepaste",
-      "limitless"
-    ],
-    "detalle": {
-      "sugerencia": {
-        "TryZen": "tryzenvgc"
-      }
-    }
-  },
-  {
-    "tipo": "posible_alias",
-    "mensaje": "Mismo equipo y puesto en Santiago Regional 2024 con nombres distintos: \"Dorian Quiñonez\" y \"Dorian Quiñones\". Se publicó como un único resultado; si son la misma persona, añade el alias en config/alias.json para unir también sus perfiles.",
-    "torneo_id": "santiago-regional-2024",
-    "jugador": "Dorian Quiñonez",
-    "fuentes": [
-      "vgcpastes",
-      "pokepaste",
-      "pokedata"
-    ],
-    "detalle": {
-      "sugerencia": {
-        "Dorian Quiñonez": "dorianquinones"
-      }
-    }
-  },
-  {
-    "tipo": "posible_alias",
-    "mensaje": "Mismo equipo y puesto en Tommy's Tuesday Practice Tour con nombres distintos: \"SableyeVGC\" y \"Ryan Loseto\". Se publicó como un único resultado; si son la misma persona, añade el alias en config/alias.json para unir también sus perfiles.",
-    "torneo_id": "tommy-s-tuesday-practice-tour-2024-05-14",
-    "jugador": "SableyeVGC",
-    "fuentes": [
-      "vgcpastes",
-      "pokepaste",
-      "limitless"
-    ],
-    "detalle": {
-      "sugerencia": {
-        "SableyeVGC": "ryanloseto"
-      }
-    }
-  },
-  {
-    "tipo": "posible_alias",
-    "mensaje": "Mismo equipo y puesto en Stockholm Regional 2024 con nombres distintos: \"Marco Hemantha Kaludura Silva\" y \"Marco Silva\". Se publicó como un único resultado; si son la misma persona, añade el alias en config/alias.json para unir también sus perfiles.",
-    "torneo_id": "stockholm-regional-2024",
-    "jugador": "Marco Hemantha Kaludura Silva",
-    "fuentes": [
-      "vgcpastes",
-      "pokepaste",
-      "pokedata"
-    ],
-    "detalle": {
-      "sugerencia": {
-        "Marco Hemantha Kaludura Silva": "marcosilva"
-      }
-    }
-  },
-  {
-    "tipo": "posible_alias",
-    "mensaje": "Mismo equipo y puesto en Stockholm Regional 2024 con nombres distintos: \"Frederik Nielsen\" y \"Frederik Høj Nielsen\". Se publicó como un único resultado; si son la misma persona, añade el alias en config/alias.json para unir también sus perfiles.",
-    "torneo_id": "stockholm-regional-2024",
-    "jugador": "Frederik Nielsen",
-    "fuentes": [
-      "vgcpastes",
-      "pokepaste",
-      "pokedata"
-    ],
-    "detalle": {
-      "sugerencia": {
-        "Frederik Nielsen": "frederikhjnielsen"
-      }
-    }
-  },
-  {
-    "tipo": "posible_alias",
-    "mensaje": "Mismo equipo y puesto en Europe International 2026 con nombres distintos: \"Francesco Pio Pero\" y \"Francesco P. Pero\". Se publicó como un único resultado; si son la misma persona, añade el alias en config/alias.json para unir también sus perfiles.",
-    "torneo_id": "europe-international-2026",
-    "jugador": "Francesco Pio Pero",
-    "fuentes": [
-      "vgcpastes",
-      "pokepaste",
-      "pokedata"
-    ],
-    "detalle": {
-      "sugerencia": {
-        "Francesco Pio Pero": "francescoppero"
-      }
-    }
-  },
-  {
-    "tipo": "posible_alias",
-    "mensaje": "Mismo equipo y puesto en Sydney Regional 2026 con nombres distintos: \"Yuxiang Wang\" y \"Wang Yuxiang\". Se publicó como un único resultado; si son la misma persona, añade el alias en config/alias.json para unir también sus perfiles.",
-    "torneo_id": "sydney-regional-2026",
-    "jugador": "Yuxiang Wang",
-    "fuentes": [
-      "vgcpastes",
-      "pokepaste",
-      "pokedata"
-    ],
-    "detalle": {
-      "sugerencia": {
-        "Yuxiang Wang": "wangyuxiang"
-      }
-    }
-  },
-  {
-    "tipo": "posible_alias",
-    "mensaje": "Mismo equipo y puesto en Birmingham Regional 2026 con nombres distintos: \"Marcus Koh\" y \"Calculus\". Se publicó como un único resultado; si son la misma persona, añade el alias en config/alias.json para unir también sus perfiles.",
-    "torneo_id": "birmingham-regional-2026",
-    "jugador": "Marcus Koh",
-    "fuentes": [
-      "vgcpastes",
-      "pokepaste",
-      "pokedata"
-    ],
-    "detalle": {
-      "sugerencia": {
-        "Marcus Koh": "calculus"
-      }
-    }
-  },
-  {
-    "tipo": "posible_alias",
-    "mensaje": "Mismo equipo y puesto en Birmingham Regional 2026 con nombres distintos: \"Hengyue Zhang\" y \"Zhang Hengyue\". Se publicó como un único resultado; si son la misma persona, añade el alias en config/alias.json para unir también sus perfiles.",
-    "torneo_id": "birmingham-regional-2026",
-    "jugador": "Hengyue Zhang",
-    "fuentes": [
-      "vgcpastes",
-      "pokepaste",
-      "pokedata"
-    ],
-    "detalle": {
-      "sugerencia": {
-        "Hengyue Zhang": "zhanghengyue"
-      }
-    }
-  },
-  {
-    "tipo": "posible_alias",
-    "mensaje": "Mismo equipo y puesto en Birmingham Regional 2026 con nombres distintos: \"Marco Hemantha Kaludura Silva\" y \"Marco Silva\". Se publicó como un único resultado; si son la misma persona, añade el alias en config/alias.json para unir también sus perfiles.",
-    "torneo_id": "birmingham-regional-2026",
-    "jugador": "Marco Hemantha Kaludura Silva",
-    "fuentes": [
-      "vgcpastes",
-      "pokepaste",
-      "pokedata"
-    ],
-    "detalle": {
-      "sugerencia": {
-        "Marco Hemantha Kaludura Silva": "marcosilva"
-      }
-    }
-  },
-  {
-    "tipo": "posible_alias",
-    "mensaje": "Mismo equipo y puesto en Mérida Regional 2026 con nombres distintos: \"David Israel Soto\" y \"David Soto\". Se publicó como un único resultado; si son la misma persona, añade el alias en config/alias.json para unir también sus perfiles.",
-    "torneo_id": "merida-regional-2026",
-    "jugador": "David Israel Soto",
-    "fuentes": [
-      "vgcpastes",
-      "pokepaste",
-      "pokedata"
-    ],
-    "detalle": {
-      "sugerencia": {
-        "David Israel Soto": "davidsoto"
-      }
-    }
-  },
-  {
-    "tipo": "posible_alias",
-    "mensaje": "Mismo equipo y puesto en Dortmund Regional 2024 con nombres distintos: \"Sergio Ramirez\" y \"Sergio Ramirex\". Se publicó como un único resultado; si son la misma persona, añade el alias en config/alias.json para unir también sus perfiles.",
-    "torneo_id": "dortmund-regional-2024",
-    "jugador": "Sergio Ramirez",
-    "fuentes": [
-      "vgcpastes",
-      "pokepaste",
-      "pokedata"
-    ],
-    "detalle": {
-      "sugerencia": {
-        "Sergio Ramirez": "sergioramirex"
-      }
-    }
-  },
-  {
-    "tipo": "posible_alias",
-    "mensaje": "Mismo equipo y puesto en Dortmund Regional 2024 con nombres distintos: \"Francesco Luigi Pardini\" y \"Francesco Pardini\". Se publicó como un único resultado; si son la misma persona, añade el alias en config/alias.json para unir también sus perfiles.",
-    "torneo_id": "dortmund-regional-2024",
-    "jugador": "Francesco Luigi Pardini",
-    "fuentes": [
-      "vgcpastes",
-      "pokepaste",
-      "pokedata"
-    ],
-    "detalle": {
-      "sugerencia": {
-        "Francesco Luigi Pardini": "francescopardini"
-      }
-    }
-  },
-  {
-    "tipo": "posible_alias",
-    "mensaje": "Mismo equipo y puesto en Melbourne Regional 2024 con nombres distintos: \"Genting Liu\" y \"Liu Genting\". Se publicó como un único resultado; si son la misma persona, añade el alias en config/alias.json para unir también sus perfiles.",
-    "torneo_id": "melbourne-regional-2024",
-    "jugador": "Genting Liu",
-    "fuentes": [
-      "vgcpastes",
-      "pokepaste",
-      "pokedata"
-    ],
-    "detalle": {
-      "sugerencia": {
-        "Genting Liu": "liugenting"
-      }
-    }
-  },
-  {
-    "tipo": "posible_alias",
-    "mensaje": "Mismo equipo y puesto en Melbourne Regional 2024 con nombres distintos: \"Oliver R.\" y \"Oliver Ramsay\". Se publicó como un único resultado; si son la misma persona, añade el alias en config/alias.json para unir también sus perfiles.",
-    "torneo_id": "melbourne-regional-2024",
-    "jugador": "Oliver R.",
-    "fuentes": [
-      "vgcpastes",
-      "pokepaste",
-      "pokedata"
-    ],
-    "detalle": {
-      "sugerencia": {
-        "Oliver R.": "oliverramsay"
-      }
-    }
-  },
-  {
-    "tipo": "posible_alias",
-    "mensaje": "Mismo equipo y puesto en Liverpool Regional 2024 con nombres distintos: \"Cristiano R.\" y \"CrisRossi\". Se publicó como un único resultado; si son la misma persona, añade el alias en config/alias.json para unir también sus perfiles.",
-    "torneo_id": "liverpool-regional-2024",
-    "jugador": "Cristiano R.",
-    "fuentes": [
-      "vgcpastes",
-      "pokepaste",
-      "pokedata"
-    ],
-    "detalle": {
-      "sugerencia": {
-        "Cristiano R.": "crisrossi"
-      }
-    }
-  },
-  {
-    "tipo": "posible_alias",
-    "mensaje": "Mismo equipo y puesto en Pokémon World Championships 2023 con nombres distintos: \"Sora Ebisawa\" y \"Sora E.\". Se publicó como un único resultado; si son la misma persona, añade el alias en config/alias.json para unir también sus perfiles.",
-    "torneo_id": "pokemon-world-championships-2023",
-    "jugador": "Sora Ebisawa",
-    "fuentes": [
-      "vgcpastes",
-      "pokepaste",
-      "bulbapedia"
-    ],
-    "detalle": {
-      "sugerencia": {
-        "Sora Ebisawa": "sorae"
-      }
-    }
-  },
-  {
-    "tipo": "posible_alias",
-    "mensaje": "Mismo equipo y puesto en Hartford Regional 2023 con nombres distintos: \"Shiliang Tang\" y \"Tang Shiliang\". Se publicó como un único resultado; si son la misma persona, añade el alias en config/alias.json para unir también sus perfiles.",
-    "torneo_id": "hartford-regional-2023",
-    "jugador": "Shiliang Tang",
-    "fuentes": [
-      "vgcpastes",
-      "pokepaste",
-      "pokedata"
-    ],
-    "detalle": {
-      "sugerencia": {
-        "Shiliang Tang": "tangshiliang"
-      }
-    }
-  },
-  {
-    "tipo": "posible_alias",
-    "mensaje": "Mismo equipo y puesto en Malmö Regional 2023 con nombres distintos: \"Marco Hemantha Kaludura Silva\" y \"Marco Silva\". Se publicó como un único resultado; si son la misma persona, añade el alias en config/alias.json para unir también sus perfiles.",
-    "torneo_id": "malmo-regional-2023",
-    "jugador": "Marco Hemantha Kaludura Silva",
-    "fuentes": [
-      "vgcpastes",
-      "pokepaste",
-      "pokedata"
-    ],
-    "detalle": {
-      "sugerencia": {
-        "Marco Hemantha Kaludura Silva": "marcosilva"
-      }
-    }
-  },
-  {
-    "tipo": "posible_alias",
-    "mensaje": "Mismo equipo y puesto en Portland Regional 2023 con nombres distintos: \"Zishuo Ding\" y \"Ding Zishuo\". Se publicó como un único resultado; si son la misma persona, añade el alias en config/alias.json para unir también sus perfiles.",
-    "torneo_id": "portland-regional-2023",
-    "jugador": "Zishuo Ding",
-    "fuentes": [
-      "vgcpastes",
-      "pokepaste",
-      "pokedata"
-    ],
-    "detalle": {
-      "sugerencia": {
-        "Zishuo Ding": "dingzishuo"
-      }
-    }
-  },
-  {
-    "tipo": "posible_alias",
-    "mensaje": "Mismo equipo y puesto en Europe International 2023 con nombres distintos: \"Gabriel Agati Madeira\" y \"Gabriel Agati\". Se publicó como un único resultado; si son la misma persona, añade el alias en config/alias.json para unir también sus perfiles.",
-    "torneo_id": "europe-international-2023",
-    "jugador": "Gabriel Agati Madeira",
-    "fuentes": [
-      "vgcpastes",
-      "pokepaste",
-      "pokedata"
-    ],
-    "detalle": {
-      "sugerencia": {
-        "Gabriel Agati Madeira": "gabrielagati"
-      }
-    }
-  },
-  {
-    "tipo": "posible_alias",
-    "mensaje": "Mismo equipo y puesto en Pokémon World Championships 2025 con nombres distintos: \"Kevin Han\" y \"Kevin H.\". Se publicó como un único resultado; si son la misma persona, añade el alias en config/alias.json para unir también sus perfiles.",
-    "torneo_id": "pokemon-world-championships-2025",
-    "jugador": "Kevin Han",
-    "fuentes": [
-      "pokedata",
-      "bulbapedia"
-    ],
-    "detalle": {
-      "sugerencia": {
-        "Kevin Han": "kevinh"
-      }
-    }
-  },
-  {
-    "tipo": "posible_alias",
-    "mensaje": "Mismo equipo y puesto en Pokémon World Championships 2023 con nombres distintos: \"Tomoya Ogawa\" y \"智也 小.\". Se publicó como un único resultado; si son la misma persona, añade el alias en config/alias.json para unir también sus perfiles.",
-    "torneo_id": "pokemon-world-championships-2023",
-    "jugador": "Tomoya Ogawa",
-    "fuentes": [
-      "pokedata",
-      "bulbapedia"
-    ],
-    "detalle": {
-      "sugerencia": {
-        "Tomoya Ogawa": ""
-      }
+      },
+      "ids": [
+        "luca",
+        "vgcluca"
+      ],
+      "nombres": [
+        "Luca",
+        "vgcluca"
+      ]
     }
   },
   {
@@ -1508,62 +132,67 @@
     }
   },
   {
-    "tipo": "equipo_distinto_mismo_jugador",
-    "mensaje": "\"悠太 岡.\" tiene dos equipos distintos en Pokémon World Championships 2023. Se publicó el de pokedata, bulbapedia.",
+    "tipo": "clasificacion_contradictoria",
+    "mensaje": "Dos clasificaciones distintas de Pokémon World Championships 2023 (masters): campeón «Shohei Kimura» según vgcpastes, bulbapedia, pokepaste. Se descartó la lista de pokedata antiguo:0000089.",
     "torneo_id": "pokemon-world-championships-2023",
-    "jugador": "悠太 岡.",
+    "jugador": null,
+    "fuentes": [
+      "vgcpastes",
+      "bulbapedia",
+      "pokepaste",
+      "pokedata"
+    ],
+    "detalle": {
+      "descartadas": [
+        "pokedata|antiguo:0000089"
+      ]
+    }
+  },
+  {
+    "tipo": "clasificacion_contradictoria",
+    "mensaje": "Dos clasificaciones distintas de Pokémon World Championships 2023 (junior): campeón «Sora E.» según vgcpastes, bulbapedia, pokepaste. Se descartó la lista de pokedata antiguo:0000089, pokedata antiguo:0000083.",
+    "torneo_id": "pokemon-world-championships-2023",
+    "jugador": null,
+    "fuentes": [
+      "vgcpastes",
+      "bulbapedia",
+      "pokepaste",
+      "pokedata"
+    ],
+    "detalle": {
+      "descartadas": [
+        "pokedata|antiguo:0000089",
+        "pokedata|antiguo:0000083"
+      ]
+    }
+  },
+  {
+    "tipo": "clasificacion_contradictoria",
+    "mensaje": "Dos clasificaciones distintas de Pokémon World Championships 2025 (junior): campeón «Luke Whittier» según bulbapedia. Se descartó la lista de pokedata antiguo:0000150.",
+    "torneo_id": "pokemon-world-championships-2025",
+    "jugador": null,
     "fuentes": [
       "pokedata",
       "bulbapedia"
     ],
     "detalle": {
-      "publicado": [
-        "Zapdos",
-        "Rillaboom",
-        "Urshifu",
-        "Sylveon",
-        "Arcanine-Hisui",
-        "Gastrodon"
-      ],
-      "descartado": [
-        "Mimikyu",
-        "Tornadus",
-        "Urshifu-Rapid-Strike",
-        "Gholdengo",
-        "Regidrago",
-        "Rillaboom"
+      "descartadas": [
+        "pokedata|antiguo:0000150"
       ]
     }
   },
   {
-    "tipo": "puesto_duplicado",
-    "mensaje": "Hay 2 equipos con el puesto 2 en local-cup-2026-12-06: Scraftita, Adam Wright.",
-    "torneo_id": "local-cup-2026-12-06",
+    "tipo": "clasificacion_contradictoria",
+    "mensaje": "Dos clasificaciones distintas de Pokémon World Championships 2023 (senior): campeón «智也 小.» según pokedata, bulbapedia. Se descartó la lista de pokedata antiguo:0000089.",
+    "torneo_id": "pokemon-world-championships-2023",
     "jugador": null,
     "fuentes": [
-      "pokepaste",
-      "vgcpastes"
+      "pokedata",
+      "bulbapedia"
     ],
     "detalle": {
-      "equipos": [
-        "93fd961b9c7d",
-        "f2539437b3a5"
-      ]
-    }
-  },
-  {
-    "tipo": "puesto_duplicado",
-    "mensaje": "Hay 2 equipos con el puesto 1 en local-cup-2026-12-06: Hmaz77_, VSimont95.",
-    "torneo_id": "local-cup-2026-12-06",
-    "jugador": null,
-    "fuentes": [
-      "pokepaste",
-      "vgcpastes"
-    ],
-    "detalle": {
-      "equipos": [
-        "d070ba4c6bc8",
-        "d2b1d3cd19d9"
+      "descartadas": [
+        "pokedata|antiguo:0000089"
       ]
     }
   },
@@ -1586,42 +215,6 @@
   },
   {
     "tipo": "puesto_duplicado",
-    "mensaje": "Hay 2 equipos con el puesto 2 en taiwan-pbl-2027: Chiu Pai-Sheng, 0516edward.",
-    "torneo_id": "taiwan-pbl-2027",
-    "jugador": null,
-    "fuentes": [
-      "pokepaste",
-      "vgcpastes"
-    ],
-    "detalle": {
-      "equipos": [
-        "2fca7bb94647",
-        "487233bc13f0"
-      ]
-    }
-  },
-  {
-    "tipo": "puesto_duplicado",
-    "mensaje": "Hay 6 equipos con el puesto 1 en local-tour-2026-09-13: shynessalex, drhairychic0, punihina1334, parrobot7, gilberto_vgc, Ezequiel Cordero.",
-    "torneo_id": "local-tour-2026-09-13",
-    "jugador": null,
-    "fuentes": [
-      "pokepaste",
-      "vgcpastes"
-    ],
-    "detalle": {
-      "equipos": [
-        "08ca9cf02674",
-        "1434add41413",
-        "c59ca23a01df",
-        "56095c5ece14",
-        "d9ad2c08a8fd",
-        "834fa933581e"
-      ]
-    }
-  },
-  {
-    "tipo": "puesto_duplicado",
     "mensaje": "Hay 2 equipos con el puesto 2 en pokemon-world-championships-2026: kazutaka_poke, Carlos V..",
     "torneo_id": "pokemon-world-championships-2026",
     "jugador": null,
@@ -1634,134 +227,6 @@
       "equipos": [
         "bb1ea7c4d3b3",
         "92ecc431e370"
-      ]
-    }
-  },
-  {
-    "tipo": "puesto_duplicado",
-    "mensaje": "Hay 2 equipos con el puesto 2 en ai-off-team-battle: newcon8, Yuta Ishigaki.",
-    "torneo_id": "ai-off-team-battle",
-    "jugador": null,
-    "fuentes": [
-      "pokepaste",
-      "vgcpastes"
-    ],
-    "detalle": {
-      "equipos": [
-        "c018e7c2fd9c",
-        "30b751e0cb88"
-      ]
-    }
-  },
-  {
-    "tipo": "puesto_duplicado",
-    "mensaje": "Hay 2 equipos con el puesto 2 en local-tour-2026-06-21: rennyvgc, hugoo_0503.",
-    "torneo_id": "local-tour-2026-06-21",
-    "jugador": null,
-    "fuentes": [
-      "pokepaste",
-      "vgcpastes"
-    ],
-    "detalle": {
-      "equipos": [
-        "1fc89590e119",
-        "25fa20aa4b8e"
-      ]
-    }
-  },
-  {
-    "tipo": "puesto_duplicado",
-    "mensaje": "Hay 2 equipos con el puesto 1 en local-tour-2026-06-21: punihina1334, Owen.",
-    "torneo_id": "local-tour-2026-06-21",
-    "jugador": null,
-    "fuentes": [
-      "pokepaste",
-      "vgcpastes"
-    ],
-    "detalle": {
-      "equipos": [
-        "a82635f4eaf3",
-        "d9a1c0adf190"
-      ]
-    }
-  },
-  {
-    "tipo": "puesto_duplicado",
-    "mensaje": "Hay 2 equipos con el puesto 2 en local-tour-2024-10-26: DaniVGC, Juan Borreguero.",
-    "torneo_id": "local-tour-2024-10-26",
-    "jugador": null,
-    "fuentes": [
-      "pokepaste",
-      "vgcpastes"
-    ],
-    "detalle": {
-      "equipos": [
-        "b54d16ad41ad",
-        "bac061d5868d"
-      ]
-    }
-  },
-  {
-    "tipo": "puesto_duplicado",
-    "mensaje": "Hay 2 equipos con el puesto 1 en local-tour-2024-10-26: Manuel Barea, April Conway.",
-    "torneo_id": "local-tour-2024-10-26",
-    "jugador": null,
-    "fuentes": [
-      "pokepaste",
-      "vgcpastes"
-    ],
-    "detalle": {
-      "equipos": [
-        "7674557d9a43",
-        "2f3377ec3ac2"
-      ]
-    }
-  },
-  {
-    "tipo": "puesto_duplicado",
-    "mensaje": "Hay 2 equipos con el puesto 1 en league-challenge-2025-01-19: Maphoo, Davidshu48.",
-    "torneo_id": "league-challenge-2025-01-19",
-    "jugador": null,
-    "fuentes": [
-      "pokepaste",
-      "vgcpastes"
-    ],
-    "detalle": {
-      "equipos": [
-        "8e699286abc0",
-        "aabeaa812185"
-      ]
-    }
-  },
-  {
-    "tipo": "puesto_duplicado",
-    "mensaje": "Hay 2 equipos con el puesto 1 en tera-square-2024-05-19: Kandai Nagatome, Sarapoke0914.",
-    "torneo_id": "tera-square-2024-05-19",
-    "jugador": null,
-    "fuentes": [
-      "pokepaste",
-      "vgcpastes"
-    ],
-    "detalle": {
-      "equipos": [
-        "58ad580e876f",
-        "207be1156340"
-      ]
-    }
-  },
-  {
-    "tipo": "puesto_duplicado",
-    "mensaje": "Hay 2 equipos con el puesto 1 en mumemo-cup-2024-04-02: Shuli, zoba.",
-    "torneo_id": "mumemo-cup-2024-04-02",
-    "jugador": null,
-    "fuentes": [
-      "pokepaste",
-      "vgcpastes"
-    ],
-    "detalle": {
-      "equipos": [
-        "248253babb17",
-        "5bdda286a102"
       ]
     }
   },
@@ -1783,109 +248,7 @@
   },
   {
     "tipo": "puesto_duplicado",
-    "mensaje": "Hay 2 equipos con el puesto 1 en local-challenge-2026-02-08: Manuel Barea, Michael Kelsch.",
-    "torneo_id": "local-challenge-2026-02-08",
-    "jugador": null,
-    "fuentes": [
-      "pokepaste",
-      "vgcpastes"
-    ],
-    "detalle": {
-      "equipos": [
-        "9f7bfa25d2f3",
-        "b0bc59c859b2"
-      ]
-    }
-  },
-  {
-    "tipo": "puesto_duplicado",
-    "mensaje": "Hay 2 equipos con el puesto 1 en pokemon-world-championships-2023: Shohei Kimura, Emilio Forbes.",
-    "torneo_id": "pokemon-world-championships-2023",
-    "jugador": null,
-    "fuentes": [
-      "bulbapedia",
-      "pokepaste",
-      "vgcpastes",
-      "pokedata"
-    ],
-    "detalle": {
-      "equipos": [
-        "3fb697dff541",
-        "ab7ee803e073"
-      ]
-    }
-  },
-  {
-    "tipo": "puesto_duplicado",
-    "mensaje": "Hay 2 equipos con el puesto 2 en pokemon-world-championships-2023: Michael Kelsch, Taro Okada.",
-    "torneo_id": "pokemon-world-championships-2023",
-    "jugador": null,
-    "fuentes": [
-      "pokepaste",
-      "vgcpastes",
-      "pokedata"
-    ],
-    "detalle": {
-      "equipos": [
-        "83251ce3f778",
-        "8c1e00d94f32"
-      ]
-    }
-  },
-  {
-    "tipo": "puesto_duplicado",
-    "mensaje": "Hay 2 equipos con el puesto 3 en pokemon-world-championships-2023: Mao Harada, Luka Trejgut.",
-    "torneo_id": "pokemon-world-championships-2023",
-    "jugador": null,
-    "fuentes": [
-      "pokepaste",
-      "vgcpastes",
-      "pokedata"
-    ],
-    "detalle": {
-      "equipos": [
-        "5e78a33f5007",
-        "cd17038fd78f"
-      ]
-    }
-  },
-  {
-    "tipo": "puesto_duplicado",
-    "mensaje": "Hay 2 equipos con el puesto 4 en pokemon-world-championships-2023: Federico Camporesi, Francesco Iozzia.",
-    "torneo_id": "pokemon-world-championships-2023",
-    "jugador": null,
-    "fuentes": [
-      "pokepaste",
-      "vgcpastes",
-      "pokedata"
-    ],
-    "detalle": {
-      "equipos": [
-        "11c3f0e36e1c",
-        "ba9fcccc5873"
-      ]
-    }
-  },
-  {
-    "tipo": "puesto_duplicado",
-    "mensaje": "Hay 2 equipos con el puesto 5 en pokemon-world-championships-2023: Abdullah Mohayyuddin, Justin Burns.",
-    "torneo_id": "pokemon-world-championships-2023",
-    "jugador": null,
-    "fuentes": [
-      "pokepaste",
-      "vgcpastes",
-      "pokedata"
-    ],
-    "detalle": {
-      "equipos": [
-        "a6bd5185b0a3",
-        "808acf5f9dac"
-      ]
-    }
-  },
-  {
-    "tipo": "puesto_duplicado",
-    "mensaje": "Hay 3 equipos con el puesto 5 en pokemon-world-championships-2023: TeddyVGC, Shunsuke S., sali r..",
+    "mensaje": "Hay 2 equipos con el puesto 5 en pokemon-world-championships-2023: TeddyVGC, sali r..",
     "torneo_id": "pokemon-world-championships-2023",
     "jugador": null,
     "fuentes": [
@@ -1896,76 +259,7 @@
     "detalle": {
       "equipos": [
         "7132ac558295",
-        "d30e4642b3bd",
         "78b9a4c796c5"
-      ]
-    }
-  },
-  {
-    "tipo": "puesto_duplicado",
-    "mensaje": "Hay 2 equipos con el puesto 1 en pokemon-world-championships-2023: Sora E., Riharu I..",
-    "torneo_id": "pokemon-world-championships-2023",
-    "jugador": null,
-    "fuentes": [
-      "bulbapedia",
-      "pokepaste",
-      "vgcpastes",
-      "pokedata"
-    ],
-    "detalle": {
-      "equipos": [
-        "415972635700",
-        "c528694daae8"
-      ]
-    }
-  },
-  {
-    "tipo": "puesto_duplicado",
-    "mensaje": "Hay 3 equipos con el puesto 2 en pokemon-world-championships-2023: Kohei U., Kei K., Shunsei K..",
-    "torneo_id": "pokemon-world-championships-2023",
-    "jugador": null,
-    "fuentes": [
-      "pokepaste",
-      "vgcpastes",
-      "pokedata"
-    ],
-    "detalle": {
-      "equipos": [
-        "6aaa93e4b535",
-        "722a716a5181",
-        "a4631ae558ab"
-      ]
-    }
-  },
-  {
-    "tipo": "puesto_duplicado",
-    "mensaje": "Hay 2 equipos con el puesto 1 en helping-hands-3: Josua Marbun, Alberto Ríos.",
-    "torneo_id": "helping-hands-3",
-    "jugador": null,
-    "fuentes": [
-      "pokepaste",
-      "vgcpastes"
-    ],
-    "detalle": {
-      "equipos": [
-        "faef288f53e5",
-        "9b1ad734ccf9"
-      ]
-    }
-  },
-  {
-    "tipo": "puesto_duplicado",
-    "mensaje": "Hay 2 equipos con el puesto 1 en orlando-regional-2023: Wolfe Glick, Joshua R..",
-    "torneo_id": "orlando-regional-2023",
-    "jugador": null,
-    "fuentes": [
-      "pokepaste",
-      "vgcpastes"
-    ],
-    "detalle": {
-      "equipos": [
-        "4e394326491f",
-        "21b2ff473a07"
       ]
     }
   },
@@ -2049,155 +343,1360 @@
     }
   },
   {
-    "tipo": "puesto_duplicado",
-    "mensaje": "Hay 2 equipos con el puesto 1 en flortour-26-reg-h-bo3-practice: AmericoJr, Bring_me_eggs_l.",
-    "torneo_id": "flortour-26-reg-h-bo3-practice",
-    "jugador": null,
+    "tipo": "resultado_duplicado",
+    "mensaje": "\"Daniele Fanelli\" aparece con el mismo equipo el 2023-01-14 en dos torneos (duranz-tv-vgc-meta-weekly y papa-lb-tribute-tour). Se publicó solo el de papa-lb-tribute-tour; si son el mismo torneo, añade un alias en config/alias.json.",
+    "torneo_id": "duranz-tv-vgc-meta-weekly",
+    "jugador": "Daniele Fanelli",
     "fuentes": [
-      "limitless"
+      "limitless",
+      "pokepaste",
+      "vgcpastes"
     ],
     "detalle": {
-      "equipos": [
-        "07b3d49b597b",
-        "ab7fe65c271d"
-      ]
+      "publicado": "36b71edcc172",
+      "descartado": "88c125c3d151"
     }
   },
   {
-    "tipo": "puesto_duplicado",
-    "mensaje": "Hay 2 equipos con el puesto 2 en flortour-26-reg-h-bo3-practice: Cartman, squishvgc.",
-    "torneo_id": "flortour-26-reg-h-bo3-practice",
-    "jugador": null,
+    "tipo": "alias_automatico",
+    "mensaje": "Perfiles unidos automáticamente: \"AaPokemon793\" → \"Aapo Niemiranta\" (mismo equipo y puesto en himmy-burnt-glizzy-tour-1). Si no son la misma persona, añade \"AaPokemon793\": \"AaPokemon793\" en config/alias.json.",
+    "torneo_id": "himmy-burnt-glizzy-tour-1",
+    "jugador": "AaPokemon793",
     "fuentes": [
+      "vgcpastes",
+      "pokepaste",
       "limitless"
     ],
     "detalle": {
-      "equipos": [
-        "0a0b2a65488f",
-        "59bfce880a11"
-      ]
+      "canonico": "Aapo Niemiranta"
     }
   },
   {
-    "tipo": "puesto_duplicado",
-    "mensaje": "Hay 2 equipos con el puesto 3 en flortour-26-reg-h-bo3-practice: AsaBear, GordetoVGC.",
-    "torneo_id": "flortour-26-reg-h-bo3-practice",
-    "jugador": null,
+    "tipo": "alias_automatico",
+    "mensaje": "Perfiles unidos automáticamente: \"sempra\" → \"Abdullah Mohayyuddin\" (mismo equipo y puesto en x9-league-scarlet-violet-pop-up-tournament-1). Si no son la misma persona, añade \"sempra\": \"sempra\" en config/alias.json.",
+    "torneo_id": "x9-league-scarlet-violet-pop-up-tournament-1",
+    "jugador": "sempra",
     "fuentes": [
+      "vgcpastes",
+      "pokepaste",
       "limitless"
     ],
     "detalle": {
-      "equipos": [
-        "10bbf1386c97",
-        "ef7ae5c33432"
-      ]
+      "canonico": "Abdullah Mohayyuddin"
     }
   },
   {
-    "tipo": "puesto_duplicado",
-    "mensaje": "Hay 2 equipos con el puesto 4 en flortour-26-reg-h-bo3-practice: Gabir, ksunfr.",
-    "torneo_id": "flortour-26-reg-h-bo3-practice",
-    "jugador": null,
+    "tipo": "alias_automatico",
+    "mensaje": "Perfiles unidos automáticamente: \"Alberto Cañuelo\" → \"Alberto Cañuelo Gómez\" (mismo equipo y puesto en birmingham-regional-2025). Si no son la misma persona, añade \"Alberto Cañuelo\": \"Alberto Cañuelo\" en config/alias.json.",
+    "torneo_id": "birmingham-regional-2025",
+    "jugador": "Alberto Cañuelo",
     "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "pokedata"
+    ],
+    "detalle": {
+      "canonico": "Alberto Cañuelo Gómez"
+    }
+  },
+  {
+    "tipo": "alias_automatico",
+    "mensaje": "Perfiles unidos automáticamente: \"Michael Arand\" → \"Alex Arand\" (mismo equipo y puesto en milwaukee-regional-2026). Si no son la misma persona, añade \"Michael Arand\": \"Michael Arand\" en config/alias.json.",
+    "torneo_id": "milwaukee-regional-2026",
+    "jugador": "Michael Arand",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "pokedata"
+    ],
+    "detalle": {
+      "canonico": "Alex Arand"
+    }
+  },
+  {
+    "tipo": "alias_automatico",
+    "mensaje": "Perfiles unidos automáticamente: \"Alex Gómez\" → \"Alex Gómez Berna\" (mismo equipo y puesto en birmingham-regional-2025). Si no son la misma persona, añade \"Alex Gómez\": \"Alex Gómez\" en config/alias.json.",
+    "torneo_id": "birmingham-regional-2025",
+    "jugador": "Alex Gómez",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "pokedata"
+    ],
+    "detalle": {
+      "canonico": "Alex Gómez Berna"
+    }
+  },
+  {
+    "tipo": "alias_automatico",
+    "mensaje": "Perfiles unidos automáticamente: \"AndrewFVGC\" → \"Andrew Figueras\" (mismo equipo y puesto en louisville-regional-2027). Si no son la misma persona, añade \"AndrewFVGC\": \"AndrewFVGC\" en config/alias.json.",
+    "torneo_id": "louisville-regional-2027",
+    "jugador": "AndrewFVGC",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "pokedata"
+    ],
+    "detalle": {
+      "canonico": "Andrew Figueras"
+    }
+  },
+  {
+    "tipo": "alias_automatico",
+    "mensaje": "Perfiles unidos automáticamente: \"Thurmos7\" → \"Arthur Mosca\" (mismo equipo y puesto en puebla-regional-2027). Si no son la misma persona, añade \"Thurmos7\": \"Thurmos7\" en config/alias.json.",
+    "torneo_id": "puebla-regional-2027",
+    "jugador": "Thurmos7",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "pokedata"
+    ],
+    "detalle": {
+      "canonico": "Arthur Mosca"
+    }
+  },
+  {
+    "tipo": "alias_automatico",
+    "mensaje": "Perfiles unidos automáticamente: \"DricsVG\" → \"Audric David\" (mismo equipo y puesto en nino-scarlet-violet-ff-70). Si no son la misma persona, añade \"DricsVG\": \"DricsVG\" en config/alias.json.",
+    "torneo_id": "nino-scarlet-violet-ff-70",
+    "jugador": "DricsVG",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
       "limitless"
     ],
     "detalle": {
-      "equipos": [
-        "4fce4cba49ee",
-        "64495667ecd2"
-      ]
+      "canonico": "Audric David"
     }
   },
   {
-    "tipo": "puesto_duplicado",
-    "mensaje": "Hay 2 equipos con el puesto 5 en flortour-26-reg-h-bo3-practice: Mupigg, StormVGC.",
-    "torneo_id": "flortour-26-reg-h-bo3-practice",
-    "jugador": null,
+    "tipo": "alias_automatico",
+    "mensaje": "Perfiles unidos automáticamente: \"Vgcorner\" → \"Brady Smith\" (mismo equipo y puesto en 4th-annual-st-jude-vgc-charity-tournament). Si no son la misma persona, añade \"Vgcorner\": \"Vgcorner\" en config/alias.json.",
+    "torneo_id": "4th-annual-st-jude-vgc-charity-tournament",
+    "jugador": "Vgcorner",
     "fuentes": [
+      "vgcpastes",
+      "pokepaste",
       "limitless"
     ],
     "detalle": {
-      "equipos": [
-        "2114b56be97b",
-        "ef4fcf120611"
-      ]
+      "canonico": "Brady Smith"
     }
   },
   {
-    "tipo": "puesto_duplicado",
-    "mensaje": "Hay 2 equipos con el puesto 1 en pokemon-world-championships-2025: Hideo U., Luke Whittier.",
+    "tipo": "alias_automatico",
+    "mensaje": "Perfiles unidos automáticamente: \"CableVGC\" → \"Caleb Ryor\" (mismo equipo y puesto en the-wide-league-saturday-night-rumble-36). Si no son la misma persona, añade \"CableVGC\": \"CableVGC\" en config/alias.json.",
+    "torneo_id": "the-wide-league-saturday-night-rumble-36",
+    "jugador": "CableVGC",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "limitless"
+    ],
+    "detalle": {
+      "canonico": "Caleb Ryor"
+    }
+  },
+  {
+    "tipo": "alias_automatico",
+    "mensaje": "Perfiles unidos automáticamente: \"ChefRich100\" → \"ChefRich22\" (mismo equipo y puesto en tommy-s-tuesday-practice-tour-2024-10-22). Si no son la misma persona, añade \"ChefRich100\": \"ChefRich100\" en config/alias.json.",
+    "torneo_id": "tommy-s-tuesday-practice-tour-2024-10-22",
+    "jugador": "ChefRich100",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "limitless"
+    ],
+    "detalle": {
+      "canonico": "ChefRich22"
+    }
+  },
+  {
+    "tipo": "alias_automatico",
+    "mensaje": "Perfiles unidos automáticamente: \"LunarCD\" → \"Chris Danzo\" (mismo equipo y puesto en ninopokebros-scarlet-violet-ff-61). Si no son la misma persona, añade \"LunarCD\": \"LunarCD\" en config/alias.json.",
+    "torneo_id": "ninopokebros-scarlet-violet-ff-61",
+    "jugador": "LunarCD",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "limitless"
+    ],
+    "detalle": {
+      "canonico": "Chris Danzo"
+    }
+  },
+  {
+    "tipo": "alias_automatico",
+    "mensaje": "Perfiles unidos automáticamente: \"Dot1Q\" → \"Christian De Nicolo\" (mismo equipo y puesto en warrior-series-3-kick-off). Si no son la misma persona, añade \"Dot1Q\": \"Dot1Q\" en config/alias.json.",
+    "torneo_id": "warrior-series-3-kick-off",
+    "jugador": "Dot1Q",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "limitless"
+    ],
+    "detalle": {
+      "canonico": "Christian De Nicolo"
+    }
+  },
+  {
+    "tipo": "alias_automatico",
+    "mensaje": "Perfiles unidos automáticamente: \"Christopher H.\" → \"Christopher Han\" (mismo equipo y puesto en baltimore-regional-2025). Si no son la misma persona, añade \"Christopher H.\": \"Christopher H.\" en config/alias.json.",
+    "torneo_id": "baltimore-regional-2025",
+    "jugador": "Christopher H.",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "pokedata"
+    ],
+    "detalle": {
+      "canonico": "Christopher Han"
+    }
+  },
+  {
+    "tipo": "alias_automatico",
+    "mensaje": "Perfiles unidos automáticamente: \"Cristiano R.\" → \"CrisRossi\" (mismo equipo y puesto en liverpool-regional-2024). Si no son la misma persona, añade \"Cristiano R.\": \"Cristiano R.\" en config/alias.json.",
+    "torneo_id": "liverpool-regional-2024",
+    "jugador": "Cristiano R.",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "pokedata"
+    ],
+    "detalle": {
+      "canonico": "CrisRossi"
+    }
+  },
+  {
+    "tipo": "alias_automatico",
+    "mensaje": "Perfiles unidos automáticamente: \"Daniele\" → \"Daniele Fanelli\" (mismo equipo y puesto en avaddov-s-battle-arcade-vgc-circuit-1). Si no son la misma persona, añade \"Daniele\": \"Daniele\" en config/alias.json.",
+    "torneo_id": "avaddov-s-battle-arcade-vgc-circuit-1",
+    "jugador": "Daniele",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "limitless"
+    ],
+    "detalle": {
+      "canonico": "Daniele Fanelli"
+    }
+  },
+  {
+    "tipo": "alias_automatico",
+    "mensaje": "Perfiles unidos automáticamente: \"David Israel Soto\" → \"David Soto\" (mismo equipo y puesto en merida-regional-2026). Si no son la misma persona, añade \"David Israel Soto\": \"David Israel Soto\" en config/alias.json.",
+    "torneo_id": "merida-regional-2026",
+    "jugador": "David Israel Soto",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "pokedata"
+    ],
+    "detalle": {
+      "canonico": "David Soto"
+    }
+  },
+  {
+    "tipo": "alias_automatico",
+    "mensaje": "Perfiles unidos automáticamente: \"Testing800\" → \"Davide Fazio\" (mismo equipo y puesto en the-grand-champions-festival). Si no son la misma persona, añade \"Testing800\": \"Testing800\" en config/alias.json.",
+    "torneo_id": "the-grand-champions-festival",
+    "jugador": "Testing800",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "limitless"
+    ],
+    "detalle": {
+      "canonico": "Davide Fazio"
+    }
+  },
+  {
+    "tipo": "alias_automatico",
+    "mensaje": "Perfiles unidos automáticamente: \"Artcar\" → \"Davide Piroddu\" (mismo equipo y puesto en ninopokebros-scarlet-violet-ff-59). Si no son la misma persona, añade \"Artcar\": \"Artcar\" en config/alias.json.",
+    "torneo_id": "ninopokebros-scarlet-violet-ff-59",
+    "jugador": "Artcar",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "limitless"
+    ],
+    "detalle": {
+      "canonico": "Davide Piroddu"
+    }
+  },
+  {
+    "tipo": "alias_automatico",
+    "mensaje": "Perfiles unidos automáticamente: \"hoshinocpa\" → \"Dext Jude Laroza\" (mismo equipo y puesto en khun-champions-cup-3). Si no son la misma persona, añade \"hoshinocpa\": \"hoshinocpa\" en config/alias.json.",
+    "torneo_id": "khun-champions-cup-3",
+    "jugador": "hoshinocpa",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "limitless"
+    ],
+    "detalle": {
+      "canonico": "Dext Jude Laroza"
+    }
+  },
+  {
+    "tipo": "alias_automatico",
+    "mensaje": "Perfiles unidos automáticamente: \"Zishuo Ding\" → \"Ding Zishuo\" (mismo equipo y puesto en portland-regional-2023). Si no son la misma persona, añade \"Zishuo Ding\": \"Zishuo Ding\" en config/alias.json.",
+    "torneo_id": "portland-regional-2023",
+    "jugador": "Zishuo Ding",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "pokedata"
+    ],
+    "detalle": {
+      "canonico": "Ding Zishuo"
+    }
+  },
+  {
+    "tipo": "alias_automatico",
+    "mensaje": "Perfiles unidos automáticamente: \"DinoMike130\" → \"DinoMike\" (mismo equipo y puesto en tommy-s-tuesday-practice-tour-2024-06-04). Si no son la misma persona, añade \"DinoMike130\": \"DinoMike130\" en config/alias.json.",
+    "torneo_id": "tommy-s-tuesday-practice-tour-2024-06-04",
+    "jugador": "DinoMike130",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "limitless"
+    ],
+    "detalle": {
+      "canonico": "DinoMike"
+    }
+  },
+  {
+    "tipo": "alias_automatico",
+    "mensaje": "Perfiles unidos automáticamente: \"slycedbread\" → \"Dorian Kang\" (mismo equipo y puesto en louisville-regional-2027). Si no son la misma persona, añade \"slycedbread\": \"slycedbread\" en config/alias.json.",
+    "torneo_id": "louisville-regional-2027",
+    "jugador": "slycedbread",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "pokedata"
+    ],
+    "detalle": {
+      "canonico": "Dorian Kang"
+    }
+  },
+  {
+    "tipo": "alias_automatico",
+    "mensaje": "Perfiles unidos automáticamente: \"Dorian Quiñonez\" → \"Dorian Quiñones\" (mismo equipo y puesto en santiago-regional-2024). Si no son la misma persona, añade \"Dorian Quiñonez\": \"Dorian Quiñonez\" en config/alias.json.",
+    "torneo_id": "santiago-regional-2024",
+    "jugador": "Dorian Quiñonez",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "pokedata"
+    ],
+    "detalle": {
+      "canonico": "Dorian Quiñones"
+    }
+  },
+  {
+    "tipo": "alias_automatico",
+    "mensaje": "Perfiles unidos automáticamente: \"Dylan Yeomans\" → \"Dyl Yeomans\" (mismo equipo y puesto en europe-international-2025). Si no son la misma persona, añade \"Dylan Yeomans\": \"Dylan Yeomans\" en config/alias.json.",
+    "torneo_id": "europe-international-2025",
+    "jugador": "Dylan Yeomans",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "pokedata"
+    ],
+    "detalle": {
+      "canonico": "Dyl Yeomans"
+    }
+  },
+  {
+    "tipo": "alias_automatico",
+    "mensaje": "Perfiles unidos automáticamente: \"ScarletSkil\" → \"Dylan Salvanera\" (mismo equipo y puesto en beanie-brawl-wooper-wednesdays-1). Si no son la misma persona, añade \"ScarletSkil\": \"ScarletSkil\" en config/alias.json.",
+    "torneo_id": "beanie-brawl-wooper-wednesdays-1",
+    "jugador": "ScarletSkil",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "limitless"
+    ],
+    "detalle": {
+      "canonico": "Dylan Salvanera"
+    }
+  },
+  {
+    "tipo": "alias_automatico",
+    "mensaje": "Perfiles unidos automáticamente: \"AricB\" → \"Eric Bartlett\" (mismo equipo y puesto en beanie-brawl-wooper-wednesdays-2). Si no son la misma persona, añade \"AricB\": \"AricB\" en config/alias.json.",
+    "torneo_id": "beanie-brawl-wooper-wednesdays-2",
+    "jugador": "AricB",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "limitless"
+    ],
+    "detalle": {
+      "canonico": "Eric Bartlett"
+    }
+  },
+  {
+    "tipo": "alias_automatico",
+    "mensaje": "Perfiles unidos automáticamente: \"Evan Scott & Jon-LukeVGC\" → \"Evan Scott\" (mismo equipo y puesto en indianapolis-regional-2026). Si no son la misma persona, añade \"Evan Scott & Jon-LukeVGC\": \"Evan Scott & Jon-LukeVGC\" en config/alias.json.",
+    "torneo_id": "indianapolis-regional-2026",
+    "jugador": "Evan Scott & Jon-LukeVGC",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "pokedata"
+    ],
+    "detalle": {
+      "canonico": "Evan Scott"
+    }
+  },
+  {
+    "tipo": "alias_automatico",
+    "mensaje": "Perfiles unidos automáticamente: \"Francesco Luigi Pardini\" → \"Francesco Pardini\" (mismo equipo y puesto en dortmund-regional-2024). Si no son la misma persona, añade \"Francesco Luigi Pardini\": \"Francesco Luigi Pardini\" en config/alias.json.",
+    "torneo_id": "dortmund-regional-2024",
+    "jugador": "Francesco Luigi Pardini",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "pokedata"
+    ],
+    "detalle": {
+      "canonico": "Francesco Pardini"
+    }
+  },
+  {
+    "tipo": "alias_automatico",
+    "mensaje": "Perfiles unidos automáticamente: \"frpio_pero\" → \"Francesco Pio Pero\" (mismo equipo y puesto en nice-regional-2027). Si no son la misma persona, añade \"frpio_pero\": \"frpio_pero\" en config/alias.json.",
+    "torneo_id": "nice-regional-2027",
+    "jugador": "frpio_pero",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "pokedata"
+    ],
+    "detalle": {
+      "canonico": "Francesco Pio Pero"
+    }
+  },
+  {
+    "tipo": "alias_automatico",
+    "mensaje": "Perfiles unidos automáticamente: \"Francesco P. Pero\" → \"Francesco Pio Pero\" (mismo equipo y puesto en europe-international-2026). Si no son la misma persona, añade \"Francesco P. Pero\": \"Francesco P. Pero\" en config/alias.json.",
+    "torneo_id": "europe-international-2026",
+    "jugador": "Francesco P. Pero",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "pokedata"
+    ],
+    "detalle": {
+      "canonico": "Francesco Pio Pero"
+    }
+  },
+  {
+    "tipo": "alias_automatico",
+    "mensaje": "Perfiles unidos automáticamente: \"Frederik Nielsen\" → \"Frederik Høj Nielsen\" (mismo equipo y puesto en stockholm-regional-2024). Si no son la misma persona, añade \"Frederik Nielsen\": \"Frederik Nielsen\" en config/alias.json.",
+    "torneo_id": "stockholm-regional-2024",
+    "jugador": "Frederik Nielsen",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "pokedata"
+    ],
+    "detalle": {
+      "canonico": "Frederik Høj Nielsen"
+    }
+  },
+  {
+    "tipo": "alias_automatico",
+    "mensaje": "Perfiles unidos automáticamente: \"Gabriel Agati Madeira\" → \"Gabriel Agati\" (mismo equipo y puesto en europe-international-2023). Si no son la misma persona, añade \"Gabriel Agati Madeira\": \"Gabriel Agati Madeira\" en config/alias.json.",
+    "torneo_id": "europe-international-2023",
+    "jugador": "Gabriel Agati Madeira",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "pokedata"
+    ],
+    "detalle": {
+      "canonico": "Gabriel Agati"
+    }
+  },
+  {
+    "tipo": "alias_automatico",
+    "mensaje": "Perfiles unidos automáticamente: \"ZapVGC\" → \"Grant Laird\" (mismo equipo y puesto en beanie-brawl-wooper-wednesdays-1). Si no son la misma persona, añade \"ZapVGC\": \"ZapVGC\" en config/alias.json.",
+    "torneo_id": "beanie-brawl-wooper-wednesdays-1",
+    "jugador": "ZapVGC",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "limitless"
+    ],
+    "detalle": {
+      "canonico": "Grant Laird"
+    }
+  },
+  {
+    "tipo": "alias_automatico",
+    "mensaje": "Perfiles unidos automáticamente: \"Velocity\" → \"Grant Weldon\" (mismo equipo y puesto en x9-league-scarlet-violet-pop-up-tournament-2). Si no son la misma persona, añade \"Velocity\": \"Velocity\" en config/alias.json.",
+    "torneo_id": "x9-league-scarlet-violet-pop-up-tournament-2",
+    "jugador": "Velocity",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "limitless"
+    ],
+    "detalle": {
+      "canonico": "Grant Weldon"
+    }
+  },
+  {
+    "tipo": "alias_automatico",
+    "mensaje": "Perfiles unidos automáticamente: \"Newcon8\" → \"Haruki Sato\" (mismo equipo y puesto en brisbane-regional-2027). Si no son la misma persona, añade \"Newcon8\": \"Newcon8\" en config/alias.json.",
+    "torneo_id": "brisbane-regional-2027",
+    "jugador": "Newcon8",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "pokedata"
+    ],
+    "detalle": {
+      "canonico": "Haruki Sato"
+    }
+  },
+  {
+    "tipo": "alias_automatico",
+    "mensaje": "Perfiles unidos automáticamente: \"Hobbit\" → \"Henry Rich\" (mismo equipo y puesto en beanie-brawl-wooper-wednesdays-2). Si no son la misma persona, añade \"Hobbit\": \"Hobbit\" en config/alias.json.",
+    "torneo_id": "beanie-brawl-wooper-wednesdays-2",
+    "jugador": "Hobbit",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "limitless"
+    ],
+    "detalle": {
+      "canonico": "Henry Rich"
+    }
+  },
+  {
+    "tipo": "alias_automatico",
+    "mensaje": "Perfiles unidos automáticamente: \"Hugo Nascimento Vilela dos Santos\" → \"Hugo Nascimento\" (mismo equipo y puesto en recife-regional-2027). Si no son la misma persona, añade \"Hugo Nascimento Vilela dos Santos\": \"Hugo Nascimento Vilela dos Santos\" en config/alias.json.",
+    "torneo_id": "recife-regional-2027",
+    "jugador": "Hugo Nascimento Vilela dos Santos",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "pokedata"
+    ],
+    "detalle": {
+      "canonico": "Hugo Nascimento"
+    }
+  },
+  {
+    "tipo": "alias_automatico",
+    "mensaje": "Perfiles unidos automáticamente: \"Xeb41\" → \"Ioannis Baziotis\" (mismo equipo y puesto en delites-champions-cup-1). Si no son la misma persona, añade \"Xeb41\": \"Xeb41\" en config/alias.json.",
+    "torneo_id": "delites-champions-cup-1",
+    "jugador": "Xeb41",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "limitless"
+    ],
+    "detalle": {
+      "canonico": "Ioannis Baziotis"
+    }
+  },
+  {
+    "tipo": "alias_automatico",
+    "mensaje": "Perfiles unidos automáticamente: \"kendi\" → \"Irwin Soriano\" (mismo equipo y puesto en nino-scarlet-violet-ff-63). Si no son la misma persona, añade \"kendi\": \"kendi\" en config/alias.json.",
+    "torneo_id": "nino-scarlet-violet-ff-63",
+    "jugador": "kendi",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "limitless"
+    ],
+    "detalle": {
+      "canonico": "Irwin Soriano"
+    }
+  },
+  {
+    "tipo": "alias_automatico",
+    "mensaje": "Perfiles unidos automáticamente: \"Jack L\" → \"Jack Artho\" (mismo equipo y puesto en x9-league-scarlet-violet-pop-up-tournament-2). Si no son la misma persona, añade \"Jack L\": \"Jack L\" en config/alias.json.",
+    "torneo_id": "x9-league-scarlet-violet-pop-up-tournament-2",
+    "jugador": "Jack L",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "limitless"
+    ],
+    "detalle": {
+      "canonico": "Jack Artho"
+    }
+  },
+  {
+    "tipo": "alias_automatico",
+    "mensaje": "Perfiles unidos automáticamente: \"Lightoz\" → \"Jannik Koch\" (mismo equipo y puesto en valkrixvgc-pokemon-champions-league-03). Si no son la misma persona, añade \"Lightoz\": \"Lightoz\" en config/alias.json.",
+    "torneo_id": "valkrixvgc-pokemon-champions-league-03",
+    "jugador": "Lightoz",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "limitless"
+    ],
+    "detalle": {
+      "canonico": "Jannik Koch"
+    }
+  },
+  {
+    "tipo": "alias_automatico",
+    "mensaje": "Perfiles unidos automáticamente: \"Javier Corrales Martinez\" → \"Javier Corrales\" (mismo equipo y puesto en lille-regional-2026). Si no son la misma persona, añade \"Javier Corrales Martinez\": \"Javier Corrales Martinez\" en config/alias.json.",
+    "torneo_id": "lille-regional-2026",
+    "jugador": "Javier Corrales Martinez",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "pokedata"
+    ],
+    "detalle": {
+      "canonico": "Javier Corrales"
+    }
+  },
+  {
+    "tipo": "alias_automatico",
+    "mensaje": "Perfiles unidos automáticamente: \"javivarela56\" → \"Javier Varela\" (mismo equipo y puesto en gdansk-regional-2027). Si no son la misma persona, añade \"javivarela56\": \"javivarela56\" en config/alias.json.",
+    "torneo_id": "gdansk-regional-2027",
+    "jugador": "javivarela56",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "pokedata"
+    ],
+    "detalle": {
+      "canonico": "Javier Varela"
+    }
+  },
+  {
+    "tipo": "alias_automatico",
+    "mensaje": "Perfiles unidos automáticamente: \"jayballevgc\" → \"Jay Ballester\" (mismo equipo y puesto en lille-regional-2026). Si no son la misma persona, añade \"jayballevgc\": \"jayballevgc\" en config/alias.json.",
+    "torneo_id": "lille-regional-2026",
+    "jugador": "jayballevgc",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "pokedata"
+    ],
+    "detalle": {
+      "canonico": "Jay Ballester"
+    }
+  },
+  {
+    "tipo": "alias_automatico",
+    "mensaje": "Perfiles unidos automáticamente: \"relentles_rogue\" → \"JJ Miller\" (mismo equipo y puesto en louisville-regional-2027). Si no son la misma persona, añade \"relentles_rogue\": \"relentles_rogue\" en config/alias.json.",
+    "torneo_id": "louisville-regional-2027",
+    "jugador": "relentles_rogue",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "pokedata"
+    ],
+    "detalle": {
+      "canonico": "JJ Miller"
+    }
+  },
+  {
+    "tipo": "alias_automatico",
+    "mensaje": "Perfiles unidos automáticamente: \"Jonathan Josue Barradas Ruiz\" → \"Jonathan Barradas\" (mismo equipo y puesto en monterrey-regional-2026). Si no son la misma persona, añade \"Jonathan Josue Barradas Ruiz\": \"Jonathan Josue Barradas Ruiz\" en config/alias.json.",
+    "torneo_id": "monterrey-regional-2026",
+    "jugador": "Jonathan Josue Barradas Ruiz",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "pokedata"
+    ],
+    "detalle": {
+      "canonico": "Jonathan Barradas"
+    }
+  },
+  {
+    "tipo": "alias_automatico",
+    "mensaje": "Perfiles unidos automáticamente: \"JoeUX9\" → \"Joseph Ugarte\" (mismo equipo y puesto en nino-scarlet-violet-ff-62). Si no son la misma persona, añade \"JoeUX9\": \"JoeUX9\" en config/alias.json.",
+    "torneo_id": "nino-scarlet-violet-ff-62",
+    "jugador": "JoeUX9",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "limitless"
+    ],
+    "detalle": {
+      "canonico": "Joseph Ugarte"
+    }
+  },
+  {
+    "tipo": "alias_automatico",
+    "mensaje": "Perfiles unidos automáticamente: \"llefface\" → \"Joshua Sutherland-Smith\" (mismo equipo y puesto en brisbane-regional-2027). Si no son la misma persona, añade \"llefface\": \"llefface\" en config/alias.json.",
+    "torneo_id": "brisbane-regional-2027",
+    "jugador": "llefface",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "pokedata"
+    ],
+    "detalle": {
+      "canonico": "Joshua Sutherland-Smith"
+    }
+  },
+  {
+    "tipo": "alias_automatico",
+    "mensaje": "Perfiles unidos automáticamente: \"Jude Gerard Lee Wei Cong\" → \"Jude Lee\" (mismo equipo y puesto en melbourne-regional-2025). Si no son la misma persona, añade \"Jude Gerard Lee Wei Cong\": \"Jude Gerard Lee Wei Cong\" en config/alias.json.",
+    "torneo_id": "melbourne-regional-2025",
+    "jugador": "Jude Gerard Lee Wei Cong",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "pokedata"
+    ],
+    "detalle": {
+      "canonico": "Jude Lee"
+    }
+  },
+  {
+    "tipo": "alias_automatico",
+    "mensaje": "Perfiles unidos automáticamente: \"Kevin H.\" → \"Kevin Han\" (mismo equipo y puesto en pokemon-world-championships-2025). Si no son la misma persona, añade \"Kevin H.\": \"Kevin H.\" en config/alias.json.",
     "torneo_id": "pokemon-world-championships-2025",
-    "jugador": null,
+    "jugador": "Kevin H.",
     "fuentes": [
       "pokedata",
       "bulbapedia"
     ],
     "detalle": {
-      "equipos": [
-        "54429f9953d8",
-        "9d0cf56ba9cd"
-      ]
+      "canonico": "Kevin Han"
     }
   },
   {
-    "tipo": "puesto_duplicado",
-    "mensaje": "Hay 2 equipos con el puesto 1 en pokemon-world-championships-2023: Kosei S., 智也 小..",
+    "tipo": "alias_automatico",
+    "mensaje": "Perfiles unidos automáticamente: \"Bravado\" → \"Konnar Betts\" (mismo equipo y puesto en tommy-s-tuesday-practice-tour-2024-07-30). Si no son la misma persona, añade \"Bravado\": \"Bravado\" en config/alias.json.",
+    "torneo_id": "tommy-s-tuesday-practice-tour-2024-07-30",
+    "jugador": "Bravado",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "limitless"
+    ],
+    "detalle": {
+      "canonico": "Konnar Betts"
+    }
+  },
+  {
+    "tipo": "alias_automatico",
+    "mensaje": "Perfiles unidos automáticamente: \"animus\" → \"Kyle Livinghouse\" (mismo equipo y puesto en ninopokebros-scarlet-violet-ff-61). Si no son la misma persona, añade \"animus\": \"animus\" en config/alias.json.",
+    "torneo_id": "ninopokebros-scarlet-violet-ff-61",
+    "jugador": "animus",
+    "fuentes": [
+      "limitless",
+      "vgcpastes"
+    ],
+    "detalle": {
+      "canonico": "Kyle Livinghouse"
+    }
+  },
+  {
+    "tipo": "alias_automatico",
+    "mensaje": "Perfiles unidos automáticamente: \"LawrenceVGC J\" → \"LawrenceVGC\" (mismo equipo y puesto en khun-champions-cup-3). Si no son la misma persona, añade \"LawrenceVGC J\": \"LawrenceVGC J\" en config/alias.json.",
+    "torneo_id": "khun-champions-cup-3",
+    "jugador": "LawrenceVGC J",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "limitless"
+    ],
+    "detalle": {
+      "canonico": "LawrenceVGC"
+    }
+  },
+  {
+    "tipo": "alias_automatico",
+    "mensaje": "Perfiles unidos automáticamente: \"Genting Liu\" → \"Liu Genting\" (mismo equipo y puesto en melbourne-regional-2024). Si no son la misma persona, añade \"Genting Liu\": \"Genting Liu\" en config/alias.json.",
+    "torneo_id": "melbourne-regional-2024",
+    "jugador": "Genting Liu",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "pokedata"
+    ],
+    "detalle": {
+      "canonico": "Liu Genting"
+    }
+  },
+  {
+    "tipo": "alias_automatico",
+    "mensaje": "Perfiles unidos automáticamente: \"hamanvgc\" → \"Lorenzo Arce\" (mismo equipo y puesto en baltimore-regional-2027). Si no son la misma persona, añade \"hamanvgc\": \"hamanvgc\" en config/alias.json.",
+    "torneo_id": "baltimore-regional-2027",
+    "jugador": "hamanvgc",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "pokedata"
+    ],
+    "detalle": {
+      "canonico": "Lorenzo Arce"
+    }
+  },
+  {
+    "tipo": "alias_automatico",
+    "mensaje": "Perfiles unidos automáticamente: \"SuperPawmi\" → \"Louis Fontvieille\" (mismo equipo y puesto en nice-regional-2027). Si no son la misma persona, añade \"SuperPawmi\": \"SuperPawmi\" en config/alias.json.",
+    "torneo_id": "nice-regional-2027",
+    "jugador": "SuperPawmi",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "pokedata"
+    ],
+    "detalle": {
+      "canonico": "Louis Fontvieille"
+    }
+  },
+  {
+    "tipo": "alias_automatico",
+    "mensaje": "Perfiles unidos automáticamente: \"M_rada\" → \"m_rada13\" (mismo equipo y puesto en alpensee-tour-74). Si no son la misma persona, añade \"M_rada\": \"M_rada\" en config/alias.json.",
+    "torneo_id": "alpensee-tour-74",
+    "jugador": "M_rada",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "limitless"
+    ],
+    "detalle": {
+      "canonico": "m_rada13"
+    }
+  },
+  {
+    "tipo": "alias_automatico",
+    "mensaje": "Perfiles unidos automáticamente: \"Marco Antonio Rodriguez Garcia\" → \"Marco Antonio Rodríguez\" (mismo equipo y puesto en merida-regional-2025). Si no son la misma persona, añade \"Marco Antonio Rodriguez Garcia\": \"Marco Antonio Rodriguez Garcia\" en config/alias.json.",
+    "torneo_id": "merida-regional-2025",
+    "jugador": "Marco Antonio Rodriguez Garcia",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "pokedata"
+    ],
+    "detalle": {
+      "canonico": "Marco Antonio Rodríguez"
+    }
+  },
+  {
+    "tipo": "alias_automatico",
+    "mensaje": "Perfiles unidos automáticamente: \"Marco Hemantha Kaludura Silva\" → \"Marco Silva\" (mismo equipo y puesto en malmo-regional-2023). Si no son la misma persona, añade \"Marco Hemantha Kaludura Silva\": \"Marco Hemantha Kaludura Silva\" en config/alias.json.",
+    "torneo_id": "malmo-regional-2023",
+    "jugador": "Marco Hemantha Kaludura Silva",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "pokedata"
+    ],
+    "detalle": {
+      "canonico": "Marco Silva"
+    }
+  },
+  {
+    "tipo": "alias_automatico",
+    "mensaje": "Perfiles unidos automáticamente: \"marcofiero\" → \"Marco Silva\" (mismo equipo y puesto en nino-scarlet-violet-ff-70). Si no son la misma persona, añade \"marcofiero\": \"marcofiero\" en config/alias.json.",
+    "torneo_id": "nino-scarlet-violet-ff-70",
+    "jugador": "marcofiero",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "limitless"
+    ],
+    "detalle": {
+      "canonico": "Marco Silva"
+    }
+  },
+  {
+    "tipo": "alias_automatico",
+    "mensaje": "Perfiles unidos automáticamente: \"Calculus\" → \"Marcus Koh\" (mismo equipo y puesto en birmingham-regional-2026). Si no son la misma persona, añade \"Calculus\": \"Calculus\" en config/alias.json.",
+    "torneo_id": "birmingham-regional-2026",
+    "jugador": "Calculus",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "pokedata"
+    ],
+    "detalle": {
+      "canonico": "Marcus Koh"
+    }
+  },
+  {
+    "tipo": "alias_automatico",
+    "mensaje": "Perfiles unidos automáticamente: \"tdumbreon\" → \"MegaUmbreonVGC\" (mismo equipo y puesto en the-grand-champions-festival). Si no son la misma persona, añade \"tdumbreon\": \"tdumbreon\" en config/alias.json.",
+    "torneo_id": "the-grand-champions-festival",
+    "jugador": "tdumbreon",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "limitless"
+    ],
+    "detalle": {
+      "canonico": "MegaUmbreonVGC"
+    }
+  },
+  {
+    "tipo": "alias_automatico",
+    "mensaje": "Perfiles unidos automáticamente: \"MichaelderBeste\" → \"Michael Kelsch\" (mismo equipo y puesto en alpensee-tour-87). Si no son la misma persona, añade \"MichaelderBeste\": \"MichaelderBeste\" en config/alias.json.",
+    "torneo_id": "alpensee-tour-87",
+    "jugador": "MichaelderBeste",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "limitless"
+    ],
+    "detalle": {
+      "canonico": "Michael Kelsch"
+    }
+  },
+  {
+    "tipo": "alias_automatico",
+    "mensaje": "Perfiles unidos automáticamente: \"BigMikeOG\" → \"Michael Spinetta-McCarthy\" (mismo equipo y puesto en ninopokebros-scarlet-violet-ff-60). Si no son la misma persona, añade \"BigMikeOG\": \"BigMikeOG\" en config/alias.json.",
+    "torneo_id": "ninopokebros-scarlet-violet-ff-60",
+    "jugador": "BigMikeOG",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "limitless"
+    ],
+    "detalle": {
+      "canonico": "Michael Spinetta-McCarthy"
+    }
+  },
+  {
+    "tipo": "alias_automatico",
+    "mensaje": "Perfiles unidos automáticamente: \"Juan C. Ortiz\" → \"MrPenguin93\" (mismo equipo y puesto en nino-scarlet-violet-ff-62). Si no son la misma persona, añade \"Juan C. Ortiz\": \"Juan C. Ortiz\" en config/alias.json.",
+    "torneo_id": "nino-scarlet-violet-ff-62",
+    "jugador": "Juan C. Ortiz",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "limitless"
+    ],
+    "detalle": {
+      "canonico": "MrPenguin93"
+    }
+  },
+  {
+    "tipo": "alias_automatico",
+    "mensaje": "Perfiles unidos automáticamente: \"N7VGC\" → \"Nader El bacha\" (mismo equipo y puesto en recife-regional-2027). Si no son la misma persona, añade \"N7VGC\": \"N7VGC\" en config/alias.json.",
+    "torneo_id": "recife-regional-2027",
+    "jugador": "N7VGC",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "pokedata"
+    ],
+    "detalle": {
+      "canonico": "Nader El bacha"
+    }
+  },
+  {
+    "tipo": "alias_automatico",
+    "mensaje": "Perfiles unidos automáticamente: \"Pug69\" → \"Nathan Aubert\" (mismo equipo y puesto en ninopokebros-scarlet-violet-ff-60). Si no son la misma persona, añade \"Pug69\": \"Pug69\" en config/alias.json.",
+    "torneo_id": "ninopokebros-scarlet-violet-ff-60",
+    "jugador": "Pug69",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "limitless"
+    ],
+    "detalle": {
+      "canonico": "Nathan Aubert"
+    }
+  },
+  {
+    "tipo": "alias_automatico",
+    "mensaje": "Perfiles unidos automáticamente: \"Atmosphere\" → \"Nathaniel Sitler\" (mismo equipo y puesto en ninopokebros-scarlet-violet-ff-59). Si no son la misma persona, añade \"Atmosphere\": \"Atmosphere\" en config/alias.json.",
+    "torneo_id": "ninopokebros-scarlet-violet-ff-59",
+    "jugador": "Atmosphere",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "limitless"
+    ],
+    "detalle": {
+      "canonico": "Nathaniel Sitler"
+    }
+  },
+  {
+    "tipo": "alias_automatico",
+    "mensaje": "Perfiles unidos automáticamente: \"Oliver R.\" → \"Oliver Ramsay\" (mismo equipo y puesto en melbourne-regional-2024). Si no son la misma persona, añade \"Oliver R.\": \"Oliver R.\" en config/alias.json.",
+    "torneo_id": "melbourne-regional-2024",
+    "jugador": "Oliver R.",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "pokedata"
+    ],
+    "detalle": {
+      "canonico": "Oliver Ramsay"
+    }
+  },
+  {
+    "tipo": "alias_automatico",
+    "mensaje": "Perfiles unidos automáticamente: \"Otoniel Longorio López\" → \"Otoniel Longorio\" (mismo equipo y puesto en queretaro-regional-2026). Si no son la misma persona, añade \"Otoniel Longorio López\": \"Otoniel Longorio López\" en config/alias.json.",
+    "torneo_id": "queretaro-regional-2026",
+    "jugador": "Otoniel Longorio López",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "pokedata"
+    ],
+    "detalle": {
+      "canonico": "Otoniel Longorio"
+    }
+  },
+  {
+    "tipo": "alias_automatico",
+    "mensaje": "Perfiles unidos automáticamente: \"Pedro H Soares Feitosa\" → \"Pedro Feitosa\" (mismo equipo y puesto en belo-horizonte-regional-2026). Si no son la misma persona, añade \"Pedro H Soares Feitosa\": \"Pedro H Soares Feitosa\" en config/alias.json.",
+    "torneo_id": "belo-horizonte-regional-2026",
+    "jugador": "Pedro H Soares Feitosa",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "pokedata"
+    ],
+    "detalle": {
+      "canonico": "Pedro Feitosa"
+    }
+  },
+  {
+    "tipo": "alias_automatico",
+    "mensaje": "Perfiles unidos automáticamente: \"mudhiman\" → \"ragimali\" (mismo equipo y puesto en the-grand-champions-festival). Si no son la misma persona, añade \"mudhiman\": \"mudhiman\" en config/alias.json.",
+    "torneo_id": "the-grand-champions-festival",
+    "jugador": "mudhiman",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "limitless"
+    ],
+    "detalle": {
+      "canonico": "ragimali"
+    }
+  },
+  {
+    "tipo": "alias_automatico",
+    "mensaje": "Perfiles unidos automáticamente: \"Ray Y.\" → \"Ray Yamanaka\" (mismo equipo y puesto en pokemon-world-championships-2024). Si no son la misma persona, añade \"Ray Y.\": \"Ray Y.\" en config/alias.json.",
+    "torneo_id": "pokemon-world-championships-2024",
+    "jugador": "Ray Y.",
+    "fuentes": [
+      "vgcpastes",
+      "pokedata",
+      "pokepaste",
+      "bulbapedia"
+    ],
+    "detalle": {
+      "canonico": "Ray Yamanaka"
+    }
+  },
+  {
+    "tipo": "alias_automatico",
+    "mensaje": "Perfiles unidos automáticamente: \"Roi Gómez García\" → \"Roi Gómez\" (mismo equipo y puesto en queretaro-regional-2026). Si no son la misma persona, añade \"Roi Gómez García\": \"Roi Gómez García\" en config/alias.json.",
+    "torneo_id": "queretaro-regional-2026",
+    "jugador": "Roi Gómez García",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "pokedata"
+    ],
+    "detalle": {
+      "canonico": "Roi Gómez"
+    }
+  },
+  {
+    "tipo": "alias_automatico",
+    "mensaje": "Perfiles unidos automáticamente: \"SableyeVGC\" → \"Ryan Loseto\" (mismo equipo y puesto en tommy-s-tuesday-practice-tour-2024-05-14). Si no son la misma persona, añade \"SableyeVGC\": \"SableyeVGC\" en config/alias.json.",
+    "torneo_id": "tommy-s-tuesday-practice-tour-2024-05-14",
+    "jugador": "SableyeVGC",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "limitless"
+    ],
+    "detalle": {
+      "canonico": "Ryan Loseto"
+    }
+  },
+  {
+    "tipo": "alias_automatico",
+    "mensaje": "Perfiles unidos automáticamente: \"Samuel T\" → \"samrolthomp\" (mismo equipo y puesto en the-grand-champions-festival). Si no son la misma persona, añade \"Samuel T\": \"Samuel T\" en config/alias.json.",
+    "torneo_id": "the-grand-champions-festival",
+    "jugador": "Samuel T",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "limitless"
+    ],
+    "detalle": {
+      "canonico": "samrolthomp"
+    }
+  },
+  {
+    "tipo": "alias_automatico",
+    "mensaje": "Perfiles unidos automáticamente: \"SupahSanti\" → \"Santino Tarquinio\" (mismo equipo y puesto en ninopokebros-scarlet-violet-ff-60). Si no son la misma persona, añade \"SupahSanti\": \"SupahSanti\" en config/alias.json.",
+    "torneo_id": "ninopokebros-scarlet-violet-ff-60",
+    "jugador": "SupahSanti",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "limitless"
+    ],
+    "detalle": {
+      "canonico": "Santino Tarquinio"
+    }
+  },
+  {
+    "tipo": "alias_automatico",
+    "mensaje": "Perfiles unidos automáticamente: \"Eder Ulises Z.\" → \"scizor240\" (mismo equipo y puesto en monterrey-regional-2026). Si no son la misma persona, añade \"Eder Ulises Z.\": \"Eder Ulises Z.\" en config/alias.json.",
+    "torneo_id": "monterrey-regional-2026",
+    "jugador": "Eder Ulises Z.",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "pokedata"
+    ],
+    "detalle": {
+      "canonico": "scizor240"
+    }
+  },
+  {
+    "tipo": "alias_automatico",
+    "mensaje": "Perfiles unidos automáticamente: \"Sebastian Liu Li\" → \"Sebastian Li\" (mismo equipo y puesto en frankfurt-regional-2027). Si no son la misma persona, añade \"Sebastian Liu Li\": \"Sebastian Liu Li\" en config/alias.json.",
+    "torneo_id": "frankfurt-regional-2027",
+    "jugador": "Sebastian Liu Li",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "pokedata"
+    ],
+    "detalle": {
+      "canonico": "Sebastian Li"
+    }
+  },
+  {
+    "tipo": "alias_automatico",
+    "mensaje": "Perfiles unidos automáticamente: \"Sergio Ramírez\" → \"Sergio Ramirex\" (mismo equipo y puesto en dortmund-regional-2024). Si no son la misma persona, añade \"Sergio Ramírez\": \"Sergio Ramírez\" en config/alias.json.",
+    "torneo_id": "dortmund-regional-2024",
+    "jugador": "Sergio Ramírez",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "pokedata"
+    ],
+    "detalle": {
+      "canonico": "Sergio Ramirex"
+    }
+  },
+  {
+    "tipo": "alias_automatico",
+    "mensaje": "Perfiles unidos automáticamente: \"Dawei Si\" → \"Si Dawei\" (mismo equipo y puesto en san-antonio-regional-2025). Si no son la misma persona, añade \"Dawei Si\": \"Dawei Si\" en config/alias.json.",
+    "torneo_id": "san-antonio-regional-2025",
+    "jugador": "Dawei Si",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "pokedata"
+    ],
+    "detalle": {
+      "canonico": "Si Dawei"
+    }
+  },
+  {
+    "tipo": "alias_automatico",
+    "mensaje": "Perfiles unidos automáticamente: \"sian l.\" → \"sian0230\" (mismo equipo y puesto en pokemon-world-championships-2025). Si no son la misma persona, añade \"sian l.\": \"sian l.\" en config/alias.json.",
+    "torneo_id": "pokemon-world-championships-2025",
+    "jugador": "sian l.",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "pokedata"
+    ],
+    "detalle": {
+      "canonico": "sian0230"
+    }
+  },
+  {
+    "tipo": "alias_automatico",
+    "mensaje": "Perfiles unidos automáticamente: \"Sora E.\" → \"Sora Ebisawa\" (mismo equipo y puesto en pokemon-world-championships-2023). Si no son la misma persona, añade \"Sora E.\": \"Sora E.\" en config/alias.json.",
     "torneo_id": "pokemon-world-championships-2023",
-    "jugador": null,
+    "jugador": "Sora E.",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "bulbapedia"
+    ],
+    "detalle": {
+      "canonico": "Sora Ebisawa"
+    }
+  },
+  {
+    "tipo": "alias_automatico",
+    "mensaje": "Perfiles unidos automáticamente: \"Shiliang Tang\" → \"Tang Shiliang\" (mismo equipo y puesto en hartford-regional-2023). Si no son la misma persona, añade \"Shiliang Tang\": \"Shiliang Tang\" en config/alias.json.",
+    "torneo_id": "hartford-regional-2023",
+    "jugador": "Shiliang Tang",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "pokedata"
+    ],
+    "detalle": {
+      "canonico": "Tang Shiliang"
+    }
+  },
+  {
+    "tipo": "alias_automatico",
+    "mensaje": "Perfiles unidos automáticamente: \"Theo D.\" → \"The Main Flutter\" (mismo equipo y puesto en utrecht-special-event-2025). Si no son la misma persona, añade \"Theo D.\": \"Theo D.\" en config/alias.json.",
+    "torneo_id": "utrecht-special-event-2025",
+    "jugador": "Theo D.",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "pokedata"
+    ],
+    "detalle": {
+      "canonico": "The Main Flutter"
+    }
+  },
+  {
+    "tipo": "alias_automatico",
+    "mensaje": "Perfiles unidos automáticamente: \"智也 小.\" → \"Tomoya Ogawa\" (mismo equipo y puesto en pokemon-world-championships-2023). Si no son la misma persona, añade \"智也 小.\": \"智也 小.\" en config/alias.json.",
+    "torneo_id": "pokemon-world-championships-2023",
+    "jugador": "智也 小.",
     "fuentes": [
       "pokedata",
       "bulbapedia"
     ],
     "detalle": {
-      "equipos": [
-        "151febdc4992",
-        "1b3b5714a8b7"
-      ]
+      "canonico": "Tomoya Ogawa"
     }
   },
   {
-    "tipo": "puesto_duplicado",
-    "mensaje": "Hay 2 equipos con el puesto 2 en pokemon-world-championships-2023: Yuto T., Robbie S..",
-    "torneo_id": "pokemon-world-championships-2023",
-    "jugador": null,
+    "tipo": "alias_automatico",
+    "mensaje": "Perfiles unidos automáticamente: \"TryZen\" → \"TryZenVGC\" (mismo equipo y puesto en tommy-s-tuesday-practice-tour-2024-05-28). Si no son la misma persona, añade \"TryZen\": \"TryZen\" en config/alias.json.",
+    "torneo_id": "tommy-s-tuesday-practice-tour-2024-05-28",
+    "jugador": "TryZen",
     "fuentes": [
-      "pokedata"
+      "vgcpastes",
+      "pokepaste",
+      "limitless"
     ],
     "detalle": {
-      "equipos": [
-        "a5c46fe5961f",
-        "9b63a16042bb"
-      ]
+      "canonico": "TryZenVGC"
     }
   },
   {
-    "tipo": "puesto_duplicado",
-    "mensaje": "Hay 2 equipos con el puesto 4 en pokemon-world-championships-2023: Ryo K., Yuta K..",
-    "torneo_id": "pokemon-world-championships-2023",
-    "jugador": null,
+    "tipo": "alias_automatico",
+    "mensaje": "Perfiles unidos automáticamente: \"Esa I.\" → \"ursakingvgc\" (mismo equipo y puesto en milwaukee-regional-2026). Si no son la misma persona, añade \"Esa I.\": \"Esa I.\" en config/alias.json.",
+    "torneo_id": "milwaukee-regional-2026",
+    "jugador": "Esa I.",
     "fuentes": [
+      "vgcpastes",
+      "pokepaste",
       "pokedata"
     ],
     "detalle": {
-      "equipos": [
-        "147f904103d5",
-        "ee6efbf0b878"
-      ]
+      "canonico": "ursakingvgc"
     }
   },
   {
-    "tipo": "puesto_duplicado",
-    "mensaje": "Hay 2 equipos con el puesto 3 en pokemon-world-championships-2023: 慧祐 古., Kyoka S..",
-    "torneo_id": "pokemon-world-championships-2023",
-    "jugador": null,
+    "tipo": "alias_automatico",
+    "mensaje": "Perfiles unidos automáticamente: \"Vikram T.\" → \"vikramthiagaraj\" (mismo equipo y puesto en pokemon-world-championships-2026). Si no son la misma persona, añade \"Vikram T.\": \"Vikram T.\" en config/alias.json.",
+    "torneo_id": "pokemon-world-championships-2026",
+    "jugador": "Vikram T.",
     "fuentes": [
+      "vgcpastes",
+      "pokepaste",
       "pokedata"
     ],
     "detalle": {
-      "equipos": [
-        "b3d8a5b92eb6",
-        "67f5499184fa"
-      ]
+      "canonico": "vikramthiagaraj"
+    }
+  },
+  {
+    "tipo": "alias_automatico",
+    "mensaje": "Perfiles unidos automáticamente: \"Yuxiang Wang\" → \"Wang Yuxiang\" (mismo equipo y puesto en sydney-regional-2026). Si no son la misma persona, añade \"Yuxiang Wang\": \"Yuxiang Wang\" en config/alias.json.",
+    "torneo_id": "sydney-regional-2026",
+    "jugador": "Yuxiang Wang",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "pokedata"
+    ],
+    "detalle": {
+      "canonico": "Wang Yuxiang"
+    }
+  },
+  {
+    "tipo": "alias_automatico",
+    "mensaje": "Perfiles unidos automáticamente: \"Ally\" → \"Will Scully\" (mismo equipo y puesto en nino-scarlet-violet-ff-63). Si no son la misma persona, añade \"Ally\": \"Ally\" en config/alias.json.",
+    "torneo_id": "nino-scarlet-violet-ff-63",
+    "jugador": "Ally",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "limitless"
+    ],
+    "detalle": {
+      "canonico": "Will Scully"
+    }
+  },
+  {
+    "tipo": "alias_automatico",
+    "mensaje": "Perfiles unidos automáticamente: \"Sota T.\" → \"yes_no_poke\" (mismo equipo y puesto en pokemon-world-championships-2025). Si no son la misma persona, añade \"Sota T.\": \"Sota T.\" en config/alias.json.",
+    "torneo_id": "pokemon-world-championships-2025",
+    "jugador": "Sota T.",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "pokedata"
+    ],
+    "detalle": {
+      "canonico": "yes_no_poke"
+    }
+  },
+  {
+    "tipo": "alias_automatico",
+    "mensaje": "Perfiles unidos automáticamente: \"yvarvgc\" → \"Yvar Vlieger\" (mismo equipo y puesto en frankfurt-regional-2027). Si no son la misma persona, añade \"yvarvgc\": \"yvarvgc\" en config/alias.json.",
+    "torneo_id": "frankfurt-regional-2027",
+    "jugador": "yvarvgc",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "pokedata"
+    ],
+    "detalle": {
+      "canonico": "Yvar Vlieger"
+    }
+  },
+  {
+    "tipo": "alias_automatico",
+    "mensaje": "Perfiles unidos automáticamente: \"Hengyue Zhang\" → \"Zhang Hengyue\" (mismo equipo y puesto en birmingham-regional-2026). Si no son la misma persona, añade \"Hengyue Zhang\": \"Hengyue Zhang\" en config/alias.json.",
+    "torneo_id": "birmingham-regional-2026",
+    "jugador": "Hengyue Zhang",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "pokedata"
+    ],
+    "detalle": {
+      "canonico": "Zhang Hengyue"
+    }
+  },
+  {
+    "tipo": "alias_automatico",
+    "mensaje": "Perfiles unidos automáticamente: \"Zhe Zhang\" → \"Zhang Zhe\" (mismo equipo y puesto en portland-regional-2025). Si no son la misma persona, añade \"Zhe Zhang\": \"Zhe Zhang\" en config/alias.json.",
+    "torneo_id": "portland-regional-2025",
+    "jugador": "Zhe Zhang",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "pokedata"
+    ],
+    "detalle": {
+      "canonico": "Zhang Zhe"
     }
   },
   {
@@ -2231,7 +1730,34 @@
         "811a574a4f51",
         "ebefda75ba0c",
         "484ec59dd866",
-        "cbca30884a2b"
+        "cbca30884a2b",
+        "c30a00bec500",
+        "ff0acb9ca39a"
+      ]
+    }
+  },
+  {
+    "tipo": "posible_homonimo",
+    "mensaje": "\"Magic_rana\" aparece con países distintos (KR, IT): ¿son la misma persona?",
+    "torneo_id": null,
+    "jugador": "Magic_rana",
+    "fuentes": [
+      "limitless",
+      "pokepaste",
+      "vgcpastes"
+    ],
+    "detalle": {
+      "paises": [
+        "KR",
+        "IT"
+      ],
+      "equipos": [
+        "658104491469",
+        "c8ac9d61f394",
+        "f4f8fd35e9e1",
+        "396e23533cd2",
+        "a28094a8c013",
+        "9965e9c5e643"
       ]
     }
   },
@@ -2244,6 +1770,7 @@
       "pokepaste",
       "vgcpastes",
       "pokedata",
+      "limitless",
       "bulbapedia"
     ],
     "detalle": {
@@ -2259,30 +1786,9 @@
         "afa6b959b87d",
         "7d7d732280d5",
         "9a0c71415297",
+        "dadee735eadf",
         "a58eea744e4e",
         "911c29c05142"
-      ]
-    }
-  },
-  {
-    "tipo": "posible_homonimo",
-    "mensaje": "\"Magic_rana\" aparece con países distintos (KR, IT): ¿son la misma persona?",
-    "torneo_id": null,
-    "jugador": "Magic_rana",
-    "fuentes": [
-      "limitless"
-    ],
-    "detalle": {
-      "paises": [
-        "KR",
-        "IT"
-      ],
-      "equipos": [
-        "c8ac9d61f394",
-        "f4f8fd35e9e1",
-        "396e23533cd2",
-        "a28094a8c013",
-        "9965e9c5e643"
       ]
     }
   },
@@ -2390,7 +1896,8 @@
         "3c468fa54b8b",
         "4b1eacd0bb11",
         "2ace42567f79",
-        "28bca7e03d48"
+        "28bca7e03d48",
+        "46d06aa4cde0"
       ]
     }
   },
@@ -2454,33 +1961,6 @@
       "equipos": [
         "35571949d95b",
         "a5fe041723cc"
-      ]
-    }
-  },
-  {
-    "tipo": "posible_homonimo",
-    "mensaje": "\"鼠 鼠\" aparece con países distintos (TW, JP): ¿son la misma persona?",
-    "torneo_id": null,
-    "jugador": "鼠 鼠",
-    "fuentes": [
-      "limitless",
-      "pokepaste",
-      "vgcpastes",
-      "bulbapedia",
-      "pokedata"
-    ],
-    "detalle": {
-      "paises": [
-        "TW",
-        "JP"
-      ],
-      "equipos": [
-        "0e1e37a4c92d",
-        "2f75961a713a",
-        "cab0606f8360",
-        "12b532ce5c40",
-        "1b3b5714a8b7",
-        "b3d8a5b92eb6"
       ]
     }
   },
@@ -2572,9 +2052,9 @@
   },
   {
     "tipo": "posible_homonimo",
-    "mensaje": "\"naniroma\" aparece con países distintos (IL, ES, JP): ¿son la misma persona?",
+    "mensaje": "\"Naniroma\" aparece con países distintos (IL, ES, JP): ¿son la misma persona?",
     "torneo_id": null,
-    "jugador": "naniroma",
+    "jugador": "Naniroma",
     "fuentes": [
       "pokepaste",
       "vgcpastes",
@@ -2593,6 +2073,47 @@
         "e9b10f73401d",
         "7bbd23a18c4b",
         "ea485d51ed7a"
+      ]
+    }
+  },
+  {
+    "tipo": "posible_homonimo",
+    "mensaje": "\"Angel V\" aparece con países distintos (CL, PE): ¿son la misma persona?",
+    "torneo_id": null,
+    "jugador": "Angel V",
+    "fuentes": [
+      "pokedata",
+      "limitless"
+    ],
+    "detalle": {
+      "paises": [
+        "CL",
+        "PE"
+      ],
+      "equipos": [
+        "76bb0b69a7da",
+        "6134a4d9e8c4",
+        "e3ad6e8e5f08",
+        "71b8171cd6d8"
+      ]
+    }
+  },
+  {
+    "tipo": "posible_homonimo",
+    "mensaje": "\"AmazeMaker\" aparece con países distintos (TH, KR): ¿son la misma persona?",
+    "torneo_id": null,
+    "jugador": "AmazeMaker",
+    "fuentes": [
+      "limitless"
+    ],
+    "detalle": {
+      "paises": [
+        "TH",
+        "KR"
+      ],
+      "equipos": [
+        "7983491563d4",
+        "f5f85f8bf4c4"
       ]
     }
   },
@@ -2638,6 +2159,28 @@
   },
   {
     "tipo": "posible_homonimo",
+    "mensaje": "\"Stefan Mott\" aparece con países distintos (US, CH): ¿son la misma persona?",
+    "torneo_id": null,
+    "jugador": "Stefan Mott",
+    "fuentes": [
+      "pokedata",
+      "pokepaste",
+      "vgcpastes",
+      "limitless"
+    ],
+    "detalle": {
+      "paises": [
+        "US",
+        "CH"
+      ],
+      "equipos": [
+        "8d2a33456222",
+        "af92fb85deef"
+      ]
+    }
+  },
+  {
+    "tipo": "posible_homonimo",
     "mensaje": "\"Taran Birdee\" aparece con países distintos (UK, GB): ¿son la misma persona?",
     "torneo_id": null,
     "jugador": "Taran Birdee",
@@ -2656,6 +2199,52 @@
         "fe9700581fbd",
         "b7fe901e1766",
         "5b8e63e80b42"
+      ]
+    }
+  },
+  {
+    "tipo": "posible_homonimo",
+    "mensaje": "\"angelohunter\" aparece con países distintos (IE, US): ¿son la misma persona?",
+    "torneo_id": null,
+    "jugador": "angelohunter",
+    "fuentes": [
+      "limitless"
+    ],
+    "detalle": {
+      "paises": [
+        "IE",
+        "US"
+      ],
+      "equipos": [
+        "a8d3a5554dd6",
+        "7c0c98e66eaa",
+        "20a857cdff88",
+        "312be2dce788",
+        "893514ddaeba"
+      ]
+    }
+  },
+  {
+    "tipo": "posible_homonimo",
+    "mensaje": "\"icebergvgc\" aparece con países distintos (ES, US): ¿son la misma persona?",
+    "torneo_id": null,
+    "jugador": "icebergvgc",
+    "fuentes": [
+      "limitless"
+    ],
+    "detalle": {
+      "paises": [
+        "ES",
+        "US"
+      ],
+      "equipos": [
+        "dbddf6a2354e",
+        "a6827efe2b3b",
+        "14172e191f57",
+        "c537f7598522",
+        "7be796fda1bf",
+        "1e793e64c11c",
+        "943379f1d14a"
       ]
     }
   },
@@ -2694,6 +2283,107 @@
       "equipos": [
         "9eefd8305aad",
         "d98f7289656b"
+      ]
+    }
+  },
+  {
+    "tipo": "posible_homonimo",
+    "mensaje": "\"STKMichael21\" aparece con países distintos (AU, CL): ¿son la misma persona?",
+    "torneo_id": null,
+    "jugador": "STKMichael21",
+    "fuentes": [
+      "limitless"
+    ],
+    "detalle": {
+      "paises": [
+        "AU",
+        "CL"
+      ],
+      "equipos": [
+        "7186e1a958ed",
+        "61446adcb2fb",
+        "a68b2b239c53",
+        "80ae52b682bb"
+      ]
+    }
+  },
+  {
+    "tipo": "posible_homonimo",
+    "mensaje": "\"SirPinky\" aparece con países distintos (CA, US): ¿son la misma persona?",
+    "torneo_id": null,
+    "jugador": "SirPinky",
+    "fuentes": [
+      "limitless"
+    ],
+    "detalle": {
+      "paises": [
+        "CA",
+        "US"
+      ],
+      "equipos": [
+        "c4572fa08e48",
+        "f6921e1dc852",
+        "966ceb9d38fc",
+        "b5a0b82d16e2",
+        "10733c9a5fbf"
+      ]
+    }
+  },
+  {
+    "tipo": "posible_homonimo",
+    "mensaje": "\"raft\" aparece con países distintos (US, ES): ¿son la misma persona?",
+    "torneo_id": null,
+    "jugador": "raft",
+    "fuentes": [
+      "limitless"
+    ],
+    "detalle": {
+      "paises": [
+        "US",
+        "ES"
+      ],
+      "equipos": [
+        "54189dce4fa6",
+        "13bdecfc4a58"
+      ]
+    }
+  },
+  {
+    "tipo": "posible_homonimo",
+    "mensaje": "\"NOESI\" aparece con países distintos (MY, KW): ¿son la misma persona?",
+    "torneo_id": null,
+    "jugador": "NOESI",
+    "fuentes": [
+      "limitless"
+    ],
+    "detalle": {
+      "paises": [
+        "MY",
+        "KW"
+      ],
+      "equipos": [
+        "9b104e5aa337",
+        "36e66717b1d4",
+        "75ba25d83e4e"
+      ]
+    }
+  },
+  {
+    "tipo": "posible_homonimo",
+    "mensaje": "\"Pocha\" aparece con países distintos (US, PR): ¿son la misma persona?",
+    "torneo_id": null,
+    "jugador": "Pocha",
+    "fuentes": [
+      "limitless"
+    ],
+    "detalle": {
+      "paises": [
+        "US",
+        "PR"
+      ],
+      "equipos": [
+        "fe439b59f76c",
+        "7b36aa89ee1b"
       ]
     }
   }

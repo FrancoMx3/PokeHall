@@ -1,0 +1,960 @@
+[
+  {
+    "variante": "AaPokemon793",
+    "canonico": "Aapo Niemiranta",
+    "torneo_id": "himmy-burnt-glizzy-tour-1",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "limitless"
+    ]
+  },
+  {
+    "variante": "sempra",
+    "canonico": "Abdullah Mohayyuddin",
+    "torneo_id": "x9-league-scarlet-violet-pop-up-tournament-1",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "limitless"
+    ]
+  },
+  {
+    "variante": "Alberto Cañuelo",
+    "canonico": "Alberto Cañuelo Gómez",
+    "torneo_id": "birmingham-regional-2025",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "pokedata"
+    ]
+  },
+  {
+    "variante": "Michael Arand",
+    "canonico": "Alex Arand",
+    "torneo_id": "milwaukee-regional-2026",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "pokedata"
+    ]
+  },
+  {
+    "variante": "Alex Gómez",
+    "canonico": "Alex Gómez Berna",
+    "torneo_id": "birmingham-regional-2025",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "pokedata"
+    ]
+  },
+  {
+    "variante": "AndrewFVGC",
+    "canonico": "Andrew Figueras",
+    "torneo_id": "louisville-regional-2027",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "pokedata"
+    ]
+  },
+  {
+    "variante": "Thurmos7",
+    "canonico": "Arthur Mosca",
+    "torneo_id": "puebla-regional-2027",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "pokedata"
+    ]
+  },
+  {
+    "variante": "DricsVG",
+    "canonico": "Audric David",
+    "torneo_id": "nino-scarlet-violet-ff-70",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "limitless"
+    ]
+  },
+  {
+    "variante": "Vgcorner",
+    "canonico": "Brady Smith",
+    "torneo_id": "4th-annual-st-jude-vgc-charity-tournament",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "limitless"
+    ]
+  },
+  {
+    "variante": "CableVGC",
+    "canonico": "Caleb Ryor",
+    "torneo_id": "the-wide-league-saturday-night-rumble-36",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "limitless"
+    ]
+  },
+  {
+    "variante": "ChefRich100",
+    "canonico": "ChefRich22",
+    "torneo_id": "tommy-s-tuesday-practice-tour-2024-10-22",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "limitless"
+    ]
+  },
+  {
+    "variante": "LunarCD",
+    "canonico": "Chris Danzo",
+    "torneo_id": "ninopokebros-scarlet-violet-ff-61",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "limitless"
+    ]
+  },
+  {
+    "variante": "Dot1Q",
+    "canonico": "Christian De Nicolo",
+    "torneo_id": "warrior-series-3-kick-off",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "limitless"
+    ]
+  },
+  {
+    "variante": "Christopher H.",
+    "canonico": "Christopher Han",
+    "torneo_id": "baltimore-regional-2025",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "pokedata"
+    ]
+  },
+  {
+    "variante": "Cristiano R.",
+    "canonico": "CrisRossi",
+    "torneo_id": "liverpool-regional-2024",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "pokedata"
+    ]
+  },
+  {
+    "variante": "Daniele",
+    "canonico": "Daniele Fanelli",
+    "torneo_id": "avaddov-s-battle-arcade-vgc-circuit-1",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "limitless"
+    ]
+  },
+  {
+    "variante": "David Israel Soto",
+    "canonico": "David Soto",
+    "torneo_id": "merida-regional-2026",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "pokedata"
+    ]
+  },
+  {
+    "variante": "Testing800",
+    "canonico": "Davide Fazio",
+    "torneo_id": "the-grand-champions-festival",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "limitless"
+    ]
+  },
+  {
+    "variante": "Artcar",
+    "canonico": "Davide Piroddu",
+    "torneo_id": "ninopokebros-scarlet-violet-ff-59",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "limitless"
+    ]
+  },
+  {
+    "variante": "hoshinocpa",
+    "canonico": "Dext Jude Laroza",
+    "torneo_id": "khun-champions-cup-3",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "limitless"
+    ]
+  },
+  {
+    "variante": "Zishuo Ding",
+    "canonico": "Ding Zishuo",
+    "torneo_id": "portland-regional-2023",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "pokedata"
+    ]
+  },
+  {
+    "variante": "DinoMike130",
+    "canonico": "DinoMike",
+    "torneo_id": "tommy-s-tuesday-practice-tour-2024-06-04",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "limitless"
+    ]
+  },
+  {
+    "variante": "slycedbread",
+    "canonico": "Dorian Kang",
+    "torneo_id": "louisville-regional-2027",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "pokedata"
+    ]
+  },
+  {
+    "variante": "Dorian Quiñonez",
+    "canonico": "Dorian Quiñones",
+    "torneo_id": "santiago-regional-2024",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "pokedata"
+    ]
+  },
+  {
+    "variante": "Dylan Yeomans",
+    "canonico": "Dyl Yeomans",
+    "torneo_id": "europe-international-2025",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "pokedata"
+    ]
+  },
+  {
+    "variante": "ScarletSkil",
+    "canonico": "Dylan Salvanera",
+    "torneo_id": "beanie-brawl-wooper-wednesdays-1",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "limitless"
+    ]
+  },
+  {
+    "variante": "AricB",
+    "canonico": "Eric Bartlett",
+    "torneo_id": "beanie-brawl-wooper-wednesdays-2",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "limitless"
+    ]
+  },
+  {
+    "variante": "Evan Scott & Jon-LukeVGC",
+    "canonico": "Evan Scott",
+    "torneo_id": "indianapolis-regional-2026",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "pokedata"
+    ]
+  },
+  {
+    "variante": "Francesco Luigi Pardini",
+    "canonico": "Francesco Pardini",
+    "torneo_id": "dortmund-regional-2024",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "pokedata"
+    ]
+  },
+  {
+    "variante": "frpio_pero",
+    "canonico": "Francesco Pio Pero",
+    "torneo_id": "nice-regional-2027",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "pokedata"
+    ]
+  },
+  {
+    "variante": "Francesco P. Pero",
+    "canonico": "Francesco Pio Pero",
+    "torneo_id": "europe-international-2026",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "pokedata"
+    ]
+  },
+  {
+    "variante": "Frederik Nielsen",
+    "canonico": "Frederik Høj Nielsen",
+    "torneo_id": "stockholm-regional-2024",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "pokedata"
+    ]
+  },
+  {
+    "variante": "Gabriel Agati Madeira",
+    "canonico": "Gabriel Agati",
+    "torneo_id": "europe-international-2023",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "pokedata"
+    ]
+  },
+  {
+    "variante": "ZapVGC",
+    "canonico": "Grant Laird",
+    "torneo_id": "beanie-brawl-wooper-wednesdays-1",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "limitless"
+    ]
+  },
+  {
+    "variante": "Velocity",
+    "canonico": "Grant Weldon",
+    "torneo_id": "x9-league-scarlet-violet-pop-up-tournament-2",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "limitless"
+    ]
+  },
+  {
+    "variante": "Newcon8",
+    "canonico": "Haruki Sato",
+    "torneo_id": "brisbane-regional-2027",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "pokedata"
+    ]
+  },
+  {
+    "variante": "Hobbit",
+    "canonico": "Henry Rich",
+    "torneo_id": "beanie-brawl-wooper-wednesdays-2",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "limitless"
+    ]
+  },
+  {
+    "variante": "Hugo Nascimento Vilela dos Santos",
+    "canonico": "Hugo Nascimento",
+    "torneo_id": "recife-regional-2027",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "pokedata"
+    ]
+  },
+  {
+    "variante": "Xeb41",
+    "canonico": "Ioannis Baziotis",
+    "torneo_id": "delites-champions-cup-1",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "limitless"
+    ]
+  },
+  {
+    "variante": "kendi",
+    "canonico": "Irwin Soriano",
+    "torneo_id": "nino-scarlet-violet-ff-63",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "limitless"
+    ]
+  },
+  {
+    "variante": "Jack L",
+    "canonico": "Jack Artho",
+    "torneo_id": "x9-league-scarlet-violet-pop-up-tournament-2",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "limitless"
+    ]
+  },
+  {
+    "variante": "Lightoz",
+    "canonico": "Jannik Koch",
+    "torneo_id": "valkrixvgc-pokemon-champions-league-03",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "limitless"
+    ]
+  },
+  {
+    "variante": "Javier Corrales Martinez",
+    "canonico": "Javier Corrales",
+    "torneo_id": "lille-regional-2026",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "pokedata"
+    ]
+  },
+  {
+    "variante": "javivarela56",
+    "canonico": "Javier Varela",
+    "torneo_id": "gdansk-regional-2027",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "pokedata"
+    ]
+  },
+  {
+    "variante": "jayballevgc",
+    "canonico": "Jay Ballester",
+    "torneo_id": "lille-regional-2026",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "pokedata"
+    ]
+  },
+  {
+    "variante": "relentles_rogue",
+    "canonico": "JJ Miller",
+    "torneo_id": "louisville-regional-2027",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "pokedata"
+    ]
+  },
+  {
+    "variante": "Jonathan Josue Barradas Ruiz",
+    "canonico": "Jonathan Barradas",
+    "torneo_id": "monterrey-regional-2026",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "pokedata"
+    ]
+  },
+  {
+    "variante": "JoeUX9",
+    "canonico": "Joseph Ugarte",
+    "torneo_id": "nino-scarlet-violet-ff-62",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "limitless"
+    ]
+  },
+  {
+    "variante": "llefface",
+    "canonico": "Joshua Sutherland-Smith",
+    "torneo_id": "brisbane-regional-2027",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "pokedata"
+    ]
+  },
+  {
+    "variante": "Jude Gerard Lee Wei Cong",
+    "canonico": "Jude Lee",
+    "torneo_id": "melbourne-regional-2025",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "pokedata"
+    ]
+  },
+  {
+    "variante": "Kevin H.",
+    "canonico": "Kevin Han",
+    "torneo_id": "pokemon-world-championships-2025",
+    "fuentes": [
+      "pokedata",
+      "bulbapedia"
+    ]
+  },
+  {
+    "variante": "Bravado",
+    "canonico": "Konnar Betts",
+    "torneo_id": "tommy-s-tuesday-practice-tour-2024-07-30",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "limitless"
+    ]
+  },
+  {
+    "variante": "animus",
+    "canonico": "Kyle Livinghouse",
+    "torneo_id": "ninopokebros-scarlet-violet-ff-61",
+    "fuentes": [
+      "limitless",
+      "vgcpastes"
+    ]
+  },
+  {
+    "variante": "LawrenceVGC J",
+    "canonico": "LawrenceVGC",
+    "torneo_id": "khun-champions-cup-3",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "limitless"
+    ]
+  },
+  {
+    "variante": "Genting Liu",
+    "canonico": "Liu Genting",
+    "torneo_id": "melbourne-regional-2024",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "pokedata"
+    ]
+  },
+  {
+    "variante": "hamanvgc",
+    "canonico": "Lorenzo Arce",
+    "torneo_id": "baltimore-regional-2027",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "pokedata"
+    ]
+  },
+  {
+    "variante": "SuperPawmi",
+    "canonico": "Louis Fontvieille",
+    "torneo_id": "nice-regional-2027",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "pokedata"
+    ]
+  },
+  {
+    "variante": "M_rada",
+    "canonico": "m_rada13",
+    "torneo_id": "alpensee-tour-74",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "limitless"
+    ]
+  },
+  {
+    "variante": "Marco Antonio Rodriguez Garcia",
+    "canonico": "Marco Antonio Rodríguez",
+    "torneo_id": "merida-regional-2025",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "pokedata"
+    ]
+  },
+  {
+    "variante": "Marco Hemantha Kaludura Silva",
+    "canonico": "Marco Silva",
+    "torneo_id": "malmo-regional-2023",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "pokedata"
+    ]
+  },
+  {
+    "variante": "marcofiero",
+    "canonico": "Marco Silva",
+    "torneo_id": "nino-scarlet-violet-ff-70",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "limitless"
+    ]
+  },
+  {
+    "variante": "Calculus",
+    "canonico": "Marcus Koh",
+    "torneo_id": "birmingham-regional-2026",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "pokedata"
+    ]
+  },
+  {
+    "variante": "tdumbreon",
+    "canonico": "MegaUmbreonVGC",
+    "torneo_id": "the-grand-champions-festival",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "limitless"
+    ]
+  },
+  {
+    "variante": "MichaelderBeste",
+    "canonico": "Michael Kelsch",
+    "torneo_id": "alpensee-tour-87",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "limitless"
+    ]
+  },
+  {
+    "variante": "BigMikeOG",
+    "canonico": "Michael Spinetta-McCarthy",
+    "torneo_id": "ninopokebros-scarlet-violet-ff-60",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "limitless"
+    ]
+  },
+  {
+    "variante": "Juan C. Ortiz",
+    "canonico": "MrPenguin93",
+    "torneo_id": "nino-scarlet-violet-ff-62",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "limitless"
+    ]
+  },
+  {
+    "variante": "N7VGC",
+    "canonico": "Nader El bacha",
+    "torneo_id": "recife-regional-2027",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "pokedata"
+    ]
+  },
+  {
+    "variante": "Pug69",
+    "canonico": "Nathan Aubert",
+    "torneo_id": "ninopokebros-scarlet-violet-ff-60",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "limitless"
+    ]
+  },
+  {
+    "variante": "Atmosphere",
+    "canonico": "Nathaniel Sitler",
+    "torneo_id": "ninopokebros-scarlet-violet-ff-59",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "limitless"
+    ]
+  },
+  {
+    "variante": "Oliver R.",
+    "canonico": "Oliver Ramsay",
+    "torneo_id": "melbourne-regional-2024",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "pokedata"
+    ]
+  },
+  {
+    "variante": "Otoniel Longorio López",
+    "canonico": "Otoniel Longorio",
+    "torneo_id": "queretaro-regional-2026",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "pokedata"
+    ]
+  },
+  {
+    "variante": "Pedro H Soares Feitosa",
+    "canonico": "Pedro Feitosa",
+    "torneo_id": "belo-horizonte-regional-2026",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "pokedata"
+    ]
+  },
+  {
+    "variante": "mudhiman",
+    "canonico": "ragimali",
+    "torneo_id": "the-grand-champions-festival",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "limitless"
+    ]
+  },
+  {
+    "variante": "Ray Y.",
+    "canonico": "Ray Yamanaka",
+    "torneo_id": "pokemon-world-championships-2024",
+    "fuentes": [
+      "vgcpastes",
+      "pokedata",
+      "pokepaste",
+      "bulbapedia"
+    ]
+  },
+  {
+    "variante": "Roi Gómez García",
+    "canonico": "Roi Gómez",
+    "torneo_id": "queretaro-regional-2026",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "pokedata"
+    ]
+  },
+  {
+    "variante": "SableyeVGC",
+    "canonico": "Ryan Loseto",
+    "torneo_id": "tommy-s-tuesday-practice-tour-2024-05-14",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "limitless"
+    ]
+  },
+  {
+    "variante": "Samuel T",
+    "canonico": "samrolthomp",
+    "torneo_id": "the-grand-champions-festival",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "limitless"
+    ]
+  },
+  {
+    "variante": "SupahSanti",
+    "canonico": "Santino Tarquinio",
+    "torneo_id": "ninopokebros-scarlet-violet-ff-60",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "limitless"
+    ]
+  },
+  {
+    "variante": "Eder Ulises Z.",
+    "canonico": "scizor240",
+    "torneo_id": "monterrey-regional-2026",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "pokedata"
+    ]
+  },
+  {
+    "variante": "Sebastian Liu Li",
+    "canonico": "Sebastian Li",
+    "torneo_id": "frankfurt-regional-2027",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "pokedata"
+    ]
+  },
+  {
+    "variante": "Sergio Ramírez",
+    "canonico": "Sergio Ramirex",
+    "torneo_id": "dortmund-regional-2024",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "pokedata"
+    ]
+  },
+  {
+    "variante": "Dawei Si",
+    "canonico": "Si Dawei",
+    "torneo_id": "san-antonio-regional-2025",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "pokedata"
+    ]
+  },
+  {
+    "variante": "sian l.",
+    "canonico": "sian0230",
+    "torneo_id": "pokemon-world-championships-2025",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "pokedata"
+    ]
+  },
+  {
+    "variante": "Sora E.",
+    "canonico": "Sora Ebisawa",
+    "torneo_id": "pokemon-world-championships-2023",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "bulbapedia"
+    ]
+  },
+  {
+    "variante": "Shiliang Tang",
+    "canonico": "Tang Shiliang",
+    "torneo_id": "hartford-regional-2023",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "pokedata"
+    ]
+  },
+  {
+    "variante": "Theo D.",
+    "canonico": "The Main Flutter",
+    "torneo_id": "utrecht-special-event-2025",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "pokedata"
+    ]
+  },
+  {
+    "variante": "智也 小.",
+    "canonico": "Tomoya Ogawa",
+    "torneo_id": "pokemon-world-championships-2023",
+    "fuentes": [
+      "pokedata",
+      "bulbapedia"
+    ]
+  },
+  {
+    "variante": "TryZen",
+    "canonico": "TryZenVGC",
+    "torneo_id": "tommy-s-tuesday-practice-tour-2024-05-28",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "limitless"
+    ]
+  },
+  {
+    "variante": "Esa I.",
+    "canonico": "ursakingvgc",
+    "torneo_id": "milwaukee-regional-2026",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "pokedata"
+    ]
+  },
+  {
+    "variante": "Vikram T.",
+    "canonico": "vikramthiagaraj",
+    "torneo_id": "pokemon-world-championships-2026",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "pokedata"
+    ]
+  },
+  {
+    "variante": "Yuxiang Wang",
+    "canonico": "Wang Yuxiang",
+    "torneo_id": "sydney-regional-2026",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "pokedata"
+    ]
+  },
+  {
+    "variante": "Ally",
+    "canonico": "Will Scully",
+    "torneo_id": "nino-scarlet-violet-ff-63",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "limitless"
+    ]
+  },
+  {
+    "variante": "Sota T.",
+    "canonico": "yes_no_poke",
+    "torneo_id": "pokemon-world-championships-2025",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "pokedata"
+    ]
+  },
+  {
+    "variante": "yvarvgc",
+    "canonico": "Yvar Vlieger",
+    "torneo_id": "frankfurt-regional-2027",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "pokedata"
+    ]
+  },
+  {
+    "variante": "Hengyue Zhang",
+    "canonico": "Zhang Hengyue",
+    "torneo_id": "birmingham-regional-2026",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "pokedata"
+    ]
+  },
+  {
+    "variante": "Zhe Zhang",
+    "canonico": "Zhang Zhe",
+    "torneo_id": "portland-regional-2025",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "pokedata"
+    ]
+  }
+]

@@ -1,15 +1,15 @@
 {
-  "fecha": "2026-12-14T10:07:43.936Z",
-  "duracion_ms": 1077755,
-  "torneos_revisados": 796,
-  "torneos_nuevos": 152,
-  "equipos_nuevos": 838,
+  "fecha": "2026-12-14T11:45:20.984Z",
+  "duracion_ms": 174825,
+  "torneos_revisados": 634,
+  "torneos_nuevos": 0,
+  "equipos_nuevos": 32,
   "totales": {
-    "torneos": 1466,
-    "equipos": 6917,
-    "jugadores": 3447
+    "torneos": 1673,
+    "equipos": 7908,
+    "jugadores": 3740
   },
-  "revisar": 156,
+  "revisar": 146,
   "fuentes": [
     {
       "fuente": "jugadores",
@@ -180,7 +180,7 @@
       "ok": true,
       "omitida": false,
       "revisados": 185,
-      "nuevos": 0,
+      "nuevos": 1,
       "errores": [],
       "avisos": [
         "Sin cambios desde la última ejecución"
@@ -201,12 +201,11 @@
       "fuente": "limitless",
       "ok": true,
       "omitida": false,
-      "revisados": 5966,
-      "nuevos": 750,
+      "revisados": 1354,
+      "nuevos": 0,
       "errores": [],
       "avisos": [
-        "Sin LIMITLESS_API_KEY: se usa el acceso público de la API",
-        "215 torneo(s) quedan pendientes para la siguiente ejecución"
+        "Sin LIMITLESS_API_KEY: se usa el acceso público de la API"
       ]
     },
     {
@@ -214,7 +213,7 @@
       "ok": true,
       "omitida": false,
       "revisados": 199,
-      "nuevos": 75,
+      "nuevos": 0,
       "errores": [],
       "avisos": [
         "2026 Orlando Pokémon VGC Regional Championships: no se pudo deducir la regulación (falta calendario de Limitless para 2026-04-03)",
@@ -243,7 +242,7 @@
       "ok": true,
       "omitida": false,
       "revisados": 1567,
-      "nuevos": 0,
+      "nuevos": 1,
       "errores": [],
       "avisos": [
         "Paste 3f1172f05dbb7228: no coincide con el equipo de Arsal Puri",
