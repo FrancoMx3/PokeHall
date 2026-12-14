@@ -24,7 +24,7 @@ GitHub Actions (cron 6 h) ──► scraper/ ──► data/ (BD versionada en G
 | 2026-12-13 | Versiones: TypeScript ~6.0 (typescript-eslint aún no soporta TS 7), Vite 8, Vitest 5, React 19, React Router 7, Framer Motion 12, Tailwind 4, Zod 4. | Compatibilidad entre peers verificada con `npm view`. |
 | 2026-12-13 | SHA-1 propio en JS puro (`shared/src/sha1.ts`). | Misma huella síncrona en Node, navegador y Workers. |
 | 2026-12-13 | Fuente principal inicial: Sheet **VGCPastes** (Champions M-A…M-D), preset `vgcpastes`. | Lo eligió el usuario. Tiene jugador, torneo, puesto, PokéPaste y especies. |
-| 2026-12-13 | Formatos: VGC (Champions M-x y SV Reg A–I), Smogon OU (`gen9ou`) y National Dex (`gen9natdex`). | Lo pidió el usuario. Definidos en `config/formats.json`. |
+| 2026-12-13 | ~~Formatos: VGC (Champions M-x y SV Reg A–I), Smogon OU y National Dex.~~ Sustituido el 2026-12-14: solo VGC, agrupado por juego (ver §12). | Lo pidió el usuario. Definidos en `config/formats.json`. |
 | 2026-12-13 | La API de Limitless funciona **sin clave** (`/api/tournaments`, `/standings`, `/details`). Con `LIMITLESS_API_KEY` se envía `X-Access-Key`. Sin clave: aviso y acceso público (no se omite). | Verificado en vivo; el usuario confirmó que Limitless dice que no es necesaria. |
 | 2026-12-13 | Contacto (solicitar/ocultar perfil): plantillas de **GitHub Issues** (`.github/ISSUE_TEMPLATE`). | Gratis y no expone el email del dueño. |
 | 2026-12-13 | "Top 4" sin desempate se guarda como `puesto: 3` + `etiqueta_puesto: "Top 4"`. "Top 8", "Peak 1st", ladders y vídeos se descartan. | El modelo exige puesto 1–5 exacto. |
@@ -58,11 +58,11 @@ GitHub Actions (cron 6 h) ──► scraper/ ──► data/ (BD versionada en G
 - Puestos repetidos (dos campeones) ⇒ `puesto_duplicado`. Mismo nombre con países distintos ⇒ `posible_homonimo`. Especie que no está en la Pokédex ⇒ `especie_desconocida`.
 
 ## 4. Contrato de datos publicados (`web/public/data/`)
-Tipos en `packages/shared/src/contract.ts` (`DATA_VERSION = 1`).
+Tipos en `packages/shared/src/contract.ts` (`DATA_VERSION = 2`; historial en §12).
 
 | Archivo | Contenido | Lo usa |
 |---|---|---|
-| `manifest.json` | formatos, regulaciones con conteos, totales | web |
+| `manifest.json` | juegos (con conteos), regulaciones con su juego y conteos, totales | web, bot |
 | `status.json` | última ejecución, errores por fuente | web, bot |
 | `recientes.json` | últimos campeones y torneos | web (portada) |
 | `equipos/<reg>.json` | todos los equipos de una regulación | web (buscador) |
@@ -71,7 +71,7 @@ Tipos en `packages/shared/src/contract.ts` (`DATA_VERSION = 1`).
 | `jugadores.json`, `jugador/<id>.json` | placas (solo Masters no ocultos tienen detalle) | web |
 | `pokemon/<especie_id>.json` | refs compactas de equipos por especie (máx. 150) | web, bot |
 | `dex.json` | tipos, movimientos y rutas de sprites de lo que aparece en los datos | web |
-| `bot/*.json` | índices mínimos (jugadores, torneos, especies, últimos 200 por regulación) | bot (≤ 10 ms CPU) |
+| `bot/*.json` | índices mínimos tipados en shared (`IndiceJugador` con país, `IndiceTorneo`, `IndiceEspecie`; últimos 200 por regulación) | bot (≤ 10 ms CPU), web (sugerencias del buscador) |
 
 `data/db/*.json` (un objeto por línea para diffs legibles) es la "base de datos" completa versionada en Git.
 
@@ -93,8 +93,8 @@ Ver la sección "Pasos pendientes" del README y los issues del repo.
 
 ## 8. Web (Fase 2)
 - React 19 + React Router 7 (modo librería, `BrowserRouter`) + Tailwind 4 (tokens en `web/src/styles/index.css`) + Framer Motion 12.
-- Tipografías **autoalojadas** con `@fontsource` (Cinzel = inscripción/trofeo; Inter = texto; Silkscreen = detalles pixel). Sin Google Fonts para no filtrar visitas a terceros.
-- Tema oscuro por defecto (`data-theme` en `<html>`, guardado en `localStorage: pokehall:tema`); claro = mármol claro + dorado.
+- Tipografías **autoalojadas** con `@fontsource` (desde el 2026-12-14: Cormorant Garamond = títulos; Instrument Sans = texto; ver §12). Sin Google Fonts para no filtrar visitas a terceros.
+- Tema oscuro por defecto (`data-theme` en `<html>`, guardado en `localStorage: pokehall:tema`); claro = crema cálida + vino.
 - Idioma: ES por defecto, EN opcional (`web/src/i18n`, `localStorage: pokehall:idioma`). Toda clave nueva va en `es.ts` y `en.ts` (el tipo obliga).
 - Rutas: `/`, `/buscar`, `/equipo/:reg/:id` (la regulación en la URL evita cargar todas), `/jugador/:id`, `/jugadores`, `/torneo/:id`, `/torneos`, `/meta(/:reg)`, `/comparar`, `/acerca`.
 - Los filtros del buscador viven en la URL (`filtersToParams`/`filtersFromParams` de shared): compartir una búsqueda = copiar el enlace.
@@ -121,7 +121,7 @@ Ver la sección "Pasos pendientes" del README y los issues del repo.
 | 2026-12-13 | **PokéPaste** es un enriquecedor (`modo: reemplazar`): genera un candidato gemelo con el set completo para cada equipo con `pokepaste_url`. Descarta pastes cuya huella no coincide. Caché persistente en `data/cache/pokepaste.json` (texto bruto; se re-parsea en cada ejecución). | Determinista, sin volver a descargar; la caché está versionada porque Actions no conserva disco. |
 | 2026-12-13 | PWA con `vite-plugin-pwa` (`generateSW`): precache solo del esqueleto (JS/CSS/HTML/fuentes/iconos); `/data/*` con StaleWhileRevalidate y `/sprites/*` con CacheFirst. | Funciona sin conexión con lo ya visto sin descargar 20 MB de datos al instalar. |
 | 2026-12-13 | Iconos (`web/public/icons/*.svg`) y `og.png` (fuente `icons/og.html`) son arte original renderizado a PNG con Chrome sin interfaz. | Nada de assets oficiales. Para regenerarlos: abrir el SVG/HTML en Chrome y capturar al tamaño indicado. |
-| 2026-12-13 | Página **Meta**: ranking de uso (una sola serie → un solo tono dorado, sin leyenda, valores con color de texto), detalle por especie (objetos, habilidades, teras, movimientos, compañeros, uso mensual) y núcleos. Los ids de compañeros/núcleos son de especie base y se traducen con el propio ranking. | Guía de visualización: magnitud de una serie = barras horizontales de un tono. |
+| 2026-12-13 | Página **Meta**: ranking de uso (una sola serie → un solo tono, sin leyenda, valores con color de texto), detalle por especie (objetos, habilidades, teras, movimientos, compañeros, uso mensual) y núcleos. Los ids de compañeros/núcleos son de especie base y se traducen con el propio ranking. | Guía de visualización: magnitud de una serie = barras horizontales de un tono. |
 | 2026-12-13 | **Comparador** (hasta 3, `localStorage`) resalta los Pokémon presentes en ≥ 2 equipos. **Imagen para compartir** 1200×630 generada en el navegador con `html-to-image` (import dinámico). | Sin servidor; los sprites `loading="lazy"` se fuerzan a `eager` antes de capturar. |
 | 2026-12-13 | Bot: añadido `/meta` además de los comandos pedidos. | Extra útil con datos ya precalculados. |
 
@@ -129,3 +129,28 @@ Ver la sección "Pasos pendientes" del README y los issues del repo.
 - Cloudflare Pages: raíz del repo, build `npm run build:web`, salida `web/dist`, `NODE_VERSION=22`. Se usa `build:web` y no `build` para no compilar paquetes que Pages no necesita.
 - Pasos manuales pendientes del propietario: ver README → "Configuración manual".
 - Pendiente de datos: no hay Sheet de perfiles de jugador; se usa `config/jugadores.csv` (vacío). Plantilla de columnas en el README.
+
+## 12. Rediseño «vino» y archivo histórico por juego (2026-12-14)
+| Fecha | Decisión | Motivo |
+|---|---|---|
+| 2026-12-14 | Se eliminan Smogon OU y National Dex. Solo VGC oficial. | No había equipos y el usuario lo pidió. |
+| 2026-12-14 | **`DATA_VERSION = 2`.** `config/formats.json` pasa a `{ juegos, regulaciones }`: cada `JuegoDef` (`id, nombre, nombre_en, corto, generacion, orden`) y cada regulación lleva `juego` y `nombre_en`. El manifest publica `juegos` (solo los que tienen equipos) en lugar de `formatos`. `formato` sigue siendo `"vgc"` en equipos y torneos. | El usuario quiere filtrar primero por juego (Champions → M-A…M-D; Escarlata y Púrpura → Reg A…J; juegos anteriores con sus VGC de cada año). |
+| 2026-12-14 | Juegos: champions, sv, swsh (VGC22), usum (VGC18-19), sm (VGC17), oras (VGC15-16), xy (VGC14), b2w2 (VGC13), bw (VGC11-12), hgss (VGC10), pt (VGC09). Ids de regulación nuevos: `sv-a`…`sv-j`, `vgc09`…`vgc22`. | VGC 2020 y 2021 no tuvieron Mundial ni circuito presencial. |
+| 2026-12-14 | Filtro `juego` en shared (`TeamFilters.juego`, `JUEGO_TODOS`, `FilterContext.juegoDe`), parámetro de URL `juego` (sustituye a `formato`). | Un juego = unión de sus regulaciones. |
+| 2026-12-14 | El buscador carga por defecto solo el juego actual (`manifest.juegos[0]`) y ofrece «ampliar a todos los juegos»; con regulaciones o juego elegidos carga solo esos. | No descargar varios MB de equipos históricos de golpe. |
+| 2026-12-14 | **Nombres canónicos** de torneos oficiales (`canonicalTournamentName`): «Pokémon World Championships AAAA», «<Región> International AAAA», «<Ciudad> Regional AAAA». Al fusionar, la regulación del torneo se decide por mayoría y los equipos heredan fecha y regulación del torneo. | Cada fuente escribe los nombres a su manera; sin esto un mismo Mundial salía partido. |
+| 2026-12-14 | **Calendario observado** (`scraper/src/calendar.ts`, `data/cache/calendario-regulaciones.json`): Limitless apunta los torneos grandes (≥ 32 jugadores) con formato explícito; `regulationOnDate` elige la regulación dominante en ±7 días (amplía a ±21), con ≥ 3 torneos y ≥ 60 % de los jugadores. | Deducir la regulación de eventos oficiales sin ella cuando la vigencia de `formats.json` no basta. |
+| 2026-12-14 | Limitless: cursores por formato en `state.fuentes[id].cursores` (margen de 14 días); se añaden SVE, VGC23, 23S1-3 y VGC22 (`desde` 2022-01-01). Se respeta `Crawl-delay` de robots.txt en el throttle HTTP. | Ampliar el histórico sin repetir trabajo. |
+| 2026-12-14 | Fuente **pokedata.ovh** (`adapters/pokedata.ts`): índice antiguo `/standingsVGC/<id>/<div>/<id>_<División>.json` (lista inline) e índice nuevo `/standings2/standings/<id>_<División>.json` + `/standings2/RosterData/<id>.json` (unión por nombre + país; puesto = orden del array). Regulación: nombre → vigencia de config → calendario. Espera 21 días tras el evento; máx. 40 eventos por ejecución; claves `antiguo:<id>` / `nuevo:<id>`. | Eventos oficiales (Regionales, Internacionales, Mundiales) con listas abiertas desde 2023, en las tres divisiones. |
+| 2026-12-14 | Fuente **Bulbapedia** (`adapters/bulbapedia.ts`): tabla «World Champion VGC Teams» de la página «World Championships» vía API de MediaWiki (la tabla termina en la línea `\|}`). Solo especies, puesto 1, todas las divisiones; 2009-2010 «Senior (Masters Division Predecessor)» = masters. Formas con `scraper/src/forms.ts`. Contenido CC BY-NC-SA 2.5 (acreditado en README y /acerca). | Única fuente fiable de los campeones del Mundial antes de 2022. |
+| 2026-12-14 | Bulbapedia está tras un **desafío de Cloudflare** que bloquea (403, `cf-mitigated: challenge`) al cliente HTTP de Node de forma intermitente. No se intenta sortearlo: las fechas y regulaciones de los Mundiales 2009-2025 van fijas en `sources.json → bulbapedia.mundiales` (la ficha anual solo se pide para años nuevos) y la tabla de campeones se guarda en `data/cache/bulbapedia.json` como respaldo. | Son datos históricos que no cambian; así basta una petición por ejecución y un bloqueo no borra nada. |
+| 2026-12-14 | VGCPastes: archivo de Escarlata y Púrpura (Reg A…J) como fuentes `vgcpastes-sv-*`; se excluyen torneos «Battle Stadium» y «Ranked»; «(Seniors)»/«- Juniors» en el nombre fijan la división (`splitDivisionFromName`); el parser genérico descarta filas con una regulación explícita desconocida. | Ampliar el histórico de SV sin colar formatos ajenos. |
+| 2026-12-14 | **Rediseño visual.** Paleta: vino (`#82213a`) como color principal, latón envejecido solo en detalles, fondo carbón cálido (`#110c0e`) y modo claro crema (`#f5efe5`). Tipografías Cormorant Garamond (títulos) + Instrument Sans (texto); fuera Cinzel, Inter y Silkscreen. Fondo con grano estático; sin haces de luz, destellos ni degradados dorados. | El usuario encontraba el diseño anterior «demasiado brillo, pretencioso, hecho por IA»; pidió elegancia con rojo vino. |
+| 2026-12-14 | Sistema de clases en `index.css`: `panel`, `ink`, `ink-accent`, `rule`, `rule-diamond`, `eyebrow`, `num`, `btn-primary`, `btn-ghost`, `chip`, `input`, `label`; microinteracciones `lift`, `hop` (con `--i`), `link-grow`, `nudge` y `useTilt` (`lib/motion.ts`). Variantes de Tailwind `light:` y `hover-fine`. Todo respeta `prefers-reduced-motion`. | Animaciones al tocar sin coste de rendimiento (solo transform/opacity). |
+| 2026-12-14 | **Logo nuevo**: arco de portal vino con una «H» de columnas y una estrella en la clave (sin alas). Favicon, iconos de la PWA y `og.png` regenerados con Chrome sin interfaz desde `web/public/icons/*.svg` y `og.html`. | Lo pidió el usuario. |
+| 2026-12-14 | **Buscador principal** (`components/OmniSearch.tsx`, lógica en `lib/sugerencias.ts`): combobox ARIA que sugiere Pokémon y jugadores mientras se escribe (índices `bot/especies.json` y `bot/jugadores.json`, cargados al enfocar). Orden: empieza igual → empieza una palabra → contiene; desempate por usos o títulos. | Lo pidió el usuario («escribo Luca… y me sale Luca Ceribelli»). |
+| 2026-12-14 | Bot: color de embeds vino (`COLOR = 0x82213a`), regulaciones con su etiqueta corta, autocompletado «Regulación · Juego» y opción `juego:<id>` en `/buscar` para buscar en un juego entero. | Coherencia con la web y el nuevo modelo de juegos. |
+
+| 2026-12-14 | Una **regulación explícita en el nombre del torneo** («Sheep Cup [Reg M-D]») manda sobre la de la fuente: en `regulationForTournament` (Limitless) y, para todas las fuentes y lo ya guardado, en `applyRegulationFromName` antes de fusionar. Los torneos con el formato anterior y sin regulación en el nombre se dejan como los etiquetó el organizador. | Organizadores que dejan M-C en Limitless tras pasar a M-D. No se reetiqueta a ciegas por fecha: un torneo puede jugarse con una regulación anterior. |
+| 2026-12-14 | Banderas con `country-flag-emoji-polyfill`: si el navegador no pinta emojis de bandera (Chrome/Edge en Windows), carga la fuente «Twemoji Country Flags» **autoalojada** (78 KB, `unicode-range` solo de indicadores regionales). | Windows mostraba «IN», «TW» en lugar de banderas. Sin CDN de terceros. |
+| 2026-12-14 | Plurales en i18n: un texto «singular\|plural» elige la forma según `vars.n` («1 título», «3 títulos»). Claves de conteo compartidas `cuenta.titulos` y `cuenta.top5`. | Se leía «1 títulos» y «1 veces en el top 5». |

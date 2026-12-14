@@ -1,10 +1,10 @@
 # PokeHall · Hall de la Fama
 
-**PokeHall** es el Hall de la Fama del competitivo Pokémon: un buscador de los equipos que quedaron en el **top 5 de cada torneo**, organizado por formato y regulación, con **placas de honor** automáticas para los jugadores. Incluye web, PWA instalable y bot de Discord, todo con el nombre PokeHall.
+**PokeHall** es el Hall de la Fama del competitivo Pokémon: un buscador de los equipos que quedaron en el **top 5 de cada torneo**, organizado por juego y regulación, con **placas de honor** automáticas para los jugadores. Incluye web, PWA instalable y bot de Discord, todo con el nombre PokeHall.
 
 - **Coste: 0 €.** Sin servidor permanente, sin base de datos y sin cuentas de usuario.
 - **Se actualiza solo.** Un recolector programado en GitHub Actions publica los datos como JSON versionado en Git.
-- **Formatos:** VGC de Pokémon Champions (regulaciones M-A a M-D), VGC de Escarlata/Púrpura (regulaciones A a I), Smogon OU y National Dex.
+- **Formatos:** VGC oficial de todas las épocas, agrupado por juego: Pokémon Champions (M-A a M-D), Escarlata y Púrpura (regulaciones A a J), Espada y Escudo, Sol y Luna / Ultrasol y Ultraluna, X e Y / ROZA, Negro y Blanco (1 y 2), HeartGold y SoulSilver y Platino (Mundiales desde 2009).
 
 > Proyecto fan, no oficial y sin ánimo de lucro. No está afiliado a Nintendo, The Pokémon Company, Creatures Inc. ni GAME FREAK inc. Todo el arte del sitio es original.
 
@@ -14,11 +14,11 @@
 
 | Pieza | Dónde | Qué hace |
 |---|---|---|
-| **Web + PWA** | `web/` | Portada con los últimos campeones.<br>Buscador con filtros combinables en la URL: regulación, torneo, puesto, jugador, varios Pokémon, exclusiones y set concreto (objeto, habilidad, tera, movimientos).<br>Ceremonia de registro de cada equipo con panel de set y botón para copiar a Showdown.<br>Placas de honor de los jugadores, páginas de torneo, Meta, comparador e imagen para compartir.<br>Disponible en ES/EN, con tema oscuro y claro, y funciona sin conexión. |
-| **Bot de Discord** | `bot/` | Cloudflare Worker con interacciones HTTP.<br>Comandos `/buscar`, `/equipo`, `/jugador`, `/meta` y `/estado`, con autocompletado.<br>Embeds dorados y botón a la web. |
-| **Recolector** | `scraper/` | Adaptadores de Google Sheets (VGCPastes y genérico), Limitless y PokéPaste.<br>Normaliza, deduplica y fusiona campo a campo, valida con Zod y publica índices pequeños.<br>Envía alertas a Discord. |
+| **Web + PWA** | `web/` | Portada con los últimos campeones.<br>Buscador principal que sugiere Pokémon y jugadores mientras escribes.<br>Buscador con filtros combinables en la URL: juego y regulación, torneo, puesto, jugador, varios Pokémon, exclusiones y set concreto (objeto, habilidad, tera, movimientos).<br>Ceremonia de registro de cada equipo con panel de set y botón para copiar a Showdown.<br>Placas de honor de los jugadores, páginas de torneo, Meta, comparador e imagen para compartir.<br>Disponible en ES/EN, con tema oscuro y claro, y funciona sin conexión. |
+| **Bot de Discord** | `bot/` | Cloudflare Worker con interacciones HTTP.<br>Comandos `/buscar`, `/equipo`, `/jugador`, `/meta` y `/estado`, con autocompletado.<br>Embeds en color vino y botón a la web. El autocompletado etiqueta cada regulación con su juego y `/buscar` acepta un juego entero. |
+| **Recolector** | `scraper/` | Adaptadores de Google Sheets (VGCPastes y genérico), Limitless, pokedata.ovh (eventos oficiales de Play! Pokémon), Bulbapedia (campeones del Mundial desde 2009) y PokéPaste.<br>Deduce la regulación de torneos sin ella con la vigencia oficial o un calendario observado en Limitless.<br>Normaliza, deduplica y fusiona campo a campo, valida con Zod y publica índices pequeños.<br>Envía alertas a Discord. |
 | **Compartido** | `packages/shared/` | Esquemas, normalización, huella SHA-1, parser de Showdown, filtros y estadísticas.<br>Lo usan los tres paquetes. |
-| **Configuración** | `config/` | `sources.json` (fuentes y prioridades), `formats.json` (formatos y regulaciones), `alias.json`, `site.json` y `jugadores.csv`. |
+| **Configuración** | `config/` | `sources.json` (fuentes y prioridades), `formats.json` (juegos y regulaciones), `alias.json`, `site.json` y `jugadores.csv`. |
 
 La arquitectura, las decisiones tomadas y el contrato de datos están en **[docs/BITACORA.md](docs/BITACORA.md)**, el documento de referencia para cualquier persona o IA que continúe el proyecto.
 
@@ -151,7 +151,9 @@ Los casos dudosos se acumulan en `data/revisar.json`, por ejemplo el mismo equip
 - **Limitless:** resultados de torneos.
 - **PokéPaste:** sets completos.
 - **PokéAPI:** referencia de nombres.
-- **VGCPastes:** repositorio comunitario de equipos de Pokémon Champions.
+- **VGCPastes:** repositorio comunitario de equipos de Pokémon Champions y archivo de Escarlata y Púrpura.
+- **pokedata.ovh:** clasificaciones y listas abiertas de los eventos oficiales de Play! Pokémon.
+- **Bulbapedia:** equipos campeones del Mundial de VGC. Contenido bajo licencia [CC BY-NC-SA 2.5](https://creativecommons.org/licenses/by-nc-sa/2.5/).
 
 Los créditos de los sprites están en `web/public/sprites/CREDITOS.txt`.
 
