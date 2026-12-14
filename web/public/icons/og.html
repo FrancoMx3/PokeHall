@@ -1,0 +1,25 @@
+<!doctype html>
+<!-- Fuente de og.png (1200×630). Se renderiza con Chrome sin interfaz; ver docs/BITACORA.md. -->
+<html><head><meta charset="utf-8"><style>
+@font-face{font-family:Cinzel;src:url(../../../node_modules/@fontsource-variable/cinzel/files/cinzel-latin-wght-normal.woff2) format('woff2');font-weight:400 900}
+@font-face{font-family:Inter;src:url(../../../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2) format('woff2');font-weight:100 900}
+*{margin:0;box-sizing:border-box}
+body{width:1200px;height:630px;overflow:hidden;background:radial-gradient(ellipse at 50% -10%,#1d2a52 0%,#0b1122 55%,#05070f 100%);font-family:Inter,sans-serif;position:relative;color:#f5ead0}
+.beam{position:absolute;top:-40px;width:340px;height:720px;background:linear-gradient(#ffe9a855,#ffe9a800 80%);clip-path:polygon(40% 0,60% 0,100% 100%,0 100%);filter:blur(2px)}
+.col{position:absolute;bottom:0;width:70px;height:560px;background:linear-gradient(90deg,#0d1428,#1b2647 45%,#0d1428);border-left:1px solid #d4a62a22;border-right:1px solid #d4a62a22}
+.col:before{content:"";position:absolute;top:-18px;left:-14px;right:-14px;height:18px;background:#1b2647;border-bottom:2px solid #d4a62a55}
+.wrap{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.kick{font-family:Cinzel;letter-spacing:.5em;font-size:20px;color:#f0c75a;margin-bottom:18px}
+h1{font-family:Cinzel;font-weight:700;font-size:132px;line-height:1;background:linear-gradient(#fff1c2,#f0c75a 45%,#9a6c12);-webkit-background-clip:text;color:transparent;filter:drop-shadow(0 0 30px #f0c75a55)}
+p{margin-top:22px;font-size:30px;color:#d9ccaa}
+.rule{width:420px;height:2px;margin:26px auto 0;background:linear-gradient(90deg,transparent,#d4a62a,transparent)}
+.ped{position:absolute;bottom:0;display:flex;gap:24px;left:50%;transform:translateX(-50%);align-items:flex-end}
+.ped div{width:150px;background:linear-gradient(#1b2647,#0b1122);border-top:3px solid var(--c);box-shadow:0 -10px 40px -10px var(--c)}
+.s{position:absolute;width:4px;height:4px;border-radius:50%;background:#fff4cf;box-shadow:0 0 8px 2px #f0c75a}
+</style></head><body>
+<div class="beam" style="left:430px"></div><div class="beam" style="left:90px;opacity:.5;transform:rotate(-12deg)"></div><div class="beam" style="left:770px;opacity:.5;transform:rotate(12deg)"></div>
+<div class="col" style="left:60px"></div><div class="col" style="left:180px;opacity:.6"></div><div class="col" style="right:60px"></div><div class="col" style="right:180px;opacity:.6"></div>
+<div class="ped"><div style="--c:#c9d3e6;height:54px"></div><div style="--c:#f0c75a;height:84px"></div><div style="--c:#d08a4e;height:36px"></div></div>
+<i class="s" style="left:300px;top:120px"></i><i class="s" style="left:880px;top:90px"></i><i class="s" style="left:960px;top:260px"></i><i class="s" style="left:250px;top:330px"></i><i class="s" style="left:640px;top:40px"></i>
+<div class="wrap" style="padding-bottom:60px"><div class="kick">HALL DE LA FAMA</div><h1>PokeHall</h1><div class="rule"></div><p>Los equipos campeones del competitivo Pokémon</p></div>
+</body></html>
