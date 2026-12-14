@@ -5,7 +5,9 @@ export const DATA_BASE = `${import.meta.env.BASE_URL}data/`;
 
 const cache = new Map<string, Promise<unknown>>();
 
-export class NotFoundError extends Error {}
+export class NotFoundError extends Error {
+  override name = 'NotFoundError';
+}
 
 /** Descarga un JSON de /data con caché en memoria (una sola petición por archivo y sesión). */
 export function fetchData<T>(path: string): Promise<T> {
