@@ -4,6 +4,7 @@ import {
   CandidatoEquipoSchema,
   compileAlias,
   detectRegulation,
+  editDistance,
   mergeWithAutoAlias,
   normalizeSpecies,
   toId,
@@ -347,10 +348,17 @@ export async function runPipeline(opts: PipelineOptions) {
       for (const p of e.pokemon)
         if (!dex.species[toId(p.especie)])
           unknown.set(p.especie, [...(unknown.get(p.especie) ?? []), e.torneo_id]);
+    // Esos equipos no se publican (romperían búsquedas y estadísticas), pero el resto sí: una errata de
+    // una fuente no debe bloquear la actualización de todo el sitio.
+    if (unknown.size) {
+      const antes = merged.equipos.length;
+      merged.equipos = merged.equipos.filter((e) => e.pokemon.every((p) => dex.species[toId(p.especie)]));
+      log.warn(`${antes - merged.equipos.length} equipo(s) apartado(s) por especies desconocidas: ${[...unknown.keys()].join(', ')}`);
+    }
     for (const [especie, torneos] of unknown)
       revisar.push({
         tipo: 'especie_desconocida',
-        mensaje: `Especie desconocida "${especie}" (${torneos.length} equipo/s). Añade un alias en config/alias.json si es una errata.`,
+        mensaje: `Especie desconocida "${especie}" (${torneos.length} equipo/s, no publicados). Si es una errata, añade el alias en config/alias.json → pokemon y se publicarán en la siguiente ejecución.`,
         torneo_id: torneos[0] ?? null,
         jugador: null,
         fuentes: [],
@@ -491,14 +499,41 @@ export function applySpeciesAliases(
   for (const c of candidatos)
     for (const p of c.pokemon) {
       if (dex.species[toId(p.especie)]) continue;
-      const norm = normalizeSpecies(p.especie, { alias, dex, item: p.objeto });
-      if (!dex.species[toId(norm.display)]) continue;
+      let norm = normalizeSpecies(p.especie, { alias, dex, item: p.objeto });
+      if (!dex.species[toId(norm.display)]) {
+        // Errata evidente de la fuente («Pellipper»): la especie de la Pokédex más parecida, si es única.
+        const parecida = closestSpecies(norm.display, dex);
+        if (!parecida) continue;
+        norm = normalizeSpecies(parecida, { alias, dex, item: p.objeto });
+      }
       p.especie = norm.display;
       p.especie_id = norm.id;
       p.forma = norm.forma;
       n++;
     }
   return n;
+}
+
+/**
+ * Especie de la Pokédex más parecida a un nombre con errata: distancia de edición ≤ 1 (≤ 2 si el
+ * nombre tiene 7 letras o más) y sin empate, para no adivinar entre dos candidatas.
+ */
+export function closestSpecies(nombre: string, dex: DexLite): string | null {
+  const id = toId(nombre);
+  if (id.length < 4) return null;
+  const max = id.length >= 7 ? 2 : 1;
+  let mejor: { name: string; d: number } | null = null;
+  let empate = false;
+  for (const [k, entry] of Object.entries(dex.species)) {
+    if (Math.abs(k.length - id.length) > max) continue;
+    const d = editDistance(id, k);
+    if (d > max) continue;
+    if (!mejor || d < mejor.d) {
+      mejor = { name: entry.name, d };
+      empate = false;
+    } else if (d === mejor.d && entry.name !== mejor.name) empate = true;
+  }
+  return mejor && !empate ? mejor.name : null;
 }
 
 /**

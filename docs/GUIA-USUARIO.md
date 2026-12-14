@@ -221,6 +221,7 @@ Abre `data/revisar.json` en GitHub. Tipos de aviso:
 | `alias_automatico` | Se unieron dos nombres en un solo perfil (por ejemplo `yvarvgc` → `Yvar Vlieger`). | Nada, si es correcto. Si **no** son la misma persona, añade en `config/alias.json → jugadores` la línea que indica el aviso, del tipo `"yvarvgc": "yvarvgc"`. |
 | `posible_alias` | Mismo equipo y puesto con dos nombres, pero el nombre es ambiguo (como `Luca`). | Si sabes quién es, añade `"luca": "vgcluca"` (nombre → id del perfil) en `config/alias.json → jugadores`. |
 | `clasificacion_contradictoria` | Dos fuentes dan campeones distintos para el mismo torneo. Se publicó la lista de la fuente más fiable y se descartó la otra. | Nada, salvo que la descartada fuera la buena: en ese caso cambia el orden de `prioridad.resultado` en `config/sources.json`. |
+| `especie_desconocida` | Un equipo trae una especie que no existe en la Pokédex y no se pudo corregir sola (las erratas evidentes como «Pellipper» se corrigen automáticamente). Ese equipo no se publica; el resto sí. | Añade la equivalencia en `config/alias.json → pokemon` (por ejemplo `"Nombre raro": "Nombre-Showdown"`) y se publicará en la siguiente ejecución. |
 | `regulacion_nueva` | Se detectó una regulación o una pestaña nueva. | Opcional: fija su fecha de inicio (apartado 8.1). |
 | Otros | Datos que no se pudieron interpretar. | Corrígelos en la fuente o añade un alias. |
 

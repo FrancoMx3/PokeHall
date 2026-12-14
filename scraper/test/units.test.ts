@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { compileAlias, type CandidatoEquipo, type DexLite } from '@pokehall/shared';
-import { applySpeciesAliases } from '../src/pipeline';
+import { applySpeciesAliases, closestSpecies } from '../src/pipeline';
 import { sheetCsvUrl } from '../src/config';
 import { parseDateLoose } from '../src/dates';
 import { isAllowed, parseRobots } from '../src/robots';
@@ -79,5 +79,28 @@ describe('applySpeciesAliases', () => {
       especie_id: 'calyrexshadow',
       forma: 'Shadow',
     });
+  });
+});
+
+describe('closestSpecies (erratas de las fuentes)', () => {
+  const dex = {
+    species: Object.fromEntries(
+      ['Pelipper', 'Incineroar', 'Kingambit', 'Mew', 'Mewtwo', 'Porygon2', 'Porygon-Z'].map((n) => [n.toLowerCase().replace(/[^a-z0-9]/g, ''), { name: n }]),
+    ),
+    megaStones: {},
+  } as unknown as DexLite;
+
+  it.each([
+    ['Pellipper', 'Pelipper'],
+    ['Incinaroar', 'Incineroar'],
+    ['Kingambitt', 'Kingambit'],
+  ])('%s -> %s', (errata, esperado) => {
+    expect(closestSpecies(errata, dex)).toBe(esperado);
+  });
+
+  it('no adivina con nombres cortos, lejanos o con empate', () => {
+    expect(closestSpecies('Mex', dex)).toBeNull();
+    expect(closestSpecies('Garchomp', dex)).toBeNull();
+    expect(closestSpecies('Porygon', dex)).toBeNull(); // a 1 de Porygon2 y de PorygonZ
   });
 });
