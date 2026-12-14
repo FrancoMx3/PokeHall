@@ -1,0 +1,37 @@
+{
+  "name": "pokehall",
+  "private": true,
+  "version": "1.0.0",
+  "description": "PokeHall — el Hall de la Fama de los equipos competitivos de Pokémon",
+  "type": "module",
+  "workspaces": [
+    "packages/shared",
+    "scraper"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "collect": "npm run collect -w scraper",
+    "collect:fixtures": "npm run collect:fixtures -w scraper",
+    "dev": "npm run dev -w web",
+    "build": "npm run build --workspaces --if-present",
+    "build:web": "npm run build -w web",
+    "lint": "eslint .",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "vitest run",
+    "check": "npm run lint && npm run typecheck && npm run test && npm run build",
+    "format": "prettier --write ."
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.0",
+    "@types/node": "^24.0.0",
+    "eslint": "^10.17.0",
+    "eslint-plugin-react-hooks": "^7.0.0",
+    "globals": "^16.0.0",
+    "prettier": "^3.6.0",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.75.0",
+    "vitest": "^5.1.2"
+  }
+}
