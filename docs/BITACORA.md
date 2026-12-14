@@ -124,3 +124,8 @@ Ver la sección "Pasos pendientes" del README y los issues del repo.
 | 2026-12-13 | Página **Meta**: ranking de uso (una sola serie → un solo tono dorado, sin leyenda, valores con color de texto), detalle por especie (objetos, habilidades, teras, movimientos, compañeros, uso mensual) y núcleos. Los ids de compañeros/núcleos son de especie base y se traducen con el propio ranking. | Guía de visualización: magnitud de una serie = barras horizontales de un tono. |
 | 2026-12-13 | **Comparador** (hasta 3, `localStorage`) resalta los Pokémon presentes en ≥ 2 equipos. **Imagen para compartir** 1200×630 generada en el navegador con `html-to-image` (import dinámico). | Sin servidor; los sprites `loading="lazy"` se fuerzan a `eager` antes de capturar. |
 | 2026-12-13 | Bot: añadido `/meta` además de los comandos pedidos. | Extra útil con datos ya precalculados. |
+
+## 11. Despliegue (cierre)
+- Cloudflare Pages: raíz del repo, build `npm run build:web`, salida `web/dist`, `NODE_VERSION=22`. Se usa `build:web` y no `build` para no compilar paquetes que Pages no necesita.
+- Pasos manuales pendientes del propietario: ver README → "Configuración manual".
+- Pendiente de datos: no hay Sheet de perfiles de jugador; se usa `config/jugadores.csv` (vacío). Plantilla de columnas en el README.
