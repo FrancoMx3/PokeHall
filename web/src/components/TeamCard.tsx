@@ -117,7 +117,7 @@ export function TeamCard({ data, index = 0, showTournament = true }: { data: Car
             {data.especies.map((e, i) => (
               <li key={`${e}-${i}`} className="hop plate" style={{ '--i': i } as CSSProperties}>
                 <span title={data.objetos[i] ? `${e} @ ${data.objetos[i]}` : e} className="relative">
-                  <Sprite especie={e} size={54} />
+                  <Sprite especie={e} size={54} suelo={0.12} />
                 </span>
               </li>
             ))}

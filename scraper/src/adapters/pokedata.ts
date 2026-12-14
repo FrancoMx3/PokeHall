@@ -204,7 +204,7 @@ export function regulationForEvent(
   calendario: Parameters<typeof regulationOnDate>[0],
 ): RegulacionDef | null {
   const byId = (id: string | null) => (id ? (config.formats.regulaciones.find((r) => r.id === id) ?? null) : null);
-  return detectRegulation(ev.nombre, config.formats) ?? regulationForDate(ev.fecha, 'vgc', config.formats) ?? byId(regulationOnDate(calendario, ev.fecha));
+  return detectRegulation(ev.nombre, config.formats, ev.fecha) ?? regulationForDate(ev.fecha, 'vgc', config.formats) ?? byId(regulationOnDate(calendario, ev.fecha));
 }
 
 export async function runPokedata(fuente: PokedataFuente, ctx: AdapterContext): Promise<AdapterResult> {

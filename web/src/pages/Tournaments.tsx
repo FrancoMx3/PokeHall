@@ -93,7 +93,8 @@ export default function TournamentsPage() {
         <div className="mx-auto max-w-4xl space-y-8">
           {grouped.map(([month, list]) => (
             <section key={month} aria-label={month}>
-              <h2 className="mb-3 text-2xl capitalize">
+              <h2 className="mb-3 text-2xl first-letter:uppercase">
+                {/* Solo la inicial: «Diciembre de 2026», no «Diciembre De 2026». */}
                 {formatDate(`${month}-15`, lang, { month: 'long', year: 'numeric' })}
               </h2>
               <ul className="panel divide-y divide-[var(--border)] overflow-hidden rounded-2xl">

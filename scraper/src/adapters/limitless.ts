@@ -64,8 +64,8 @@ const MIN_JUGADORES_CALENDARIO = 32;
  * sobre el código de formato: hay organizadores que dejan el formato anterior al cambiar de regulación.
  * Los torneos CUSTOM solo tienen el nombre.
  */
-export function regulationForTournament(t: Pick<LimitlessTournament, 'format' | 'name'>, config: LoadedConfig): RegulacionDef | null {
-  const byName = detectRegulation(t.name, config.formats);
+export function regulationForTournament(t: Pick<LimitlessTournament, 'format' | 'name'> & { date?: string }, config: LoadedConfig): RegulacionDef | null {
+  const byName = detectRegulation(t.name, config.formats, t.date?.slice(0, 10));
   if (byName) return byName;
   if (!t.format || t.format === 'CUSTOM') return null;
   return config.formats.regulaciones.find((r) => r.limitless === t.format) ?? null;

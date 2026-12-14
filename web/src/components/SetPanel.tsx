@@ -43,7 +43,7 @@ export function SetPanel({ set, onClose }: { set: PokemonSet; onClose?: () => vo
       <div className="grid gap-6 p-5 sm:p-7 md:grid-cols-[220px_1fr]">
         <div className="flex flex-col items-center text-center">
           <div className="grid h-40 w-40 place-items-center rounded-full" style={{ background: `radial-gradient(circle, color-mix(in srgb, ${accent} 30%, transparent), transparent 70%)` }}>
-            <Sprite especie={set.especie} size={128} />
+            <Sprite especie={set.especie} size={128} suelo={0.12} />
           </div>
           <h2 id="set-titulo" className="mt-2 font-display text-2xl font-semibold">
             {set.apodo ? `${set.apodo}` : set.especie}

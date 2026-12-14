@@ -589,7 +589,7 @@ export function applyRegulationFromName(
 ): number {
   let n = 0;
   for (const c of candidatos) {
-    const reg = detectRegulation(c.torneo.nombre, formats);
+    const reg = detectRegulation(c.torneo.nombre, formats, c.torneo.fecha);
     if (reg && reg.id !== c.torneo.regulacion) {
       c.torneo = { ...c.torneo, regulacion: reg.id, formato: reg.formato };
       n++;

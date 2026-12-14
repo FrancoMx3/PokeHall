@@ -168,7 +168,7 @@ export function parseVgcPastes(
     const items = itemCols.map((c) => (c < 0 ? null : clean(r[c]) ?? clean(r[c + 1]) ?? clean(r[c + 2])));
     const reg =
       (fuente.regulacion ? config.formats.regulaciones.find((x) => x.id === fuente.regulacion) : null) ??
-      detectRegulation(torneo, config.formats) ??
+      detectRegulation(torneo, config.formats, fecha) ??
       regulationForDate(fecha, fuente.formato, config.formats);
     if (!reg) {
       out.avisos.push(`${teamId}: no se pudo determinar la regulación`);
@@ -254,7 +254,7 @@ export function parseGeneric(
     const reg =
       (regText ? detectRegulation(regText, config.formats) : null) ??
       (fuente.regulacion ? config.formats.regulaciones.find((x) => x.id === fuente.regulacion) : null) ??
-      detectRegulation(torneo, config.formats) ??
+      detectRegulation(torneo, config.formats, fecha) ??
       regulationForDate(fecha, formato, config.formats);
     if (!reg) {
       out.avisos.push(`Fila ${fila}: regulación desconocida`);

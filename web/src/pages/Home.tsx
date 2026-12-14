@@ -180,7 +180,7 @@ function Party({ c }: { c: EquipoRef }) {
                 <span aria-hidden className="absolute inset-y-0 left-0 w-[3px]" style={{ background: typeColor(tipos[0]) }} />
                 <span className="hop plate h-14 w-14 shrink-0" style={{ '--i': i } as CSSProperties}>
                   <span className="relative">
-                    <Sprite especie={e} size={56} />
+                    <Sprite especie={e} size={56} suelo={0.12} />
                   </span>
                 </span>
                 <span className="min-w-0">
@@ -233,7 +233,7 @@ function MetaActual({ reg, corto }: { reg: string; corto: string }) {
                     </div>
                     <div className="hop plate mx-auto mt-1 h-[86px] w-[96px]" style={{ '--i': i } as CSSProperties}>
                       <span className="relative">
-                        <Sprite especie={e.especie} size={84} />
+                        <Sprite especie={e.especie} size={84} suelo={0.1} />
                       </span>
                     </div>
                     <p className="mt-1 truncate text-center font-semibold text-[var(--text-strong)]">{e.especie}</p>
@@ -314,7 +314,7 @@ function PorJuego({ manifest }: { manifest: Manifest }) {
             <Link to={`/buscar?juego=${juego.id}`} className="plate h-[84px] w-[84px] shrink-0" aria-label={juegoName(juego, lang)}>
               {juego.emblema && (
                 <span className="relative">
-                  <Sprite especie={juego.emblema} size={80} />
+                  <Sprite especie={juego.emblema} size={80} suelo={0.1} />
                 </span>
               )}
             </Link>

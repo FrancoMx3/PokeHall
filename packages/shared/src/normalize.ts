@@ -7,7 +7,9 @@ import { sha1 } from './sha1';
 
 /** Quita tildes/diacríticos: "Pokémon" -> "Pokemon". */
 export function stripAccents(text: string): string {
-  return text.normalize('NFD').replace(/[̀-ͯ]/g, '');
+  // NFKD además de quitar tildes convierte las letras «decorativas» de Unicode en las normales
+  // (𝗡𝗲𝗺𝗲 → Neme, ＲＥＧ → REG, ﬁ → fi), muy usadas en nombres de torneos online.
+  return text.normalize('NFKD').replace(/[̀-ͯ]/g, '');
 }
 
 /** "Urshifu-Rapid-Strike" -> "urshifurapidstrike". Equivale a toID de Showdown + sin tildes. */
@@ -202,7 +204,9 @@ export function normalizePlayer(raw: string, alias: AliasConfig = EMPTY_ALIAS): 
  */
 export function cleanTournamentName(raw: string): string {
   // Los organizadores suelen añadir premios o la regulación tras "|": nos quedamos con el primer tramo.
-  const first = raw.split(/\s+\|\s+/)[0] ?? raw;
+  // NFKC: las letras decorativas de Unicode (𝗡𝗲𝗺𝗲 𝗪𝗲𝗲𝗸𝗹𝘆) se muestran y se buscan como texto normal.
+  const norm = raw.normalize('NFKC');
+  const first = norm.split(/\s+\|\s+/)[0] ?? norm;
   return first
     .replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}]/gu, '')
     .replace(/\u{FE0F}/gu, '')
@@ -267,7 +271,9 @@ export function tournamentId(nombre: string, alias: AliasConfig = EMPTY_ALIAS): 
   const clean = cleanTournamentName(nombre);
   const canon =
     alias.torneos[toId(clean)] ?? alias.torneos[toId(nombre)] ?? canonicalTournamentName(nombre);
-  return slugify(canon ?? clean.replace(/#\s*/g, ' '));
+  const slug = slugify(canon ?? clean.replace(/#\s*/g, ' '));
+  // Un nombre sin letras latinas (p. ej. solo en japonés) no puede dar un id vacío.
+  return slug || `torneo-${sha1(nombre.trim()).slice(0, 10)}`;
 }
 
 /** Convierte un nombre de país o código a ISO-3166 alfa-2 en mayúsculas cuando es posible. */

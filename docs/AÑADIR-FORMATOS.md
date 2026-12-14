@@ -84,7 +84,7 @@ Con eso basta. Al cargar la configuración, `expandFormats` (`packages/shared/sr
 |---|---|---|
 | `corto` | el id en mayúsculas | `M-E` |
 | `nombre` / `nombre_en` | `Regulación X` / `Regulation X` | `Regulación M-E` |
-| `alias` | variantes habituales con las que aparece en las fuentes | `M-E`, `Reg M-E`, `Regulation M-E`, `Regulation Set M-E`, `Champions M-E` |
+| `alias` | variantes habituales con las que aparece en las fuentes. No hace falta escribir todas las grafías: «Reg M-E» ya reconoce «REG ME», «reg m/e» o «Reg-M-E», y «Champions M-E» reconoce «Champions-ME». Un código suelto («M-E») necesita algún separador para no confundir «ME» con otra palabra. | `M-E`, `Reg M-E`, `Regulation M-E`, `Regulation Set M-E`, `Champions M-E` |
 | `formato` | `vgc` | `vgc` |
 | `limitless` | el código, si el juego tiene `"limitlessIgualCodigo": true` | `M-E` |
 | `hasta` de la regulación **anterior** | el día antes del `desde` de la nueva | M-D termina el `2027-03-03` |

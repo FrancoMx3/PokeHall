@@ -71,6 +71,13 @@
   --plate-core: rgb(236 222 200 / 0.13);
   --plate-edge: rgb(236 222 200 / 0.04);
   --plate-ring: rgb(236 222 200 / 0.07);
+  /* Fondo vivo (Backdrop): degradado fijo, línea de la Poké Ball y tinta de las siluetas. */
+  --wash:
+    radial-gradient(ellipse 70% 45% at 50% -12%, rgb(130 33 58 / 0.24), transparent 70%),
+    radial-gradient(ellipse 55% 45% at 105% 105%, rgb(130 33 58 / 0.12), transparent 70%),
+    radial-gradient(ellipse 45% 40% at -5% 55%, rgb(171 140 77 / 0.05), transparent 70%);
+  --ball-line: rgb(236 222 200 / 0.065);
+  --silueta: rgb(212 128 143 / 0.12);
 }
 
 [data-theme='light'] {
@@ -101,6 +108,15 @@
   --plate-core: rgb(70 34 38 / 0.14);
   --plate-edge: rgb(70 34 38 / 0.05);
   --plate-ring: rgb(70 34 38 / 0.08);
+  /* Beige: arena cálida arriba a la derecha, lino abajo a la izquierda y un velo vino en la cabecera. */
+  --wash:
+    radial-gradient(ellipse 70% 40% at 50% -14%, rgb(130 33 58 / 0.07), transparent 70%),
+    radial-gradient(ellipse 65% 55% at 100% -5%, rgb(232 210 166 / 0.55), transparent 68%),
+    radial-gradient(ellipse 70% 60% at -8% 108%, rgb(214 186 150 / 0.5), transparent 70%),
+    radial-gradient(ellipse 50% 45% at 85% 95%, rgb(236 220 190 / 0.6), transparent 70%),
+    linear-gradient(168deg, #faf6ef 0%, #f5ede1 45%, #efe4d2 100%);
+  --ball-line: rgb(103 25 46 / 0.075);
+  --silueta: rgb(103 25 46 / 0.09);
 }
 
 @layer base {
@@ -113,16 +129,10 @@
     scrollbar-color: var(--border-strong) transparent;
     -webkit-tap-highlight-color: transparent;
   }
+  /* El fondo del body es transparente: el degradado lo pinta la capa fija Backdrop (z-index -2),
+     por encima del color de <html> y por debajo del grano. */
   body {
     min-height: 100dvh;
-    background:
-      radial-gradient(ellipse 70% 45% at 50% -12%, rgb(130 33 58 / 0.22), transparent 70%),
-      var(--bg);
-  }
-  [data-theme='light'] body {
-    background:
-      radial-gradient(ellipse 70% 40% at 50% -12%, rgb(130 33 58 / 0.08), transparent 70%),
-      var(--bg);
   }
   /* Grano fino de papel: textura estática, sin coste de animación. */
   body::before {
@@ -180,6 +190,36 @@
   .ball-wobble {
     animation: wobble 1.4s var(--ease-ceremony) infinite;
     transform-origin: 50% 85%;
+  }
+  .sprite-idle {
+    animation: idle 2.8s ease-in-out infinite;
+    will-change: transform;
+  }
+  .backdrop {
+    z-index: -2;
+  }
+  .backdrop-wash {
+    background: var(--wash);
+  }
+  .backdrop-ball {
+    color: var(--ball-line);
+    animation: spin 240s linear infinite;
+  }
+  .backdrop-silueta {
+    width: calc(190px * var(--s, 1));
+    aspect-ratio: 1;
+    background: var(--silueta);
+    mask-size: contain;
+    mask-repeat: no-repeat;
+    mask-position: center bottom;
+    -webkit-mask-size: contain;
+    -webkit-mask-repeat: no-repeat;
+    -webkit-mask-position: center bottom;
+  }
+  @media (min-width: 768px) {
+    .backdrop-silueta {
+      width: calc(320px * var(--s, 1));
+    }
   }
   /* Número de Pokédex / ranking en versalitas tabulares. */
   .dex-no {
@@ -388,6 +428,26 @@
     transition-duration: 0.01ms !important;
     transition-delay: 0s !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* Reposo de los sprites estáticos (megas sin animar en Showdown): respiración sutil anclada en los pies. */
+@keyframes idle {
+  0%,
+  100% {
+    transform: translateY(0) scale(1, 1);
+  }
+  45% {
+    transform: translateY(-3%) scale(0.985, 1.025);
+  }
+  60% {
+    transform: translateY(-3%) scale(0.985, 1.025);
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
   }
 }
 

@@ -1,4 +1,4 @@
-import { toId } from './normalize';
+import { stripAccents, toId } from './normalize';
 
 /**
  * Juego en el que se disputó el VGC oficial (Pokémon Champions, Escarlata y Púrpura, Espada y Escudo…).
@@ -57,25 +57,62 @@ export interface FormatsConfig {
  * Detecta la regulación en un texto libre (nombre de torneo, pestaña de Sheet, código Limitless).
  * Prueba primero coincidencias exactas de alias y después alias contenidos como palabra.
  */
-export function detectRegulation(text: string | null | undefined, config: FormatsConfig): RegulacionDef | null {
+export function detectRegulation(
+  text: string | null | undefined,
+  config: FormatsConfig,
+  /** Fecha del torneo: descarta regulaciones que aún no existían («Reg D» en 2023 es la D de Escarlata y Púrpura, no M-D). */
+  fecha?: string | null,
+): RegulacionDef | null {
   if (!text) return null;
   const id = toId(text);
-  for (const reg of config.regulaciones) {
-    if (toId(reg.id) === id || toId(reg.limitless) === id || toId(reg.showdown) === id) return reg;
-    if (reg.alias.some((a) => toId(a) === id)) return reg;
+  // Un texto sin letras latinas («𝗥𝗘𝗚» ya se normaliza; un nombre en japonés no) no identifica nada:
+  // sin esta guarda, el id vacío coincidía con cualquier regulación sin código de Showdown.
+  if (!id) return null;
+  const posible = (reg: RegulacionDef) => !fecha || !reg.desde || Date.parse(fecha) >= Date.parse(reg.desde) - MARGEN_ANTES_MS;
+  const regs = config.regulaciones.filter(posible);
+  const igual = (a: string | null | undefined) => {
+    const x = toId(a);
+    return x !== '' && x === id;
+  };
+  for (const reg of regs) {
+    if (igual(reg.id) || igual(reg.limitless) || igual(reg.showdown)) return reg;
+    if (reg.alias.some(igual)) return reg;
   }
   // Coincidencia parcial: el alias debe aparecer como "palabra" (rodeado de no-alfanuméricos).
-  const lower = ` ${text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')} `;
+  const lower = ` ${stripAccents(text).toLowerCase()} `;
   let best: { reg: RegulacionDef; len: number } | null = null;
-  for (const reg of config.regulaciones) {
+  for (const reg of regs) {
     for (const alias of reg.alias) {
       const a = alias.toLowerCase();
-      const re = new RegExp(`[^a-z0-9]${a.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}[^a-z0-9]`);
+      const re = aliasRegex(a);
       if (re.test(lower) && (!best || a.length > best.len)) best = { reg, len: a.length };
     }
   }
   return best?.reg ?? null;
 }
+
+/**
+ * Patrón de un alias tolerante con la forma de escribirlo: «Reg M-C» reconoce «REG MC», «reg m/c» o
+ * «Champions-MC». En un alias de varias palabras el guion del código es opcional; en un código suelto
+ * («M-C») hace falta algún separador, para no confundir «MC» o «MD» con otra cosa.
+ */
+function aliasRegex(alias: string): RegExp {
+  const varias = /\s/.test(alias.trim());
+  const cuerpo = alias
+    .trim()
+    .split(/\s+/)
+    .map((palabra) =>
+      palabra
+        .split('-')
+        .map((p) => p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+        .join(varias ? '[-/._ ]?' : '[-/._]'),
+    )
+    .join('[-/._|\\s]+');
+  return new RegExp(`[^a-z0-9]${cuerpo}[^a-z0-9]`);
+}
+
+/** Margen para torneos de una regulación jugados (o fechados) días antes de su inicio oficial. */
+const MARGEN_ANTES_MS = 30 * 86_400_000;
 
 /** Regulación vigente en una fecha según los rangos desde/hasta, para fuentes sin regulación explícita. */
 export function regulationForDate(

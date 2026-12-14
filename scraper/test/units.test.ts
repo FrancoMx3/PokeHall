@@ -5,6 +5,9 @@ import { sheetCsvUrl } from '../src/config';
 import { parseDateLoose } from '../src/dates';
 import { isAllowed, parseRobots } from '../src/robots';
 import { sendAlert } from '../src/alerts';
+import { analyzeSprite } from '../src/sprite-meta';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { createLogger } from '../src/log';
 
 describe('sheetCsvUrl', () => {
@@ -119,5 +122,25 @@ describe('alertas sin repetir', () => {
     warn.mockClear();
     await sendAlert({ ...base, fuentes: [fuente([err])], fuentesPrevias: [fuente([err])] });
     expect(warn).not.toHaveBeenCalled();
+  });
+});
+
+describe('geometría de sprites (caja visible y fotogramas)', () => {
+  const sprite = (rel: string) => readFileSync(resolve(__dirname, '..', '..', 'web', 'public', 'sprites', rel));
+  // Valores comprobados contra la decodificación de Chrome (canvas getImageData).
+  it('detecta un GIF estático (mega nueva sin animar) y su caja exacta', () => {
+    expect(analyzeSprite(sprite('ani/raichu-megay.gif'), 'x.gif')).toEqual({ ancho: 89, alto: 90, caja: [0, 9, 87, 79], fotogramas: 1 });
+  });
+  it('cuenta los fotogramas de un GIF animado', () => {
+    const m = analyzeSprite(sprite('ani/raichu.gif'), 'x.gif')!;
+    expect(m.fotogramas).toBe(29);
+    expect(m.caja).toEqual([0, 0, 69, 103]);
+  });
+  it('lee la caja de un PNG con paleta y transparencia', () => {
+    expect(analyzeSprite(sprite('gen5/raichu.png'), 'x.png')).toEqual({ ancho: 96, alto: 96, caja: [10, 16, 63, 61], fotogramas: 1 });
+  });
+  it('no adivina con archivos que no son imágenes', () => {
+    expect(analyzeSprite(new Uint8Array([1, 2, 3]), 'x.gif')).toBeNull();
+    expect(analyzeSprite(new Uint8Array([1, 2, 3]), 'x.png')).toBeNull();
   });
 });

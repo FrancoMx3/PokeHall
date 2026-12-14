@@ -123,7 +123,7 @@ export function TeamView({ equipo, torneo }: { equipo: Equipo; torneo?: TorneoRe
                         transition={{ duration: 0.6, ease: EASE }}
                         className={`group relative rounded-2xl p-1 transition ${selected === i ? 'bg-[var(--tint)] ring-2 ring-[var(--accent)]' : 'hover:bg-[var(--hover)]'}`}
                       >
-                        <Sprite especie={p.especie} size={96} />
+                        <Sprite especie={p.especie} size={96} suelo={0.02} />
                       </motion.button>
                     )}
                   </AnimatePresence>

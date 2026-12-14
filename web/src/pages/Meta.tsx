@@ -7,6 +7,7 @@ import { Sprite } from '../components/Sprite';
 import { EmptyState, ErrorState, Loading, NotFound, PageTitle } from '../components/States';
 import { TypeBadge } from '../components/TypeBadge';
 import { useI18n } from '../i18n';
+import { monthlySeries, previousRegulation, seriesDelta } from '../lib/meta-series';
 import { useData } from '../lib/data';
 import { EASE } from '../lib/motion';
 import { groupRegs, juegoName, regName } from '../lib/regs';
@@ -18,7 +19,12 @@ const TOP = 30;
 /** Elige la regulación por defecto: la vigente con equipos, o la más reciente con equipos. */
 function defaultReg(m: Manifest | null): string | null {
   if (!m) return null;
-  return (m.regulaciones.find((r) => r.actual && r.equipos > 0) ?? m.regulaciones.find((r) => r.equipos > 0))?.id ?? null;
+  return (
+    (
+      m.regulaciones.find((r) => r.actual && r.equipos > 0) ??
+      m.regulaciones.find((r) => r.equipos > 0)
+    )?.id ?? null
+  );
 }
 
 export default function MetaPage() {
@@ -42,14 +48,29 @@ export default function MetaPage() {
   const maxPct = data?.especies[0]?.pct ?? 100;
   // Los ids de compañeros y núcleos son de especie base: se traducen con el propio ranking.
   const names = useMemo(() => new Map(data?.especies.map((e) => [e.id, e.especie])), [data]);
+  // Regulación anterior del mismo juego, para comparar el uso de cada Pokémon (M-C → M-D).
+  const anterior = useMemo(
+    () => (reg && manifest.data ? previousRegulation(manifest.data.regulaciones, reg) : null),
+    [manifest.data, reg],
+  );
+  const metaAnterior = useData<MetaStats>(anterior ? `meta/${anterior.id}.json` : null).data;
+  const actualCorto = manifest.data?.regulaciones.find((r) => r.id === reg)?.corto ?? '';
 
   return (
     <div>
       <PageTitle title={t('meta.titulo')} subtitle={t('meta.sub')} />
       {/* Regulaciones agrupadas por juego */}
-      <nav aria-label={t('buscar.regulacion')} className="mb-10 flex flex-wrap justify-center gap-x-8 gap-y-4">
+      <nav
+        aria-label={t('buscar.regulacion')}
+        className="mb-10 flex flex-wrap justify-center gap-x-8 gap-y-4"
+      >
         {grupos.map(({ juego, regs }) => (
-          <div key={juego.id} role="group" aria-label={juegoName(juego, lang)} className="text-center">
+          <div
+            key={juego.id}
+            role="group"
+            aria-label={juegoName(juego, lang)}
+            className="text-center"
+          >
             <p className="eyebrow mb-2 text-[var(--text-faint)]">{juego.corto}</p>
             <div className="flex flex-wrap justify-center gap-1.5">
               {regs.map((r) => (
@@ -80,7 +101,10 @@ export default function MetaPage() {
       ) : (
         <>
           <p className="mb-6 text-center text-sm text-[var(--text-muted)]">
-            {t('meta.resumen', { equipos: formatNumber(data.equipos, lang), torneos: formatNumber(data.torneos, lang) })}
+            {t('meta.resumen', {
+              equipos: formatNumber(data.equipos, lang),
+              torneos: formatNumber(data.torneos, lang),
+            })}
           </p>
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
             {/* Ranking de uso: una sola serie (magnitud) en un único tono dorado. */}
@@ -98,9 +122,13 @@ export default function MetaPage() {
                       title={`${e.especie}: ${t('meta.usos', { usos: e.usos, total: data.equipos })} · ${t('meta.titulos', { n: e.titulos })}`}
                       className="group flex w-full items-center gap-2 rounded-xl px-2 py-1 text-left transition hover:bg-[var(--hover)] aria-pressed:bg-[var(--tint)]"
                     >
-                      <span className="w-6 shrink-0 text-right text-xs tabular-nums text-[var(--text-faint)]">{i + 1}</span>
+                      <span className="w-6 shrink-0 text-right text-xs tabular-nums text-[var(--text-faint)]">
+                        {i + 1}
+                      </span>
                       <Sprite especie={e.especie} size={36} animated={false} />
-                      <span className="w-28 shrink-0 truncate text-sm font-medium sm:w-36">{e.especie}</span>
+                      <span className="w-28 shrink-0 truncate text-sm font-medium sm:w-36">
+                        {e.especie}
+                      </span>
                       <span className="relative h-2.5 flex-1" aria-hidden>
                         <motion.span
                           className="absolute inset-y-0 left-0 rounded-r-[4px] bg-[var(--bar)]"
@@ -109,7 +137,9 @@ export default function MetaPage() {
                           transition={{ duration: 0.8, delay: Math.min(i, 15) * 0.03, ease: EASE }}
                         />
                       </span>
-                      <span className="w-12 shrink-0 text-right text-sm tabular-nums">{formatNumber(e.pct, lang)}%</span>
+                      <span className="w-12 shrink-0 text-right text-sm tabular-nums">
+                        {formatNumber(e.pct, lang)}%
+                      </span>
                       <span className="hidden w-10 shrink-0 items-center justify-end gap-0.5 text-xs text-[var(--text-muted)] sm:flex">
                         {e.titulos > 0 && (
                           <>
@@ -126,8 +156,24 @@ export default function MetaPage() {
             <div className="lg:sticky lg:top-24 lg:self-start">
               <AnimatePresence mode="wait">
                 {selected && (
-                  <motion.div key={selected.id} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.3 }}>
-                    <SpeciesDetail e={selected} meta={data} reg={reg!} names={names} />
+                  <motion.div
+                    key={selected.id}
+                    initial={{ opacity: 0, y: 12 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -8 }}
+                    transition={{ duration: 0.3 }}
+                  >
+                    <SpeciesDetail
+                      e={selected}
+                      meta={data}
+                      reg={reg!}
+                      names={names}
+                      comparativa={
+                        anterior && metaAnterior
+                          ? { corto: anterior.corto, actual: actualCorto, meta: metaAnterior }
+                          : null
+                      }
+                    />
                   </motion.div>
                 )}
               </AnimatePresence>
@@ -141,7 +187,15 @@ export default function MetaPage() {
               </h2>
               <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 {data.nucleos.slice(0, 12).map((n) => (
-                  <Core key={`${n.a}-${n.b}`} a={n.a} b={n.b} pct={n.pct} usos={n.usos} reg={reg!} names={names} />
+                  <Core
+                    key={`${n.a}-${n.b}`}
+                    a={n.a}
+                    b={n.b}
+                    pct={n.pct}
+                    usos={n.usos}
+                    reg={reg!}
+                    names={names}
+                  />
                 ))}
               </ul>
             </section>
@@ -152,14 +206,31 @@ export default function MetaPage() {
   );
 }
 
-function Core({ a, b, pct, usos, reg, names }: { a: string; b: string; pct: number; usos: number; reg: string; names: Map<string, string> }) {
+function Core({
+  a,
+  b,
+  pct,
+  usos,
+  reg,
+  names,
+}: {
+  a: string;
+  b: string;
+  pct: number;
+  usos: number;
+  reg: string;
+  names: Map<string, string>;
+}) {
   const dex = useDex();
   const { lang } = useI18n();
   const na = names.get(a) ?? dex?.species[a]?.n ?? a;
   const nb = names.get(b) ?? dex?.species[b]?.n ?? b;
   return (
     <li>
-      <Link to={`/buscar?reg=${reg}&pk=${a},${b}`} className="panel flex items-center gap-3 rounded-2xl p-3 transition hover:border-[var(--border-strong)]">
+      <Link
+        to={`/buscar?reg=${reg}&pk=${a},${b}`}
+        className="panel flex items-center gap-3 rounded-2xl p-3 transition hover:border-[var(--border-strong)]"
+      >
         <span className="flex -space-x-3">
           <Sprite especie={na} size={44} animated={false} />
           <Sprite especie={nb} size={44} animated={false} />
@@ -177,12 +248,26 @@ function Core({ a, b, pct, usos, reg, names }: { a: string; b: string; pct: numb
   );
 }
 
-function SpeciesDetail({ e, meta, reg, names }: { e: EspecieStats; meta: MetaStats; reg: string; names: Map<string, string> }) {
+function SpeciesDetail({
+  e,
+  meta,
+  reg,
+  names,
+  comparativa,
+}: {
+  e: EspecieStats;
+  meta: MetaStats;
+  reg: string;
+  names: Map<string, string>;
+  comparativa: { corto: string; actual: string; meta: MetaStats } | null;
+}) {
   const { t, lang } = useI18n();
   const dex = useDex();
   const types = typesOf(dex, e.especie);
   const serie = useMemo(
-    () => meta.timeline.filter((m) => m.equipos > 0).map((m) => ({ mes: m.mes, pct: m.uso[e.id] !== undefined ? (m.uso[e.id]! / m.equipos) * 100 : 0, equipos: m.equipos })),
+    // `uso` ya viene en porcentaje del mes (ver MetaStats.timeline); antes se dividía otra vez entre los
+    // equipos y la línea bajaba en los meses con más torneos aunque el uso real subiera.
+    () => monthlySeries(meta, e.id),
     [meta, e.id],
   );
   const listas: [string, EspecieStats['objetos']][] = [
@@ -197,7 +282,10 @@ function SpeciesDetail({ e, meta, reg, names }: { e: EspecieStats; meta: MetaSta
       <header className="flex items-center gap-4">
         {/* El disco va DETRÁS: el sprite también se posiciona para quedar por encima de él. */}
         <div className="relative isolate shrink-0">
-          <div aria-hidden className="absolute inset-2 -z-10 rounded-full bg-[var(--surface-sunken)]" />
+          <div
+            aria-hidden
+            className="absolute inset-2 -z-10 rounded-full bg-[var(--surface-sunken)]"
+          />
           <Sprite especie={e.especie} size={96} className="relative" />
         </div>
         <div className="min-w-0 flex-1">
@@ -208,12 +296,14 @@ function SpeciesDetail({ e, meta, reg, names }: { e: EspecieStats; meta: MetaSta
             ))}
           </div>
           <p className="mt-2 text-sm text-[var(--text-muted)]">
-            <strong className="text-[var(--text)]">{formatNumber(e.pct, lang)}%</strong> · {t('meta.usos', { usos: e.usos, total: meta.equipos })} ·{' '}
+            <strong className="text-[var(--text)]">{formatNumber(e.pct, lang)}%</strong> ·{' '}
+            {t('meta.usos', { usos: e.usos, total: meta.equipos })} ·{' '}
             {t('meta.titulos', { n: e.titulos })}
           </p>
         </div>
       </header>
 
+      {comparativa && <Comparativa e={e} {...comparativa} />}
       {serie.length > 1 && <Sparkline serie={serie} label={t('meta.evolucion')} />}
 
       <div className="mt-5 grid gap-5 sm:grid-cols-2">
@@ -239,7 +329,9 @@ function SpeciesDetail({ e, meta, reg, names }: { e: EspecieStats; meta: MetaSta
                     className="flex flex-col items-center rounded-xl border border-[var(--border)] px-1.5 pb-1 transition hover:border-[var(--border-strong)]"
                   >
                     <Sprite especie={name} size={44} animated={false} />
-                    <span className="text-[11px] tabular-nums text-[var(--text-muted)]">{Math.round((c.c / e.usos) * 100)}%</span>
+                    <span className="text-[11px] tabular-nums text-[var(--text-muted)]">
+                      {Math.round((c.c / e.usos) * 100)}%
+                    </span>
                   </Link>
                 </li>
               );
@@ -248,14 +340,25 @@ function SpeciesDetail({ e, meta, reg, names }: { e: EspecieStats; meta: MetaSta
         </section>
       )}
 
-      <Link to={`/buscar?reg=${reg}&pk=${e.id}`} className="btn btn-primary mt-6 w-full justify-center">
+      <Link
+        to={`/buscar?reg=${reg}&pk=${e.id}`}
+        className="btn btn-primary mt-6 w-full justify-center"
+      >
         <IconSearch size={16} /> {t('meta.verEquipos')}
       </Link>
     </article>
   );
 }
 
-function UsageList({ titulo, lista, total }: { titulo: string; lista: { n: string; c: number }[]; total: number }) {
+function UsageList({
+  titulo,
+  lista,
+  total,
+}: {
+  titulo: string;
+  lista: { n: string; c: number }[];
+  total: number;
+}) {
   return (
     <section>
       <h3 className="label mb-2">{titulo}</h3>
@@ -269,7 +372,10 @@ function UsageList({ titulo, lista, total }: { titulo: string; lista: { n: strin
                 <span className="tabular-nums text-[var(--text-muted)]">{pct}%</span>
               </div>
               <div className="mt-0.5 h-1 rounded-full bg-[var(--surface-sunken)]" aria-hidden>
-                <div className="h-full rounded-r-[4px] bg-[var(--bar)]" style={{ width: `${pct}%` }} />
+                <div
+                  className="h-full rounded-r-[4px] bg-[var(--bar)]"
+                  style={{ width: `${pct}%` }}
+                />
               </div>
             </li>
           );
@@ -279,10 +385,75 @@ function UsageList({ titulo, lista, total }: { titulo: string; lista: { n: strin
   );
 }
 
+/**
+ * Uso en la regulación anterior frente a la actual. Las estadísticas guardan solo las 60 especies más
+ * usadas: si no aparece en la anterior, se dice eso en lugar de inventar un 0 %.
+ */
+function Comparativa({
+  e,
+  corto,
+  actual,
+  meta,
+}: {
+  e: EspecieStats;
+  corto: string;
+  actual: string;
+  meta: MetaStats;
+}) {
+  const { t, lang } = useI18n();
+  const antes = meta.especies.find((x) => x.id === e.id)?.pct ?? null;
+  const delta = antes === null ? null : Math.round((e.pct - antes) * 10) / 10;
+  return (
+    <dl className="mt-5 grid grid-cols-[1fr_auto_1fr_auto] items-center gap-x-3 rounded-xl border border-[var(--border)] px-4 py-3 text-sm">
+      <div>
+        <dt className="label !mb-0">{corto}</dt>
+        <dd className="num font-display text-lg font-semibold">
+          {antes === null ? '—' : `${formatNumber(antes, lang)}%`}
+        </dd>
+      </div>
+      <span aria-hidden className="text-[var(--text-faint)]">
+        →
+      </span>
+      <div>
+        <dt className="label !mb-0">{actual}</dt>
+        <dd className="num font-display text-lg font-semibold">{formatNumber(e.pct, lang)}%</dd>
+      </div>
+      <dd className="text-right text-[var(--text-muted)]">
+        {delta === null ? t('meta.fueraTop', { reg: corto }) : <Delta valor={delta} />}
+      </dd>
+    </dl>
+  );
+}
+
+/** Variación en puntos porcentuales con flecha; el signo va también en el texto (no solo en el color). */
+function Delta({ valor }: { valor: number }) {
+  const { t, lang } = useI18n();
+  const flecha = valor > 0 ? '▲' : valor < 0 ? '▼' : '=';
+  const texto = `${valor > 0 ? '+' : ''}${formatNumber(valor, lang)} ${t('meta.pts')}`;
+  return (
+    <span
+      className="num whitespace-nowrap font-semibold text-[var(--text)]"
+      title={t('meta.deltaAyuda')}
+    >
+      <span aria-hidden className={valor > 0 ? 'text-[var(--accent)]' : 'text-[var(--text-faint)]'}>
+        {flecha}
+      </span>{' '}
+      {texto}
+    </span>
+  );
+}
+
 /** Uso mensual: línea fina de 2 px, un solo tono, con tooltip por punto (zona de hover ampliada). */
-function Sparkline({ serie, label }: { serie: { mes: string; pct: number; equipos: number }[]; label: string }) {
-  const { lang } = useI18n();
+function Sparkline({
+  serie,
+  label,
+}: {
+  serie: { mes: string; pct: number; equipos: number }[];
+  label: string;
+}) {
+  const { t, lang } = useI18n();
   const [hover, setHover] = useState<number | null>(null);
+  const delta = seriesDelta(serie);
   const W = 320;
   const H = 64;
   const P = 6;
@@ -296,16 +467,62 @@ function Sparkline({ serie, label }: { serie: { mes: string; pct: number; equipo
     <figure className="mt-5">
       <figcaption className="label mb-1 flex justify-between">
         <span>{label}</span>
-        <span className="normal-case tracking-normal text-[var(--text-muted)]">{h ? `${mes(h.mes)} · ${Math.round(h.pct)}%` : ''}</span>
+        <span className="normal-case tracking-normal text-[var(--text-muted)]">
+          {h ? (
+            `${mes(h.mes)} · ${formatNumber(h.pct, lang)}% · ${t('meta.equiposMes', { n: h.equipos })}`
+          ) : delta !== null ? (
+            <>
+              <Delta valor={delta} /> {t('meta.desde', { mes: mes(serie[0]!.mes) })}
+            </>
+          ) : (
+            ''
+          )}
+        </span>
       </figcaption>
-      <svg viewBox={`0 0 ${W} ${H}`} className="h-16 w-full overflow-visible" role="img" aria-label={serie.map((s) => `${mes(s.mes)}: ${Math.round(s.pct)}%`).join(', ')} onMouseLeave={() => setHover(null)}>
+      <svg
+        viewBox={`0 0 ${W} ${H}`}
+        className="h-16 w-full overflow-visible"
+        role="img"
+        aria-label={serie.map((s) => `${mes(s.mes)}: ${Math.round(s.pct)}%`).join(', ')}
+        onMouseLeave={() => setHover(null)}
+      >
         <line x1={P} x2={W - P} y1={H - P} y2={H - P} stroke="var(--border)" strokeWidth={1} />
-        <polyline points={points} fill="none" stroke="var(--bar)" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
+        <polyline
+          points={points}
+          fill="none"
+          stroke="var(--bar)"
+          strokeWidth={2}
+          strokeLinejoin="round"
+          strokeLinecap="round"
+        />
         {serie.map((s, i) => (
           <g key={s.mes}>
-            {hover === i && <line x1={x(i)} x2={x(i)} y1={P} y2={H - P} stroke="var(--border-strong)" strokeDasharray="2 3" />}
-            <circle cx={x(i)} cy={y(s.pct)} r={hover === i || i === serie.length - 1 ? 4 : 0} fill="var(--bar)" stroke="var(--surface-strong)" strokeWidth={2} />
-            <rect x={x(i) - (W - 2 * P) / (serie.length - 1) / 2} y={0} width={(W - 2 * P) / (serie.length - 1)} height={H} fill="transparent" onMouseEnter={() => setHover(i)} />
+            {hover === i && (
+              <line
+                x1={x(i)}
+                x2={x(i)}
+                y1={P}
+                y2={H - P}
+                stroke="var(--border-strong)"
+                strokeDasharray="2 3"
+              />
+            )}
+            <circle
+              cx={x(i)}
+              cy={y(s.pct)}
+              r={hover === i || i === serie.length - 1 ? 4 : 0}
+              fill="var(--bar)"
+              stroke="var(--surface-strong)"
+              strokeWidth={2}
+            />
+            <rect
+              x={x(i) - (W - 2 * P) / (serie.length - 1) / 2}
+              y={0}
+              width={(W - 2 * P) / (serie.length - 1)}
+              height={H}
+              fill="transparent"
+              onMouseEnter={() => setHover(i)}
+            />
           </g>
         ))}
       </svg>

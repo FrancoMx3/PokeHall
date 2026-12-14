@@ -1,7 +1,7 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { parseOfficialEvent, toId, type Equipo, type Torneo } from '@pokehall/shared';
+import { detectRegulation, parseOfficialEvent, toId, type Equipo, type FormatsConfig, type Torneo } from '@pokehall/shared';
 
 /**
  * Invariantes sobre los datos YA publicados (data/db). Si el recolector publicara un resultado
@@ -10,6 +10,16 @@ import { parseOfficialEvent, toId, type Equipo, type Torneo } from '@pokehall/sh
 const db = resolve(__dirname, '..', '..', 'data', 'db');
 const equipos = JSON.parse(readFileSync(resolve(db, 'equipos.json'), 'utf8')) as Equipo[];
 const torneos = JSON.parse(readFileSync(resolve(db, 'torneos.json'), 'utf8')) as Torneo[];
+/** Regulaciones con su fecha de inicio (config + detectadas), para comprobar que las fechas cuadran. */
+const inicio = new Map<string, string>(
+  [
+    ...(JSON.parse(readFileSync(resolve(db, '..', '..', 'config', 'formats.json'), 'utf8')) as { regulaciones: { id: string; desde?: string }[] }).regulaciones,
+    ...(existsSync(resolve(db, '..', 'regulaciones-detectadas.json'))
+      ? (JSON.parse(readFileSync(resolve(db, '..', 'regulaciones-detectadas.json'), 'utf8')) as { id: string; desde?: string }[])
+      : []),
+  ].flatMap((r) => (r.desde ? [[r.id, r.desde] as [string, string]] : [])),
+);
+const formats = JSON.parse(readFileSync(resolve(db, '..', '..', 'config', 'formats.json'), 'utf8')) as FormatsConfig;
 const dex = JSON.parse(readFileSync(resolve(db, '..', 'cache', 'showdown-dex.json'), 'utf8')) as {
   species: Record<string, unknown>;
 };
@@ -68,6 +78,29 @@ describe('datos publicados', () => {
       unicos.set(k, [...(unicos.get(k) ?? []), t.id]);
     }
     expect([...unicos].filter(([, ids]) => ids.length > 1).map(([k, ids]) => `${k}: ${ids.join(', ')}`)).toEqual([]);
+  });
+
+  it('todos los torneos y equipos tienen identificador', () => {
+    expect(torneos.filter((t) => !t.id).map((t) => t.nombre)).toEqual([]);
+    expect(equipos.filter((e) => !e.torneo_id || !e.id).map((e) => `${e.jugador_nombre} ${e.fecha}`)).toEqual([]);
+  });
+
+  it('si el nombre del torneo dice su regulación, sus equipos están en ella', () => {
+    // «Prep Frankfurt REG MC» marcado como M-B en Limitless: manda el nombre (ver applyRegulationFromName).
+    const malos = torneos.filter((t) => {
+      const reg = detectRegulation(t.nombre, formats, t.fecha);
+      return reg && reg.id !== t.regulacion;
+    });
+    expect(malos.map((t) => `${t.nombre} (${t.regulacion})`)).toEqual([]);
+  });
+
+  it('ningún equipo es anterior a su regulación (margen de 30 días)', () => {
+    // Un «Reg D» de 2023 asignado a M-D (2026) falsearía las estadísticas mensuales del meta.
+    const malos = equipos.filter((e) => {
+      const desde = inicio.get(e.regulacion);
+      return desde && Date.parse(e.fecha) < Date.parse(desde) - 30 * 86_400_000;
+    });
+    expect(malos.map((e) => `${e.regulacion} ${e.fecha} ${e.torneo_id}`)).toEqual([]);
   });
 
   it('ningún torneo mezcla dos eventos de una misma fuente', () => {

@@ -114,7 +114,7 @@ function Plaque({ d }: { d: JugadorDetalle }) {
               {favoritos.map((e, i) => (
                 <li key={e} className={`hop plate ${i === 0 ? 'h-[124px] w-[124px]' : 'h-[96px] w-[96px]'}`} style={{ '--i': i } as CSSProperties} title={e}>
                   <span className="relative">
-                    <Sprite especie={e} size={i === 0 ? 120 : 92} />
+                    <Sprite especie={e} size={i === 0 ? 120 : 92} suelo={0.1} />
                   </span>
                 </li>
               ))}

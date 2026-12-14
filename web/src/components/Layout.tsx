@@ -8,6 +8,7 @@ import { timeAgo } from '../lib/format';
 import { EASE } from '../lib/motion';
 import { SITE } from '../lib/site';
 import { useTheme } from '../lib/theme';
+import { Backdrop } from './Backdrop';
 import { IconClose, IconGlobe, IconMenu, IconMoon, IconSun } from './Icons';
 import { LogoMark, Wordmark } from './Logo';
 
@@ -27,6 +28,7 @@ export function Layout({ children }: { children: ReactNode }) {
   }, [location.pathname]);
   return (
     <div className="flex min-h-dvh flex-col">
+      <Backdrop />
       <a
         href="#contenido"
         className="sr-only z-50 rounded-lg bg-[var(--surface-strong)] px-4 py-2 focus:not-sr-only focus:fixed focus:left-4 focus:top-4"

@@ -5,7 +5,7 @@ import type { Division, Equipo, Jugador, Redes } from './schemas';
  * Contrato de los JSON publicados en web/public/data/ (los leen la web y el bot por URL).
  * Cambiar estos tipos es un cambio de contrato: actualiza DATA_VERSION y docs/BITACORA.md.
  */
-export const DATA_VERSION = 3;
+export const DATA_VERSION = 4;
 
 export interface RegResumen extends RegulacionDef {
   equipos: number;
@@ -118,15 +118,25 @@ export interface MetaStats {
   torneos: number;
   especies: EspecieStats[];
   nucleos: { a: string; b: string; usos: number; pct: number }[];
-  /** Uso mensual (YYYY-MM) de las especies más usadas. */
+  /**
+   * Uso mensual (YYYY-MM) de las especies más usadas. `uso[id]` es YA un porcentaje (0–100, un decimal)
+   * de los `equipos` de ese mes: no hay que volver a dividir.
+   */
   timeline: { mes: string; equipos: number; uso: Record<string, number> }[];
 }
+
+/** [anchoLienzo, altoLienzo, x, y, ancho, alto, fotogramas] (ver DexData.sprites). */
+export type SpriteGeom = [number, number, number, number, number, number, number];
 
 export interface DexData {
   species: Record<string, { n: string; t: string[]; num: number; bs?: Record<string, number> }>;
   moves: Record<string, { n: string; t: string; c: 'Physical' | 'Special' | 'Status' }>;
-  /** especie (id) -> ruta relativa de sprite animado y estático dentro de /sprites. */
-  sprites: Record<string, { a?: string; s?: string }>;
+  /**
+   * especie (id) -> ruta relativa de sprite animado (`a`) y estático (`s`) dentro de /sprites, y desde v4
+   * su geometría (`am`, `sm`): [anchoLienzo, altoLienzo, x, y, ancho, alto, fotogramas] de los píxeles
+   * visibles. La web la usa para apoyar al Pokémon sobre su plataforma y animar los sprites estáticos.
+   */
+  sprites: Record<string, { a?: string; s?: string; am?: SpriteGeom; sm?: SpriteGeom }>;
 }
 
 export function toRef(e: Equipo, torneoNombre: string): EquipoRef {

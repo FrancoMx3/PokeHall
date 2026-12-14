@@ -1,10 +1,11 @@
-import { access, writeFile, mkdir } from 'node:fs/promises';
+import { access, writeFile, mkdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { toId, type DexData } from '@pokehall/shared';
+import { toId, type DexData, type SpriteGeom } from '@pokehall/shared';
 import { spriteId, type DexCache } from './dex';
 import type { PoliteHttp } from './http';
 import type { Logger } from './log';
 import type { State } from './state';
+import { analyzeSprite } from './sprite-meta';
 
 const BASE = 'https://play.pokemonshowdown.com/sprites';
 const RETRY_DAYS = 7;
@@ -62,6 +63,16 @@ export async function syncSprites(opts: {
     }
   }
 
+  // Geometría de cada archivo (caja visible y fotogramas), una vez por archivo y ejecución.
+  const geometrias = new Map<string, SpriteGeom | null>();
+  async function geometry(rel: string): Promise<SpriteGeom | null> {
+    if (!geometrias.has(rel)) {
+      const m = analyzeSprite(await readFile(join(dir, rel)).catch(() => new Uint8Array()), rel);
+      geometrias.set(rel, m ? [m.ancho, m.alto, ...m.caja, m.fotogramas] : null);
+    }
+    return geometrias.get(rel) ?? null;
+  }
+
   for (const name of new Set(opts.species)) {
     const sid = spriteId(name, dex);
     const entry = dex?.species[toId(name)];
@@ -69,7 +80,9 @@ export async function syncSprites(opts: {
     const a = (await ensure('ani', sid)) ?? (sid !== baseSid ? await ensure('ani', baseSid) : null);
     const s = (await ensure('gen5', sid)) ?? (sid !== baseSid ? await ensure('gen5', baseSid) : null);
     if (!a && !s) faltantes.push(name);
-    map[toId(name)] = { ...(a ? { a } : {}), ...(s ? { s } : {}) };
+    const am = a ? await geometry(a) : null;
+    const sm = s ? await geometry(s) : null;
+    map[toId(name)] = { ...(a ? { a } : {}), ...(s ? { s } : {}), ...(am ? { am } : {}), ...(sm ? { sm } : {}) };
   }
   if (descargados) log.info(`${descargados} sprites nuevos descargados`);
   if (faltantes.length && opts.enabled) log.warn(`Sin sprite (se usará silueta): ${faltantes.slice(0, 10).join(', ')}`);
