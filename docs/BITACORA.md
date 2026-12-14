@@ -1,0 +1,92 @@
+# Bitácora técnica de PokeHall
+
+> Documento vivo para personas **y para otras IA** que trabajen en este repo.
+> Registra decisiones, convenciones y el porqué de cada una. Actualízalo cuando cambies algo de lo que aquí se describe.
+
+## 1. Resumen en 30 segundos
+
+PokeHall es un buscador de equipos competitivos de Pokémon (top 5 de cada torneo) con perfiles automáticos de jugadores.
+Costo $0: **sin servidor, sin base de datos con escrituras y sin login**.
+
+```
+GitHub Actions (cron 6 h) ──► scraper/ ──► data/ (BD versionada en Git) + web/public/data/ (índices JSON)
+                                                     │
+                     Cloudflare Pages (estática) ◄───┘──► Cloudflare Worker "pokehall-bot" (lee los JSON por URL)
+```
+
+## 2. Decisiones tomadas (con fecha)
+
+| Fecha | Decisión | Motivo |
+|---|---|---|
+| 2026-12-13 | Dominio: `https://pokehall.pages.dev` (subdominio gratuito de Cloudflare Pages). | Gratis, HTTPS y CDN incluidos. Cambiable en `config/site.json` + variable `DATA_BASE_URL`. |
+| 2026-12-13 | Monorepo con npm workspaces: `packages/shared`, `scraper`, `web`, `bot`. | Un solo `npm ci`, tipos compartidos. |
+| 2026-12-13 | `@pokehall/shared` se consume **como código fuente TS** (`exports: ./src/index.ts`), sin paso de build. | Vite, Wrangler (esbuild) y tsx lo compilan; menos piezas. |
+| 2026-12-13 | Versiones: TypeScript ~6.0 (typescript-eslint aún no soporta TS 7), Vite 8, Vitest 5, React 19, React Router 7, Framer Motion 12, Tailwind 4, Zod 4. | Compatibilidad entre peers verificada con `npm view`. |
+| 2026-12-13 | SHA-1 propio en JS puro (`shared/src/sha1.ts`). | Misma huella síncrona en Node, navegador y Workers. |
+| 2026-12-13 | Fuente principal inicial: Sheet **VGCPastes** (Champions M-A…M-D), preset `vgcpastes`. | Lo eligió el usuario. Tiene jugador, torneo, puesto, PokéPaste y especies. |
+| 2026-12-13 | Formatos: VGC (Champions M-x y SV Reg A–I), Smogon OU (`gen9ou`) y National Dex (`gen9natdex`). | Lo pidió el usuario. Definidos en `config/formats.json`. |
+| 2026-12-13 | La API de Limitless funciona **sin clave** (`/api/tournaments`, `/standings`, `/details`). Con `LIMITLESS_API_KEY` se envía `X-Access-Key`. Sin clave: aviso y acceso público (no se omite). | Verificado en vivo; el usuario confirmó que Limitless dice que no es necesaria. |
+| 2026-12-13 | Contacto (solicitar/ocultar perfil): plantillas de **GitHub Issues** (`.github/ISSUE_TEMPLATE`). | Gratis y no expone el email del dueño. |
+| 2026-12-13 | "Top 4" sin desempate se guarda como `puesto: 3` + `etiqueta_puesto: "Top 4"`. "Top 8", "Peak 1st", ladders y vídeos se descartan. | El modelo exige puesto 1–5 exacto. |
+| 2026-12-13 | Las Megas/Primal/formas de combate/formas cosméticas se unifican a la especie base en `especie_id` (huella y búsqueda); `especie` conserva la forma a mostrar. Si una fuente da la base + megapiedra, se muestra la Mega (mapa de `requiredItem` de la Pokédex de Showdown). | Que "Charizard @ Charizardite Y" y "Charizard-Mega-Y" sean el mismo equipo. |
+| 2026-12-13 | Torneos con nombre **sin números** que se repiten en fechas separadas por > 3 días se separan en eventos con id `<slug>-<fecha>`. | "Local Tour" / "Local Cup" son genéricos y mezclaban eventos. |
+| 2026-12-13 | Ids de jugador = `toId(nombre)` (minúsculas sin signos), o el id del Sheet de jugadores normalizado igual. | Estables entre fuentes; los alias del Sheet y de `alias.json` apuntan a ese id. |
+| 2026-12-13 | Privacidad: `oculto=TRUE` ⇒ "Jugador oculto" sin enlace en todos los equipos y sin placa. Junior/Senior ⇒ nombre visible en resultados, **sin placa detallada ni redes**. | Requisito del producto (menores). |
+| 2026-12-13 | Alertas al webhook solo con errores de fuente o casos **nuevos** en `revisar.json`. | Evitar el mismo aviso cada 6 horas. |
+
+## 3. Flujo del recolector (`scraper/src/pipeline.ts`)
+
+1. Carga y valida `config/*.json` con Zod (un error de config **sí** detiene la ejecución).
+2. Descarga la Pokédex de Showdown (`pokedex.json`, `moves.json`) → caché compacta en `data/cache/showdown-dex.json` (fallback si falla).
+3. Lee el Sheet de jugadores (o `config/jugadores.csv` si no hay URL). Sus alias se suman a `alias.json`.
+4. Ejecuta cada fuente activa (orden: Sheets → Limitless → PokéPaste). Cada una:
+   - devuelve candidatos crudos → se validan con `CandidatoEquipoSchema`;
+   - si **falla** (excepción o > 50 % inválidos) se **conserva** `data/fuentes/<id>.json` anterior y se reporta;
+   - modo `reemplazar` (Sheets: el CSV trae todo) o `agregar` (incremental: Limitless/PokéPaste).
+5. `mergeCandidates` (shared) deduplica/fusiona **todas** las fuentes desde cero en cada ejecución (determinista: un alias nuevo se aplica retroactivamente).
+6. Detecta casos dudosos → `data/revisar.json` (nunca se fusionan solos).
+7. Crea perfiles automáticos para jugadores sin fila en el Sheet.
+8. Descarga solo los sprites que faltan (`web/public/sprites/{ani,gen5}`) y publica índices en `web/public/data/`.
+9. Escribe `status.json`, `state.json` y envía alertas.
+
+### Deduplicación y fusión
+- `huella = sha1(especie_id ordenados unidos por "|")`.
+- Clave = `torneo_id :: formato :: division:jugador_normalizado :: huella`.
+- Misma clave en varias fuentes ⇒ se fusiona **campo a campo** según `prioridad` de `config/sources.json` (la primera fuente con dato gana; nunca se pierde un dato que solo trae una fuente).
+- Mismo torneo + jugador con huella distinta ⇒ `equipo_distinto_mismo_jugador` (se publica el de mayor prioridad).
+- Mismo torneo + huella + puesto con nombres distintos ⇒ `posible_alias` (trae la sugerencia para `alias.json`).
+- Puestos repetidos (dos campeones) ⇒ `puesto_duplicado`. Mismo nombre con países distintos ⇒ `posible_homonimo`. Especie que no está en la Pokédex ⇒ `especie_desconocida`.
+
+## 4. Contrato de datos publicados (`web/public/data/`)
+Tipos en `packages/shared/src/contract.ts` (`DATA_VERSION = 1`).
+
+| Archivo | Contenido | Lo usa |
+|---|---|---|
+| `manifest.json` | formatos, regulaciones con conteos, totales | web |
+| `status.json` | última ejecución, errores por fuente | web, bot |
+| `recientes.json` | últimos campeones y torneos | web (portada) |
+| `equipos/<reg>.json` | todos los equipos de una regulación | web (buscador) |
+| `meta/<reg>.json` | estadísticas de uso, núcleos, evolución mensual | web (/meta) |
+| `torneos.json`, `torneo/<id>.json` | resumen y detalle de torneos | web |
+| `jugadores.json`, `jugador/<id>.json` | placas (solo Masters no ocultos tienen detalle) | web |
+| `pokemon/<especie_id>.json` | refs compactas de equipos por especie (máx. 150) | web, bot |
+| `dex.json` | tipos, movimientos y rutas de sprites de lo que aparece en los datos | web |
+| `bot/*.json` | índices mínimos (jugadores, torneos, especies, últimos 200 por regulación) | bot (≤ 10 ms CPU) |
+
+`data/db/*.json` (un objeto por línea para diffs legibles) es la "base de datos" completa versionada en Git.
+
+## 5. Convenciones
+- Código y comentarios en español; identificadores de dominio en español (`equipo`, `torneo`, `puesto`).
+- Tests en `packages/*/test`, `scraper/test`, `web/src/**/*.test.ts`, `bot/test` (un solo `vitest.config.ts` en la raíz).
+- `npm run check` = lint + typecheck + tests + build.
+- `npm run collect:fixtures` corre el recolector completo **sin red** y escribe en `scraper/.out/` (ignorado por Git).
+
+## 6. Fuentes externas verificadas (2026-12-13)
+- Google Sheets: `docs.google.com/robots.txt` permite `/spreadsheet*` (y bloquea `/`). La URL de edición se convierte a `/export?format=csv&gid=…`.
+- Limitless: `GET https://play.limitlesstcg.com/api/tournaments?game=VGC&format=M-C&limit=…&page=…`, `/tournaments/{id}/details`, `/tournaments/{id}/standings` (incluye `decklist` con especie, objeto, habilidad, movimientos, naturaleza y tera). Los torneos de M-D aparecen como `format: "CUSTOM"` con "Reg M-D" en el nombre.
+- PokéPaste: `https://pokepast.es/<id>/raw` devuelve el texto Showdown. Sin robots.txt.
+- Showdown: `https://play.pokemonshowdown.com/data/pokedex.json` y `moves.json`; sprites en `/sprites/ani/<id>.gif` y `/sprites/gen5/<id>.png`. Algunas Megas nuevas (p. ej. Tatsugiri-Curly-Mega) no tienen sprite: se usa la especie base.
+- En Champions los "EVs" son puntos de stat (máx. 32 por stat): el parser no impone límites de 252/510.
+
+## 7. Pendiente / ideas
+Ver la sección "Pasos pendientes" del README y los issues del repo.

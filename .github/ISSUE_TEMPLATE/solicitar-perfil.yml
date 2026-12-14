@@ -1,0 +1,36 @@
+name: Solicitar o completar mi perfil
+description: Pide que tu placa de honor muestre tus redes, país o alias.
+title: "[Perfil] "
+labels: ["perfil"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Gracias por querer completar tu placa en **PokeHall**. Solo publicamos perfiles detallados de la división **Masters** (mayores de edad).
+        No compartas datos privados: todo lo que escribas aquí es público.
+  - type: input
+    id: nombre
+    attributes:
+      label: Nombre de jugador tal como aparece en los torneos
+    validations:
+      required: true
+  - type: input
+    id: alias
+    attributes:
+      label: Otros nombres o alias que uses (separados por ;)
+  - type: input
+    id: pais
+    attributes:
+      label: País (código de 2 letras, p. ej. AR, ES, MX)
+  - type: textarea
+    id: redes
+    attributes:
+      label: Redes que quieres mostrar
+      description: Twitter/X, YouTube, Twitch, Bluesky
+  - type: checkboxes
+    id: confirmacion
+    attributes:
+      label: Confirmación
+      options:
+        - label: Soy esta persona (o la represento) y compito en la división Masters.
+          required: true

@@ -1,0 +1,18 @@
+name: Reportar un error en los datos
+description: Un equipo, puesto, jugador o torneo está mal.
+title: "[Datos] "
+labels: ["datos"]
+body:
+  - type: input
+    id: enlace
+    attributes:
+      label: Enlace de PokeHall donde está el error
+    validations:
+      required: true
+  - type: textarea
+    id: detalle
+    attributes:
+      label: ¿Qué está mal y cuál es el dato correcto?
+      description: Si puedes, añade una fuente (enlace al torneo, PokéPaste, etc.).
+    validations:
+      required: true

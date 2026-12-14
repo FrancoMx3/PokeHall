@@ -1,0 +1,20 @@
+name: Ocultar mi perfil
+description: Pide que tu nombre y placa no se muestren en PokeHall.
+title: "[Ocultar] "
+labels: ["privacidad"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Respetamos tu decisión. Tras marcar tu perfil como oculto, tu nombre se reemplaza por "Jugador oculto" en todos los equipos y tu placa deja de publicarse en la siguiente actualización (máx. 6 horas).
+        Si prefieres no escribir públicamente, abre el issue solo con tu nombre de jugador.
+  - type: input
+    id: nombre
+    attributes:
+      label: Nombre de jugador a ocultar
+    validations:
+      required: true
+  - type: textarea
+    id: detalle
+    attributes:
+      label: Comentarios (opcional)
