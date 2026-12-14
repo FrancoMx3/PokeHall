@@ -1,9 +1,9 @@
 {
-  "fecha": "2026-12-14T11:45:20.984Z",
-  "duracion_ms": 174825,
+  "fecha": "2026-12-14T11:53:44.246Z",
+  "duracion_ms": 44906,
   "torneos_revisados": 634,
   "torneos_nuevos": 0,
-  "equipos_nuevos": 32,
+  "equipos_nuevos": 0,
   "totales": {
     "torneos": 1673,
     "equipos": 7908,
@@ -180,7 +180,7 @@
       "ok": true,
       "omitida": false,
       "revisados": 185,
-      "nuevos": 1,
+      "nuevos": 0,
       "errores": [],
       "avisos": [
         "Sin cambios desde la última ejecución"
@@ -234,6 +234,7 @@
       "nuevos": 0,
       "errores": [],
       "avisos": [
+        "Tabla de campeones desde la caché: HTTP 403 en https://bulbapedia.bulbagarden.net/w/api.php?action=parse&page=World%20Championships&prop=wikitext&format=json&redirects=1",
         "Mundial 2026: HTTP 403 en https://bulbapedia.bulbagarden.net/w/api.php?action=parse&page=2026%20Pok%C3%A9mon%20World%20Championships&prop=wikitext&format=json&redirects=1&section=0"
       ]
     },
@@ -242,7 +243,7 @@
       "ok": true,
       "omitida": false,
       "revisados": 1567,
-      "nuevos": 1,
+      "nuevos": 0,
       "errores": [],
       "avisos": [
         "Paste 3f1172f05dbb7228: no coincide con el equipo de Arsal Puri",
