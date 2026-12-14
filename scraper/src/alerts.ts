@@ -42,7 +42,7 @@ export async function sendAlert(opts: {
             description,
             color: 0xd4a62a,
             url: `${opts.repoUrl}/blob/main/data/revisar.json`,
-            footer: { text: 'PokeHall · Hall de la Fama' },
+            footer: { text: 'PokeHall · recolector' },
             timestamp: new Date().toISOString(),
           },
         ],

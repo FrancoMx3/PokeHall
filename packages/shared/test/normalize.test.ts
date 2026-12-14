@@ -4,6 +4,7 @@ import {
   compileAlias,
   normalizePlayer,
   normalizeSpecies,
+  splitDivisionFromName,
   slugify,
   toId,
   tournamentId,
@@ -79,5 +80,30 @@ describe('torneos', () => {
   it('genera ids estables y respeta alias de torneo', () => {
     expect(tournamentId('Alpensee Tour (Reg M-C) #85')).toBe(tournamentId('Alpensee Tour #85'));
     expect(tournamentId('NAIC 2026', alias)).toBe('north-america-international-championships-2026');
+  });
+});
+
+describe('formas regionales escritas con gentilicio', () => {
+  it.each([
+    ['Paldean Tauros', 'Tauros-Paldea-Combat'],
+    ['Paldean Tauros Aqua Breed', 'Tauros-Paldea-Aqua'],
+    ['Paldean Tauros Blaze Breed', 'Tauros-Paldea-Blaze'],
+    ['Alolan Ninetales', 'Ninetales-Alola'],
+    ['Galarian Moltres', 'Moltres-Galar'],
+    ['Hisuian Arcanine', 'Arcanine-Hisui'],
+  ])('%s -> %s', (entrada, esperado) => {
+    expect(normalizeSpecies(entrada).display).toBe(esperado);
+  });
+});
+
+describe('división escrita en el nombre del torneo', () => {
+  it.each([
+    ['Orlando Regionals Senior', 'Orlando Regionals', 'senior'],
+    ['Orlando Regionals Seniors', 'Orlando Regionals', 'senior'],
+    ['Hartford Regional (Juniors)', 'Hartford Regional', 'junior'],
+    ['Stuttgart Regional - Junior Division', 'Stuttgart Regional', 'junior'],
+    ['Orlando Regionals', 'Orlando Regionals', null],
+  ])('%s', (entrada, nombre, division) => {
+    expect(splitDivisionFromName(entrada)).toEqual({ nombre, division });
   });
 });

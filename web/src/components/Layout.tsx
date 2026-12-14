@@ -16,7 +16,6 @@ const NAV: { to: string; key: Key }[] = [
   { to: '/torneos', key: 'nav.torneos' },
   { to: '/jugadores', key: 'nav.jugadores' },
   { to: '/meta', key: 'nav.meta' },
-  { to: '/comparar', key: 'nav.comparar' },
   { to: '/acerca', key: 'nav.acerca' },
 ];
 
@@ -163,25 +162,51 @@ export function UpdateIndicator({ compact = false }: { compact?: boolean }) {
 
 function Footer() {
   const { t } = useI18n();
+  const link = 'link-grow text-[var(--text-muted)] hover:text-[var(--text-strong)]';
   return (
     <footer className="border-t border-[var(--border)] bg-[var(--bg-elev)]">
-      <div className="mx-auto grid max-w-7xl gap-4 px-4 py-8 text-center sm:px-6 lg:px-10">
-        <div className="flex flex-col items-center gap-2">
-          <LogoMark size={30} />
-          <p className="font-display text-lg italic text-[var(--text-muted)]">{t('footer.lema')}</p>
-          <div className="rule rule-diamond mt-1 w-40" />
-        </div>
-        <UpdateIndicator />
-        <p className="mx-auto max-w-3xl text-xs leading-relaxed text-[var(--text-faint)]">{t('footer.aviso')}</p>
-        <p className="flex flex-wrap justify-center gap-4 text-xs text-[var(--text-muted)]">
-          <Link to="/acerca" className="link-grow hover:text-[var(--text-strong)]">
-            {t('nav.acerca')}
+      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-[1.6fr_1fr_1fr] lg:px-10">
+        <div className="max-w-md">
+          <Link to="/" className="flex items-center gap-2.5" aria-label={SITE.nombre}>
+            <LogoMark size={30} />
+            <Wordmark className="!text-xl" />
           </Link>
-          <a href={SITE.repo} className="link-grow hover:text-[var(--text-strong)]" target="_blank" rel="noreferrer">
-            {t('footer.codigo')}
-          </a>
-          <span>{t('footer.datos')}</span>
-        </p>
+          <p className="mt-4 text-sm leading-relaxed text-[var(--text-muted)]">{t('footer.descripcion')}</p>
+          <div className="mt-4">
+            <UpdateIndicator compact />
+          </div>
+        </div>
+        <nav aria-label={t('footer.explorar')}>
+          <p className="label">{t('footer.explorar')}</p>
+          <ul className="space-y-2 text-sm">
+            {NAV.filter((n) => n.to !== '/acerca').map((n) => (
+              <li key={n.to}>
+                <Link to={n.to} className={link}>
+                  {t(n.key)}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <div>
+          <p className="label">{t('footer.proyecto')}</p>
+          <ul className="space-y-2 text-sm">
+            <li>
+              <Link to="/acerca" className={link}>
+                {t('nav.acerca')}
+              </Link>
+            </li>
+            <li>
+              <a href={SITE.repo} className={link} target="_blank" rel="noreferrer">
+                {t('footer.codigo')}
+              </a>
+            </li>
+            <li className="text-[var(--text-faint)]">{t('footer.datos')}</li>
+          </ul>
+        </div>
+      </div>
+      <div className="border-t border-[var(--border)]">
+        <p className="mx-auto max-w-7xl px-4 py-5 text-xs leading-relaxed text-[var(--text-faint)] sm:px-6 lg:px-10">{t('footer.aviso')}</p>
       </div>
     </footer>
   );

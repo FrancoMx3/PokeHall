@@ -1,7 +1,7 @@
 import type { EspecieStats, Manifest, MetaStats } from '@pokehall/shared';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect, useMemo, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
 import { Crown, IconSearch } from '../components/Icons';
 import { Sprite } from '../components/Sprite';
 import { EmptyState, ErrorState, Loading, NotFound, PageTitle } from '../components/States';
@@ -24,16 +24,18 @@ function defaultReg(m: Manifest | null): string | null {
 export default function MetaPage() {
   const { reg: regParam } = useParams();
   const navigate = useNavigate();
+  const [params] = useSearchParams();
+  const pk = params.get('pk');
   const { t, lang } = useI18n();
   const manifest = useData<Manifest>('manifest.json');
   const reg = regParam ?? defaultReg(manifest.data);
   const { data, error, loading } = useData<MetaStats>(reg ? `meta/${reg}.json` : null);
   const [sel, setSel] = useState<string | null>(null);
 
-  // Al cambiar de regulación se selecciona el Pokémon más usado.
+  // Al cambiar de regulación se selecciona el Pokémon pedido en ?pk= o, si no, el más usado.
   useEffect(() => {
-    setSel(data?.especies[0]?.id ?? null);
-  }, [data]);
+    setSel((data?.especies.find((e) => e.id === pk) ?? data?.especies[0])?.id ?? null);
+  }, [data, pk]);
 
   const grupos = useMemo(() => groupRegs(manifest.data), [manifest.data]);
   const selected = data?.especies.find((e) => e.id === sel) ?? null;
@@ -80,7 +82,7 @@ export default function MetaPage() {
           <p className="mb-6 text-center text-sm text-[var(--text-muted)]">
             {t('meta.resumen', { equipos: formatNumber(data.equipos, lang), torneos: formatNumber(data.torneos, lang) })}
           </p>
-          <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
             {/* Ranking de uso: una sola serie (magnitud) en un único tono dorado. */}
             <section aria-labelledby="ranking" className="panel rounded-2xl p-3 sm:p-4">
               <h2 id="ranking" className="mb-2 px-2 font-display text-lg text-[var(--accent)]">
@@ -137,7 +139,7 @@ export default function MetaPage() {
               <h2 id="nucleos" className="ink mb-4 text-2xl font-semibold">
                 {t('meta.nucleos')}
               </h2>
-              <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 {data.nucleos.slice(0, 12).map((n) => (
                   <Core key={`${n.a}-${n.b}`} a={n.a} b={n.b} pct={n.pct} usos={n.usos} reg={reg!} names={names} />
                 ))}
@@ -193,9 +195,10 @@ function SpeciesDetail({ e, meta, reg, names }: { e: EspecieStats; meta: MetaSta
   return (
     <article className="panel rounded-2xl p-5" aria-label={e.especie}>
       <header className="flex items-center gap-4">
-        <div className="relative">
-          <div aria-hidden className="absolute inset-2 rounded-full bg-[var(--surface-sunken)]" />
-          <Sprite especie={e.especie} size={96} />
+        {/* El disco va DETRÁS: el sprite también se posiciona para quedar por encima de él. */}
+        <div className="relative isolate shrink-0">
+          <div aria-hidden className="absolute inset-2 -z-10 rounded-full bg-[var(--surface-sunken)]" />
+          <Sprite especie={e.especie} size={96} className="relative" />
         </div>
         <div className="min-w-0 flex-1">
           <h2 className="ink truncate text-2xl font-bold">{e.especie}</h2>

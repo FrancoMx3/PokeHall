@@ -1,31 +1,26 @@
 <!doctype html>
 <!-- Fuente de og.png (1200×630). Se renderiza con Chrome sin interfaz; ver docs/BITACORA.md. -->
 <html><head><meta charset="utf-8"><style>
-@font-face{font-family:Cormorant;src:url(../../../node_modules/@fontsource-variable/cormorant-garamond/files/cormorant-garamond-latin-wght-normal.woff2) format('woff2');font-weight:300 700}
-@font-face{font-family:Cormorant;font-style:italic;src:url(../../../node_modules/@fontsource-variable/cormorant-garamond/files/cormorant-garamond-latin-wght-italic.woff2) format('woff2');font-weight:300 700}
+@font-face{font-family:Fraunces;src:url(../../../node_modules/@fontsource-variable/fraunces/files/fraunces-latin-full-normal.woff2) format('woff2');font-weight:100 900}
+@font-face{font-family:Fraunces;font-style:italic;src:url(../../../node_modules/@fontsource-variable/fraunces/files/fraunces-latin-full-italic.woff2) format('woff2');font-weight:100 900}
 @font-face{font-family:Instrument;src:url(../../../node_modules/@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2) format('woff2');font-weight:400 700}
 *{margin:0;box-sizing:border-box}
-body{width:1200px;height:630px;overflow:hidden;position:relative;color:#ece3d5;font-family:Instrument,sans-serif;background:radial-gradient(ellipse 70% 60% at 50% -15%,#4b1222 0%,#1a1214 55%,#110c0e 100%)}
-.band{position:absolute;left:0;right:0;top:0;height:10px;background:#82213a}
-.frame{position:absolute;inset:22px;border:1px solid rgb(236 222 200/.14);border-radius:20px}
-.frame2{position:absolute;inset:30px;border:1px solid rgb(236 222 200/.07);border-radius:16px}
-.wrap{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding-bottom:70px}
-.kick{letter-spacing:.32em;font-size:17px;font-weight:600;color:#c6a866;text-transform:uppercase;margin-top:26px}
-h1{font-family:Cormorant;font-weight:600;font-size:150px;line-height:.9;color:#f6eee2;margin-top:6px;letter-spacing:-.01em}
-h1 em{font-weight:500;color:#d4808f}
-.rule{position:relative;width:420px;height:1px;margin:30px auto 0;background:linear-gradient(90deg,transparent,rgb(236 222 200/.3) 20%,rgb(236 222 200/.3) 80%,transparent)}
-.rule:after{content:"";position:absolute;left:50%;top:50%;width:9px;height:9px;border:1px solid #c6a866;background:#1a1214;transform:translate(-50%,-50%) rotate(45deg)}
-p{margin-top:26px;font-family:Cormorant;font-style:italic;font-size:36px;color:#b2a597}
-.ped{position:absolute;bottom:0;display:flex;gap:26px;left:50%;transform:translateX(-50%);align-items:flex-end}
-.ped div{width:150px;background:linear-gradient(#241a1c,#140e10);border-top:3px solid var(--c);border-radius:4px 4px 0 0}
+body{width:1200px;height:630px;overflow:hidden;position:relative;color:#ece3d5;font-family:Instrument,sans-serif;background:radial-gradient(ellipse 80% 90% at 0% 0%,#3a1019 0%,#1a1214 55%,#110c0e 100%)}
+.strip{position:absolute;left:0;right:0;top:0;height:8px;background:linear-gradient(90deg,#ee8130 0 16.6%,#6390f0 16.6% 33.3%,#7ac74c 33.3% 50%,#d685ad 50% 66.6%,#735797 66.6% 83.3%,#b7b7ce 83.3%)}
+.ball{position:absolute;right:-170px;top:50%;transform:translateY(-50%);color:rgb(236 222 200/.12)}
+.wrap{position:absolute;left:96px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;width:760px}
+.brand{display:flex;align-items:center;gap:26px}
+h1{font-family:Fraunces;font-variation-settings:'SOFT' 100,'WONK' 0;font-weight:600;font-size:124px;line-height:1;letter-spacing:-.03em;color:#f6eee2}
+h1 span{color:#d4808f}
+.kick{margin-top:40px;font-size:18px;font-weight:600;letter-spacing:.26em;text-transform:uppercase;color:#d4808f}
+p{margin-top:14px;font-family:Fraunces;font-variation-settings:'SOFT' 100,'WONK' 0;font-weight:400;font-size:44px;line-height:1.15;color:#ddd2c3}
+p em{font-style:italic;font-weight:300;color:#b2a597}
 </style></head><body>
-<div class="band"></div><div class="frame"></div><div class="frame2"></div>
-<div class="ped"><div style="--c:#b3b6bb;height:46px"></div><div style="--c:#c9a65e;height:70px"></div><div style="--c:#b67a52;height:30px"></div></div>
+<div class="strip"></div>
+<svg class="ball" width="640" height="640" viewBox="0 0 100 100" fill="none" stroke="currentColor"><circle cx="50" cy="50" r="48" stroke-width=".5"/><circle cx="50" cy="50" r="41" stroke-width=".25" stroke-dasharray=".6 1.8"/><path d="M2 50h33M65 50h33" stroke-width=".5"/><circle cx="50" cy="50" r="15" stroke-width=".5"/><circle cx="50" cy="50" r="9" stroke-width=".5"/></svg>
 <div class="wrap">
-<svg width="92" height="92" viewBox="0 0 64 64"><path d="M11 57V27.5C11 15.6 20.4 6 32 6s21 9.6 21 21.5V57Z" fill="#82213a"/><path d="M15.5 57V28c0-9.4 7.4-17.2 16.5-17.2S48.5 18.6 48.5 28V57" fill="none" stroke="#dcc38c" stroke-width="1.1" opacity=".9"/><g fill="#f4eadb"><rect x="19.5" y="24" width="8.5" height="2.2" rx=".4"/><rect x="21" y="26.2" width="5.5" height="22.6"/><rect x="19.5" y="48.8" width="8.5" height="2.2" rx=".4"/><rect x="36" y="24" width="8.5" height="2.2" rx=".4"/><rect x="37.5" y="26.2" width="5.5" height="22.6"/><rect x="36" y="48.8" width="8.5" height="2.2" rx=".4"/><rect x="26.5" y="35.6" width="11" height="3"/></g><path d="M32 13.2l1.25 3.05 3.05 1.25-3.05 1.25L32 21.8l-1.25-3.05-3.05-1.25 3.05-1.25Z" fill="#dcc38c"/><rect x="7" y="56.2" width="50" height="3.2" rx="1" fill="#dcc38c"/></svg>
-<div class="kick">Hall de la Fama · VGC</div>
-<h1>Poke<em>Hall</em></h1>
-<div class="rule"></div>
-<p>Los equipos que hicieron historia</p>
+<div class="brand"><svg width="132" height="132" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#1d1416"/><path d="M5 32a27 27 0 0 1 54 0Z" fill="#82213a"/><path d="M5 32a27 27 0 0 0 54 0Z" fill="#f4eadb"/><path d="M22 25.5 20.4 15.2l6.2 4.9L32 12l5.4 8.1 6.2-4.9L42 25.5Z" fill="#d9bd7e"/><circle cx="20.3" cy="14.6" r="1.6" fill="#d9bd7e"/><circle cx="32" cy="11.4" r="1.6" fill="#d9bd7e"/><circle cx="43.7" cy="14.6" r="1.6" fill="#d9bd7e"/><rect x="4" y="29" width="56" height="6" fill="#1d1416"/><circle cx="32" cy="32" r="9.2" fill="#1d1416"/><circle cx="32" cy="32" r="6.2" fill="#f4eadb"/><circle cx="32" cy="32" r="6.2" fill="none" stroke="#d9bd7e" stroke-width="1.2"/></svg><h1>Poke<span>Hall</span></h1></div>
+<div class="kick">VGC · 2009 — Pokémon Champions</div>
+<p>El top 5 de cada torneo,<br><em>con sus equipos, sets y jugadores.</em></p>
 </div>
 </body></html>

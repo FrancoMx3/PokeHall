@@ -118,10 +118,13 @@ export const RevisionSchema = z.object({
   tipo: z.enum([
     'equipo_distinto_mismo_jugador',
     'posible_alias',
+    'clasificacion_contradictoria',
     'posible_homonimo',
     'especie_desconocida',
     'puesto_duplicado',
     'resultado_duplicado',
+    'alias_automatico',
+    'regulacion_nueva',
   ]),
   mensaje: z.string(),
   torneo_id: z.string().nullable(),

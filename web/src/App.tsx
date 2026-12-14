@@ -1,6 +1,6 @@
 import { MotionConfig } from 'framer-motion';
 import { lazy, Suspense } from 'react';
-import { BrowserRouter, Route, Routes } from 'react-router';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router';
 import { Layout } from './components/Layout';
 import { Loading, NotFound } from './components/States';
 import { I18nProvider } from './i18n';
@@ -15,7 +15,6 @@ const TournamentPage = lazy(() => import('./pages/Tournament'));
 const TournamentsPage = lazy(() => import('./pages/Tournaments'));
 const AboutPage = lazy(() => import('./pages/About'));
 const MetaPage = lazy(() => import('./pages/Meta'));
-const ComparePage = lazy(() => import('./pages/Compare'));
 
 export function App() {
   return (
@@ -35,8 +34,9 @@ export function App() {
                 <Route path="/torneos" element={<TournamentsPage />} />
                 <Route path="/meta" element={<MetaPage />} />
                 <Route path="/meta/:reg" element={<MetaPage />} />
-                <Route path="/comparar" element={<ComparePage />} />
                 <Route path="/acerca" element={<AboutPage />} />
+                {/* El comparador se retiró: los enlaces antiguos llevan al buscador. */}
+                <Route path="/comparar" element={<Navigate to="/buscar" replace />} />
                 <Route path="*" element={<NotFound />} />
               </Routes>
             </Suspense>

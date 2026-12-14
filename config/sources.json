@@ -15,6 +15,7 @@
     "battle stadium",
     "ranked"
   ],
+  "descubrimiento": true,
   "prioridad": {
     "$comentario": "Orden de confianza por campo: gana la primera fuente con dato. 'default' aplica a los campos no listados.",
     "default": [
@@ -79,6 +80,14 @@
       "vgcpastes",
       "sheets",
       "pokepaste"
+    ],
+    "resultado": [
+      "bulbapedia",
+      "pokedata",
+      "vgcpastes",
+      "sheets",
+      "pokepaste",
+      "limitless"
     ],
     "division": [
       "pokedata",
@@ -252,22 +261,6 @@
       "nombre": "Limitless VGC",
       "baseUrl": "https://play.limitlesstcg.com/api",
       "juego": "VGC",
-      "formatos": [
-        "M-D",
-        "M-C",
-        "M-B",
-        "M-A",
-        "SVI",
-        "SVH",
-        "SVG",
-        "SVF",
-        "SVE",
-        "VGC23",
-        "23S3",
-        "23S2",
-        "23S1",
-        "VGC22"
-      ],
       "incluirCustom": true,
       "minJugadores": 64,
       "desde": "2022-01-01",

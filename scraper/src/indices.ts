@@ -62,6 +62,12 @@ function resumenJugador(j: Jugador, equipos: Equipo[]): JugadorResumen {
     regulaciones: [...new Set(sorted.map((e) => e.regulacion))],
     ultimo: sorted[0]?.fecha ?? '',
     especies_top: topSpecies(equipos, 3).map((s) => s.especie),
+    por_reg: Object.fromEntries(
+      [...groupBy(equipos, (e) => e.regulacion)].map(([reg, es]) => [
+        reg,
+        [es.filter((e) => e.puesto === 1).length, es.filter((e) => e.puesto <= 2).length, es.length] as [number, number, number],
+      ]),
+    ),
   };
 }
 
@@ -124,6 +130,7 @@ export async function publishIndices(outDir: string, input: PublishInput): Promi
         equipos: es.length,
         torneos: new Set(es.map((e) => e.torneo_id)).size,
         ultima_fecha: es.reduce<string | null>((max, e) => (!max || e.fecha > max ? e.fecha : max), null),
+        top: topSpecies(es, 3).map((x) => x.especie),
       };
     })
     .filter((r) => r.equipos > 0 || r.actual);
@@ -133,7 +140,13 @@ export async function publishIndices(outDir: string, input: PublishInput): Promi
     .map((j) => {
       const regs = regulaciones.filter((r) => r.juego === j.id);
       const es = regs.flatMap((r) => porReg.get(r.id) ?? []);
-      return { ...j, regs: regs.length, equipos: es.length, torneos: new Set(es.map((e) => e.torneo_id)).size };
+      return {
+        ...j,
+        regs: regs.length,
+        equipos: es.length,
+        torneos: new Set(es.map((e) => e.torneo_id)).size,
+        emblema: topSpecies(es, 1)[0]?.especie ?? null,
+      };
     })
     .filter((j) => j.regs > 0)
     .map(({ regs: _regs, ...j }) => j);

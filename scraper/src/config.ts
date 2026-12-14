@@ -1,7 +1,16 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { z } from 'zod';
-import { compileAlias, DivisionSchema, type AliasConfig, type FormatsConfig, type PrioridadCampos } from '@pokehall/shared';
+import {
+  compileAlias,
+  DivisionSchema,
+  expandFormats,
+  withDetectedRegulations,
+  type AliasConfig,
+  type FormatsConfig,
+  type PrioridadCampos,
+  type RegulacionEntrada,
+} from '@pokehall/shared';
 
 const BaseFuente = z.object({
   id: z.string().regex(/^[a-z0-9-]+$/),
@@ -25,7 +34,8 @@ export const LimitlessFuenteSchema = BaseFuente.extend({
   tipo: z.literal('limitless'),
   baseUrl: z.string().url(),
   juego: z.string().default('VGC'),
-  formatos: z.array(z.string()),
+  /** Códigos de formato a recorrer. Si se omite: todos los `limitless` de formats.json (y los detectados). */
+  formatos: z.array(z.string()).optional(),
   incluirCustom: z.boolean().default(true),
   minJugadores: z.number().int().min(0).default(64),
   desde: z.string().default('2024-01-01'),
@@ -83,6 +93,8 @@ export const SourcesSchema = z.object({
   pausaMs: z.number().int().min(0),
   maxPuesto: z.number().int().min(1).max(5).default(5),
   excluirTorneos: z.array(z.string()).default([]),
+  /** Detectar solas regulaciones nuevas (Limitless) y pestañas nuevas (VGCPastes). Ver discovery.ts. */
+  descubrimiento: z.boolean().default(false),
   prioridad: z.record(z.string(), z.unknown()),
   fuentes: z.array(FuenteSchema),
   jugadores: z.object({ url: z.string().url().nullable(), archivoLocal: z.string().nullable().optional() }),
@@ -108,17 +120,20 @@ const FormatsSchema = z.object({
       corto: z.string(),
       generacion: z.number().int(),
       orden: z.number().int(),
+      limitlessIgualCodigo: z.boolean().optional(),
+      descubrir: z.object({ limitless: z.string().optional(), pestana: z.string().optional() }).optional(),
     }),
   ),
+  // Solo "id" y "juego" son obligatorios: el resto lo deduce expandFormats (ver docs/AÑADIR-FORMATOS.md).
   regulaciones: z.array(
     z.object({
-      id: z.string(),
-      formato: z.string(),
+      id: z.string().regex(/^[a-z0-9-]+$/, 'id en minúsculas y guiones, p. ej. "m-e"'),
+      formato: z.string().optional(),
       juego: z.string(),
-      nombre: z.string(),
-      nombre_en: z.string(),
-      corto: z.string(),
-      alias: z.array(z.string()),
+      nombre: z.string().optional(),
+      nombre_en: z.string().optional(),
+      corto: z.string().optional(),
+      alias: z.array(z.string()).optional(),
       limitless: z.string().nullable().optional(),
       showdown: z.string().nullable().optional(),
       desde: z.string().nullable().optional(),
@@ -153,10 +168,38 @@ function stripComments<T>(obj: T): T {
   return obj;
 }
 
+export interface LoadConfigOptions {
+  /** Regulaciones registradas por el autodescubrimiento (data/regulaciones-detectadas.json). */
+  regulacionesDetectadas?: RegulacionEntrada[];
+  /** Fuentes registradas por el autodescubrimiento (data/fuentes-detectadas.json). */
+  fuentesDetectadas?: unknown[];
+  /** Fecha de referencia (YYYY-MM-DD) para decidir la regulación actual. */
+  hoy?: string;
+}
+
 /** Carga y valida todos los archivos de config/. Un error aquí sí detiene el recolector. */
-export async function loadConfig(configDir: string, sourcesFile = 'sources.json'): Promise<LoadedConfig> {
-  const sources = SourcesSchema.parse(stripComments(await json(join(configDir, sourcesFile))));
-  const formats = FormatsSchema.parse(stripComments(await json(join(configDir, 'formats.json'))));
+export async function loadConfig(
+  configDir: string,
+  sourcesFile = 'sources.json',
+  opts: LoadConfigOptions = {},
+): Promise<LoadedConfig> {
+  const sourcesRaw = stripComments(await json(join(configDir, sourcesFile))) as { fuentes?: unknown[] };
+  const sources = SourcesSchema.parse(sourcesRaw);
+  // Fuentes detectadas: solo las que no estén ya en la config (por id).
+  const ids = new Set(sources.fuentes.map((f) => f.id));
+  for (const f of opts.fuentesDetectadas ?? []) {
+    const r = FuenteSchema.safeParse(f);
+    if (r.success && !ids.has(r.data.id)) sources.fuentes.push(r.data);
+  }
+  const formatsRaw = FormatsSchema.parse(stripComments(await json(join(configDir, 'formats.json'))));
+  const formats = expandFormats(
+    withDetectedRegulations(formatsRaw, opts.regulacionesDetectadas ?? []),
+    opts.hoy,
+  );
+  // Limitless recorre por defecto todos los formatos conocidos (incluidos los detectados).
+  for (const f of sources.fuentes)
+    if (f.tipo === 'limitless')
+      f.formatos ??= formats.regulaciones.flatMap((r) => (r.limitless ? [r.limitless] : []));
   const aliasRaw = stripComments((await json(join(configDir, 'alias.json'))) as Record<string, Record<string, string>>);
   const site = SiteSchema.parse(stripComments(await json(join(configDir, 'site.json'))));
   return {

@@ -78,7 +78,8 @@ export const PUESTO_LABEL: Record<number, string> = {
  * { nombre: "Worlds 2023 Yokohama", division: "senior" }. Sin marca, division = null.
  */
 export function splitDivisionFromName(nombre: string): { nombre: string; division: Division | null } {
-  const m = /\s*(?:\(|-|–|·)\s*(juniors?|seniors?|masters?)(?:\s+division)?\s*\)?\s*$/i.exec(nombre);
+  // Con separador («Regional (Seniors)», «Regional - Junior») o sin él al final («Orlando Regionals Senior»).
+  const m = /(?:\s*(?:\(|-|–|·)\s*|\s+)(juniors?|seniors?|masters?)(?:\s+division)?\s*\)?\s*$/i.exec(nombre);
   if (!m) return { nombre, division: null };
   const d = m[1]!.toLowerCase();
   return {

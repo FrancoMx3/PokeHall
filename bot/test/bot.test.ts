@@ -96,7 +96,7 @@ describe('comandos', () => {
     expect(r.embeds[0]!.fields![0]!.name).toContain('Bruno');
     expect(r.embeds[0]!.color).toBe(COLOR);
     expect(r.embeds[0]!.title).toMatch(/^PokeHall/);
-    expect(r.embeds[0]!.footer!.text).toBe('PokeHall · Hall de la Fama');
+    expect(r.embeds[0]!.footer!.text).toBe('PokeHall · top 5 de VGC');
     expect(JSON.stringify(r.components)).toContain('https://pokehall.pages.dev/buscar?pk=incineroar&puesto=2');
     const porJugador = await buscar(ctx, [{ name: 'jugador', value: 'carl' }]);
     expect(porJugador.embeds[0]!.fields![0]!.name).toContain('Carla');

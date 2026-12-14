@@ -1,9 +1,21 @@
 name: Recolectar datos
 
+# Mantiene PokeHall al día sin intervención:
+#  - cada 3 horas busca torneos y equipos nuevos en todas las fuentes;
+#  - detecta solo regulaciones nuevas (Limitless) y pestañas nuevas (VGCPastes);
+#  - deduplica, une alias de jugador y valida los datos ANTES de publicarlos;
+#  - si algo falla no publica nada y avisa por Discord (secreto ALERT_WEBHOOK_URL).
+# Cloudflare Pages vuelve a construir la web con cada commit de datos.
+
 on:
   schedule:
-    # Cada 6 horas en un minuto no redondo (evita los picos de carga de GitHub en :00).
-    - cron: '17 */6 * * *'
+    # Cada 3 horas en un minuto no redondo (evita los picos de carga de GitHub en :00).
+    - cron: '17 */3 * * *'
+  # Si cambias la configuración (una regulación nueva, un alias…), los datos se regeneran al momento.
+  push:
+    branches: [main]
+    paths:
+      - 'config/**'
   workflow_dispatch:
 
 permissions:
@@ -34,6 +46,11 @@ jobs:
           LIMITLESS_API_KEY: ${{ secrets.LIMITLESS_API_KEY }}
           ALERT_WEBHOOK_URL: ${{ secrets.ALERT_WEBHOOK_URL }}
 
+      # Invariantes de scraper/test/datos.test.ts: sin resultados duplicados, ids únicos, especies
+      # conocidas. Si fallan, no se publica nada y los datos buenos anteriores siguen en la web.
+      - name: Validar los datos antes de publicar
+        run: npx vitest run scraper/test/datos.test.ts
+
       - name: Commit y push de los datos
         run: |
           git config user.name "pokehall-bot"
@@ -51,3 +68,15 @@ jobs:
             sleep $((i * 10))
           done
           exit 1
+
+      - name: Avisar por Discord si algo falló
+        if: failure()
+        env:
+          ALERT_WEBHOOK_URL: ${{ secrets.ALERT_WEBHOOK_URL }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          if [ -z "$ALERT_WEBHOOK_URL" ]; then
+            echo "::warning::ALERT_WEBHOOK_URL no está configurado: el fallo solo queda en Actions."
+            exit 0
+          fi
+          node -e 'fetch(process.env.ALERT_WEBHOOK_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ username: "PokeHall", content: "❌ La recolección automática falló y no se publicó nada (la web sigue con los últimos datos buenos). Detalles: " + process.env.RUN_URL }) }).then((r) => { if (!r.ok) process.exit(1); })'

@@ -4,11 +4,12 @@ import {
   CandidatoEquipoSchema,
   compileAlias,
   detectRegulation,
-  mergeCandidates,
+  mergeWithAutoAlias,
   normalizeSpecies,
   toId,
   type AliasConfig,
   type CandidatoEquipo,
+  type RegulacionEntrada,
   type DexLite,
   type Equipo,
   type FormatsConfig,
@@ -18,7 +19,8 @@ import {
   type StatusFuente,
   type Torneo,
 } from '@pokehall/shared';
-import { loadConfig, type Fuente, type LoadedConfig } from './config';
+import { loadConfig, type Fuente, type LoadedConfig, type SheetFuente } from './config';
+import { discover } from './discovery';
 import { buildDexData, loadDex, toDexLite } from './dex';
 import { readJson, writeJson, writeText } from './fsutil';
 import { PoliteHttp, type FixtureRoute } from './http';
@@ -117,7 +119,19 @@ export async function runPipeline(opts: PipelineOptions) {
   const now = opts.now?.() ?? new Date();
   const log = createLogger('pokehall', opts.silent);
   const env = opts.env ?? process.env;
-  const config = await loadConfig(opts.configDir, opts.sourcesFile);
+  const hoy = now.toISOString().slice(0, 10);
+  // Regulaciones y pestañas registradas por el autodescubrimiento en ejecuciones anteriores.
+  const detectadasPath = {
+    regulaciones: join(opts.dataDir, 'regulaciones-detectadas.json'),
+    fuentes: join(opts.dataDir, 'fuentes-detectadas.json'),
+  };
+  const regulacionesDetectadas = await readJson<RegulacionEntrada[]>(detectadasPath.regulaciones, []);
+  const fuentesDetectadas = await readJson<SheetFuente[]>(detectadasPath.fuentes, []);
+  let config = await loadConfig(opts.configDir, opts.sourcesFile, {
+    regulacionesDetectadas,
+    fuentesDetectadas,
+    hoy,
+  });
   const paths = {
     state: join(opts.dataDir, 'state.json'),
     revisar: join(opts.dataDir, 'revisar.json'),
@@ -146,6 +160,31 @@ export async function runPipeline(opts: PipelineOptions) {
   // 1) Pokédex de Showdown (formas, megapiedras, tipos) con caché de respaldo.
   const dexCache = await loadDex(http, paths.dexCache, log.child('dex'));
   const dex = dexCache ? toDexLite(dexCache) : null;
+
+  // 1b) Autodescubrimiento: regulaciones nuevas en Limitless y pestañas nuevas en VGCPastes.
+  const avisosDescubrimiento: string[] = [];
+  if (config.sources.descubrimiento) {
+    const d = await discover({
+      http,
+      formats: config.formats,
+      fuentes: config.sources.fuentes,
+      regulacionesPrevias: regulacionesDetectadas,
+      fuentesPrevias: fuentesDetectadas,
+      hoy,
+      log: log.child('descubrimiento'),
+    });
+    if (d.avisos.length) {
+      for (const a of d.avisos) log.info(a);
+      avisosDescubrimiento.push(...d.avisos);
+      await writeJson(detectadasPath.regulaciones, d.regulaciones, true);
+      await writeJson(detectadasPath.fuentes, d.fuentes, true);
+      config = await loadConfig(opts.configDir, opts.sourcesFile, {
+        regulacionesDetectadas: d.regulaciones,
+        fuentesDetectadas: d.fuentes,
+        hoy,
+      });
+    }
+  }
 
   // 2) Perfiles de jugador: sus alias se suman a config/alias.json antes de fusionar.
   const statusFuentes: StatusFuente[] = [];
@@ -285,8 +324,21 @@ export async function runPipeline(opts: PipelineOptions) {
   const especiesCorregidas = dex ? applySpeciesAliases(candidatos, alias, dex) : 0;
   if (especiesCorregidas)
     log.info(`${especiesCorregidas} Pokémon renombrado(s) con alias de config/alias.json`);
-  const merged = mergeCandidates({ candidatos, alias, prioridad: config.prioridad });
+  // Fusión con alias de jugador detectados automáticamente (mismo resultado con dos nombres).
+  const merged = mergeWithAutoAlias({ candidatos, alias, prioridad: config.prioridad });
+  if (merged.aliasDetectados.length)
+    log.info(`${merged.aliasDetectados.length} alias de jugador detectados y aplicados automáticamente`);
+  await writeJson(join(opts.dataDir, 'alias-detectados.json'), merged.aliasDetectados, true);
   const revisar = [...merged.revisar];
+  for (const aviso of avisosDescubrimiento)
+    revisar.push({
+      tipo: 'regulacion_nueva',
+      mensaje: `${aviso} Se recolecta ya; si quieres ajustar su nombre o fechas, escríbela en config/formats.json (ver docs/AÑADIR-FORMATOS.md).`,
+      torneo_id: null,
+      jugador: null,
+      fuentes: [],
+      detalle: {},
+    });
 
   // Especies que no reconoce la Pokédex (posible errata en la fuente).
   if (dex) {

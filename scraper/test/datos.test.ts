@@ -39,6 +39,16 @@ describe('datos publicados', () => {
     expect(repetidos).toEqual([]);
   });
 
+  it('cada torneo tiene como mucho un campeón por división', () => {
+    // Dos campeones delatan dos torneos distintos fusionados o dos clasificaciones contradictorias.
+    const campeones = new Map<string, string[]>();
+    for (const e of equipos.filter((x) => x.puesto === 1)) {
+      const k = `${e.torneo_id}|${e.division}`;
+      campeones.set(k, [...(campeones.get(k) ?? []), e.jugador_nombre]);
+    }
+    expect([...campeones].filter(([, js]) => js.length > 1).map(([k, js]) => `${k}: ${js.join(' / ')}`)).toEqual([]);
+  });
+
   it('el mismo equipo de la misma persona en la misma fecha se publica una sola vez', () => {
     const grupos = new Map<string, Equipo[]>();
     for (const e of equipos) {
@@ -82,6 +92,14 @@ describe('datos publicados', () => {
       equipos.flatMap((e) => e.pokemon.map((p) => p.especie)).filter((n) => !dex.species[toId(n)]),
     );
     expect([...desconocidas]).toEqual([]);
+  });
+
+  it('cada perfil tiene un id válido y un único nombre visible', () => {
+    // Antes, los nombres en japonés o chino quedaban con id vacío y caían todos en el mismo perfil.
+    expect(equipos.filter((e) => !/^[a-z0-9]+$/.test(e.jugador_id)).map((e) => e.jugador_nombre)).toEqual([]);
+    const nombres = new Map<string, Set<string>>();
+    for (const e of equipos) nombres.set(e.jugador_id, (nombres.get(e.jugador_id) ?? new Set()).add(e.jugador_nombre));
+    expect([...nombres].filter(([, n]) => n.size > 1).map(([id, n]) => `${id}: ${[...n].join(' | ')}`)).toEqual([]);
   });
 
   it('ids únicos y referencias válidas', () => {

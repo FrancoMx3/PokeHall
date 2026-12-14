@@ -14,8 +14,8 @@ export const COMMANDS = [
   {
     name: 'buscar',
     name_localizations: { 'en-US': 'search', 'en-GB': 'search' },
-    description: 'Busca equipos del Hall de la Fama (máx. 5 resultados)',
-    description_localizations: { 'en-US': 'Search Hall of Fame teams (max 5 results)', 'en-GB': 'Search Hall of Fame teams (max 5 results)' },
+    description: 'Busca equipos del top 5 de los torneos (máx. 5 resultados)',
+    description_localizations: { 'en-US': 'Search top 5 tournament teams (max 5 results)', 'en-GB': 'Search top 5 tournament teams (max 5 results)' },
     options: [
       { type: STRING, name: 'pokemon', description: 'Pokémon que debe estar en el equipo', autocomplete: true },
       {

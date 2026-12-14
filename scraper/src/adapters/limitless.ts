@@ -157,7 +157,7 @@ export async function runLimitless(fuente: LimitlessFuente, ctx: AdapterContext,
 
   // 1) Descubrir torneos pendientes, del más reciente al más antiguo. De paso se alimenta el
   //    calendario de regulaciones con los torneos grandes de formato explícito (ver calendar.ts).
-  const formatos = [...fuente.formatos, ...(fuente.incluirCustom ? ['CUSTOM'] : [])];
+  const formatos = [...(fuente.formatos ?? []), ...(fuente.incluirCustom ? ['CUSTOM'] : [])];
   const pendientes = new Map<string, { t: LimitlessTournament; reg: RegulacionDef; formato: string }>();
   const calendario = await loadCalendar(ctx.cacheDir);
   let revisados = 0;

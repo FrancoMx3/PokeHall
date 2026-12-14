@@ -1,21 +1,16 @@
 import { slugify, type Equipo, type TorneoResumen } from '@pokehall/shared';
 import { forwardRef, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Link } from 'react-router';
 import { useI18n } from '../i18n';
-import { compareStore, useCompare } from '../lib/compare';
 import { formatDate } from '../lib/format';
-import { IconImage, IconScale } from './Icons';
+import { IconImage } from './Icons';
 import { LogoMark } from './Logo';
 import { Medal, rankTone } from './Medal';
 import { Sprite } from './Sprite';
 
-/** Acciones secundarias de un equipo: comparador y exportar una imagen para compartir. */
+/** Acción secundaria de un equipo: exportar una imagen para compartir. */
 export function TeamActions({ equipo, torneo }: { equipo: Equipo; torneo?: TorneoResumen }) {
   const { t } = useI18n();
-  const list = useCompare();
-  const ref = `${equipo.regulacion}/${equipo.id}`;
-  const inList = list.includes(ref);
   const [exporting, setExporting] = useState(false);
   const cardRef = useRef<HTMLDivElement>(null);
 
@@ -49,14 +44,6 @@ export function TeamActions({ equipo, torneo }: { equipo: Equipo; torneo?: Torne
 
   return (
     <>
-      <button type="button" className="btn btn-ghost" aria-pressed={inList} onClick={() => compareStore.toggle(ref)}>
-        <IconScale size={16} /> {inList ? t('equipo.enComparador') : t('equipo.comparar')}
-      </button>
-      {inList && list.length > 1 && (
-        <Link to="/comparar" className="btn btn-ghost">
-          {t('nav.comparar')} ({list.length})
-        </Link>
-      )}
       <button type="button" className="btn btn-ghost" onClick={exportImage} disabled={exporting} aria-busy={exporting}>
         <IconImage size={16} /> {exporting ? t('equipo.generando') : t('equipo.compartir')}
       </button>
@@ -76,7 +63,7 @@ const ShareCard = forwardRef<HTMLDivElement, { equipo: Equipo; torneoNombre: str
   const { t, lang } = useI18n();
   const tone = rankTone(e.puesto);
   const puesto = e.etiqueta_puesto ?? t(`puesto.${e.puesto}` as 'puesto.1');
-  const serif = "'Cormorant Garamond Variable', 'Cormorant Garamond', Georgia, serif";
+  const serif = "'Fraunces Variable', 'Fraunces', Georgia, serif";
   const ellipsis = { whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' } as const;
   return (
     <div

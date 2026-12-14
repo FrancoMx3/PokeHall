@@ -14,7 +14,7 @@ export default defineConfig({
       manifest: {
         name: 'PokeHall',
         short_name: 'PokeHall',
-        description: 'El Hall de la Fama del competitivo Pokémon: top 5 de cada torneo, sets completos y placas de honor.',
+        description: 'El top 5 de cada torneo de VGC, con sus equipos, sets y jugadores.',
         lang: 'es',
         dir: 'ltr',
         start_url: '/',

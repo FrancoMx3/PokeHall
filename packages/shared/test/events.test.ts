@@ -379,3 +379,66 @@ describe('series que repiten numeración', () => {
     ]);
   });
 });
+
+describe('clasificaciones imposibles (dos campeones en un mismo torneo)', () => {
+  const A = LUCA;
+  const B = OTRO;
+  const C = ['Amoonguss', 'Iron Hands', 'Flutter Mane', 'Chien-Pao', 'Landorus-Therian', 'Urshifu-Rapid-Strike'];
+  const D = ['Dondozo', 'Tatsugiri', 'Chi-Yu', 'Chien-Pao', 'Dragonite', 'Flutter Mane'];
+  const conResultado: PrioridadCampos = { ...prioridad, resultado: ['bulbapedia', 'pokedata', 'vgcpastes', 'pokepaste', 'limitless'] };
+
+  it('un torneo online con nombre de Regional no se une al Regional presencial (Pittsburgh 2024)', () => {
+    const { torneos, equipos } = merge([
+      res('pokedata', 'Pittsburgh Pokémon VGC Regional Championships 2024', '2023-09-08', 'Riley Factura', C, { online: false, id_externo: 'antiguo:0000084' }),
+      res('pokedata', 'Pittsburgh Pokémon VGC Regional Championships 2024', '2023-09-08', 'Wolfe Glick', A, { online: false, id_externo: 'antiguo:0000084' }, 2),
+      res('limitless', 'VGC 2024: Pittsburgh Regionals!', '2023-09-08', 'CharlieK', B, { online: true, id_externo: '64ebb8bc' }),
+      res('limitless', 'VGC 2024: Pittsburgh Regionals!', '2023-09-08', 'Wolfeyvgc99', D, { online: true, id_externo: '64ebb8bc' }, 2),
+    ]);
+    expect(torneos).toHaveLength(2);
+    const oficial = equipos.filter((e) => e.torneo_id === 'pittsburgh-regional-2024').map((e) => e.jugador_nombre);
+    expect(oficial.sort()).toEqual(['Riley Factura', 'Wolfe Glick']);
+  });
+
+  it('separa torneos locales distintos con un nombre genérico y la misma fecha', () => {
+    const { torneos, equipos } = merge([
+      res('vgcpastes', 'Local Tour', '2026-09-14', 'parrobot7', A),
+      res('vgcpastes', 'Local Tour', '2026-09-14', 'gilberto_vgc', B),
+      res('vgcpastes', 'Local Tour', '2026-09-14', 'Ezequiel Cordero', C),
+    ]);
+    expect(torneos).toHaveLength(3);
+    // Cada torneo tiene un único campeón.
+    expect(new Set(equipos.map((e) => e.torneo_id)).size).toBe(3);
+  });
+
+  it('mantiene juntos el campeón y el subcampeón de un mismo torneo local', () => {
+    const { torneos } = merge([
+      res('vgcpastes', 'Local Cup', '2026-12-06', 'Hmaz77_', A),
+      res('vgcpastes', 'Local Cup', '2026-12-06', 'Scraftita', B, {}, 2),
+    ]);
+    expect(torneos).toHaveLength(1);
+  });
+
+  it('separa dos torneos de Limitless con el mismo nombre y fecha pero distinto id', () => {
+    const { torneos } = merge([
+      res('limitless', 'Flortour 26 Reg H Bo3 Practice', '2025-03-01', 'AmericoJr', A, { id_externo: 'x1' }),
+      res('limitless', 'Flortour 26 Reg H Bo3 Practice', '2025-03-01', 'Bring_me_eggs_l', B, { id_externo: 'x2' }),
+    ]);
+    expect(torneos).toHaveLength(2);
+  });
+
+  it('si dos listas del Mundial dan campeones distintos, manda la fuente más fiable y se descarta la otra lista', () => {
+    const { equipos, revisar } = mergeCandidates({
+      alias,
+      prioridad: conResultado,
+      candidatos: [
+        res('bulbapedia', 'World Championships 2023', '2023-08-11', 'Shohei Kimura', A, { id_externo: 'worlds-2023' }),
+        res('vgcpastes', 'Pokémon World Championships 2023', '2023-08-11', 'Michael Kelsch', B, {}, 2),
+        // Otra lista de pokedata con el mismo nombre: es la clasificación de la fase suiza.
+        res('pokedata', '2023 Pokémon VGC World Championships', '2023-08-11', 'Emilio Forbes', C, { id_externo: 'antiguo:0000089' }),
+        res('pokedata', '2023 Pokémon VGC World Championships', '2023-08-11', 'Taro Okada', D, { id_externo: 'antiguo:0000089' }, 2),
+      ],
+    });
+    expect(equipos.map((e) => `${e.puesto}:${e.jugador_nombre}`).sort()).toEqual(['1:Shohei Kimura', '2:Michael Kelsch']);
+    expect(revisar.some((r) => r.tipo === 'clasificacion_contradictoria')).toBe(true);
+  });
+});

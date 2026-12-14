@@ -1,6 +1,5 @@
 @import 'tailwindcss';
-@import '@fontsource-variable/cormorant-garamond';
-@import '@fontsource-variable/cormorant-garamond/wght-italic.css';
+@import '@fontsource-variable/fraunces/full.css';
 @import '@fontsource-variable/instrument-sans';
 
 /* Modo oscuro por defecto; el claro se activa con data-theme="light" en <html>. */
@@ -9,7 +8,7 @@
 @custom-variant hover-fine (@media (hover: hover) and (pointer: fine) { &:hover });
 
 @theme {
-  --font-display: 'Twemoji Country Flags', 'Cormorant Garamond Variable', 'Cormorant Garamond', Garamond, Georgia, serif;
+  --font-display: 'Twemoji Country Flags', 'Fraunces Variable', 'Fraunces', Georgia, serif;
   --font-sans: 'Twemoji Country Flags', 'Instrument Sans Variable', 'Instrument Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
 
   /* Vino: color de la casa. */
@@ -69,6 +68,9 @@
   --bar: var(--color-wine-400);
   --shadow: 0 1px 0 rgb(255 255 255 / 0.03) inset, 0 18px 40px -24px rgb(0 0 0 / 0.8);
   --grain-opacity: 0.05;
+  --plate-core: rgb(236 222 200 / 0.13);
+  --plate-edge: rgb(236 222 200 / 0.04);
+  --plate-ring: rgb(236 222 200 / 0.07);
 }
 
 [data-theme='light'] {
@@ -96,6 +98,9 @@
   --bar: var(--color-wine-600);
   --shadow: 0 1px 0 rgb(255 255 255 / 0.7) inset, 0 16px 36px -26px rgb(60 25 30 / 0.45);
   --grain-opacity: 0.035;
+  --plate-core: rgb(70 34 38 / 0.14);
+  --plate-edge: rgb(70 34 38 / 0.05);
+  --plate-ring: rgb(70 34 38 / 0.08);
 }
 
 @layer base {
@@ -140,15 +145,62 @@
   }
   h1,
   h2,
+  h3,
+  .font-display {
+    /* Fraunces con remates suaves (SOFT): elegante pero amable, sin el aire de libro antiguo. */
+    font-variation-settings:
+      'SOFT' 100,
+      'WONK' 0;
+  }
+  h1,
+  h2,
   h3 {
     font-family: var(--font-display);
     font-weight: 600;
-    letter-spacing: -0.005em;
+    letter-spacing: -0.015em;
     color: var(--text-strong);
   }
 }
 
 @layer components {
+  /* ---- Piezas de inspiración Pokémon ---- */
+  /* Plataforma de combate: óvalo bajo cada sprite, como en los juegos. */
+  .plate {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    place-items: end center;
+  }
+  .plate::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    left: 50%;
+    bottom: 2%;
+    width: 86%;
+    height: 26%;
+    transform: translateX(-50%);
+    border-radius: 50%;
+    background: radial-gradient(closest-side, var(--plate-core), var(--plate-edge) 72%, transparent);
+    box-shadow: inset 0 0 0 1px var(--plate-ring);
+  }
+  /* Franja con los colores de tipo del equipo (se rellena con style={{ background }}). */
+  .type-strip {
+    height: 3px;
+    border-radius: 999px;
+  }
+  /* Indicador de carga: una Poké Ball que se balancea, como al capturar. */
+  .ball-wobble {
+    animation: wobble 1.4s var(--ease-ceremony) infinite;
+    transform-origin: 50% 85%;
+  }
+  /* Número de Pokédex / ranking en versalitas tabulares. */
+  .dex-no {
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.04em;
+    color: var(--text-faint);
+  }
+
   /* Superficie base de tarjetas y paneles. */
   .panel {
     background: var(--surface);
@@ -349,6 +401,23 @@
     transition-duration: 0.01ms !important;
     transition-delay: 0s !important;
     scroll-behavior: auto !important;
+  }
+}
+
+@keyframes wobble {
+  0%,
+  55%,
+  100% {
+    transform: rotate(0);
+  }
+  65% {
+    transform: rotate(-14deg);
+  }
+  75% {
+    transform: rotate(11deg);
+  }
+  85% {
+    transform: rotate(-6deg);
   }
 }
 

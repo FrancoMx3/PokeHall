@@ -5,17 +5,21 @@ import type { Division, Equipo, Jugador, Redes } from './schemas';
  * Contrato de los JSON publicados en web/public/data/ (los leen la web y el bot por URL).
  * Cambiar estos tipos es un cambio de contrato: actualiza DATA_VERSION y docs/BITACORA.md.
  */
-export const DATA_VERSION = 2;
+export const DATA_VERSION = 3;
 
 export interface RegResumen extends RegulacionDef {
   equipos: number;
   torneos: number;
   ultima_fecha: string | null;
+  /** Las 3 especies más usadas en el top 5 de la regulación (v3). */
+  top: string[];
 }
 
 export interface JuegoResumen extends JuegoDef {
   equipos: number;
   torneos: number;
+  /** Especie más usada en el top 5 de todo el juego: su «emblema» en la portada (v3). */
+  emblema: string | null;
 }
 
 export interface Manifest {
@@ -54,6 +58,8 @@ export interface JugadorResumen {
   regulaciones: string[];
   ultimo: string;
   especies_top: string[];
+  /** Por regulación: [títulos, podios (1.º-2.º), top 5]. Permite rankings por formato (v3). */
+  por_reg: Record<string, [number, number, number]>;
 }
 
 export interface JugadorDetalle {

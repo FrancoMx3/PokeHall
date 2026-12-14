@@ -331,7 +331,10 @@ export function resolveEvents(
   const nombres = new Map<string, string>();
 
   // --- 1) Eventos oficiales: tipo + lugar (con erratas) + temporada + cercanía de fechas ---
+  // Un torneo marcado como online nunca es un evento oficial presencial, aunque se llame
+  // «VGC 2024: Pittsburgh Regionals!» (simulacros y torneos de práctica con el nombre del Regional).
   const oficiales = candidatos.map((c) =>
+    c.torneo.online === true ||
     opts.alias.torneos[toId(cleanTournamentName(c.torneo.nombre))] ||
     opts.alias.torneos[toId(c.torneo.nombre)]
       ? null
@@ -398,6 +401,8 @@ export function resolveEvents(
     nombre: string;
     oficial: boolean;
     conIdExterno: boolean;
+    /** Modalidades declaradas por las fuentes (true = online, false = presencial). */
+    modalidad: Set<boolean>;
     n: number;
   }
   const info = new Map<string, InfoTorneo>();
@@ -408,8 +413,10 @@ export function resolveEvents(
       nombre: c.torneo.nombre,
       oficial: nombres.has(id),
       conIdExterno: false,
+      modalidad: new Set<boolean>(),
       n: 0,
     };
+    if (typeof c.torneo.online === 'boolean') inf.modalidad.add(c.torneo.online);
     if (c.torneo.id_externo) {
       inf.idsExternos.set(
         c.fuente,
@@ -470,6 +477,9 @@ export function resolveEvents(
     if (ip.oficial && iq.oficial) continue;
     if ((ip.oficial || iq.oficial) && isCommunityName(ip.oficial ? iq.nombre : ip.nombre)) continue;
     if (provenDistinct(ip.idsExternos, iq.idsExternos)) continue;
+    // Un torneo online y uno presencial nunca son el mismo evento.
+    const modalidades = new Set([...ip.modalidad, ...iq.modalidad]);
+    if (modalidades.size > 1 && ip.modalidad.size > 0 && iq.modalidad.size > 0) continue;
     if (!(
       n >= 2 ||
       namesCompatible(ip.nombre, iq.nombre) ||
@@ -484,6 +494,7 @@ export function resolveEvents(
     for (const [f, s] of io.idsExternos)
       ia.idsExternos.set(f, new Set([...(ia.idsExternos.get(f) ?? []), ...s]));
     ia.n += io.n;
+    for (const m of io.modalidad) ia.modalidad.add(m);
     fusiones.push({ de: otro, en: ancla, resultados: n });
   }
   for (let i = 0; i < ids.length; i++) ids[i] = raiz(ids[i]!);

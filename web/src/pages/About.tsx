@@ -33,13 +33,13 @@ export default function AboutPage() {
       <Section title={es ? '¿Qué es PokeHall?' : 'What is PokeHall?'}>
         <p>
           {es
-            ? 'PokeHall es un salón de honor para el competitivo de Pokémon. Recoge el top 5 de cada torneo de VGC, desde los primeros Mundiales (2009) hasta Pokémon Champions, ordenado por el juego en que se disputó y su regulación, y lo presenta como registros del Hall de la Fama: equipos completos, sets y placas de honor de quienes los llevaron a lo más alto.'
-            : 'PokeHall is a hall of honor for competitive Pokémon. It collects the top 5 of every VGC tournament, from the first World Championships (2009) to Pokémon Champions, organized by the game it was played on and its regulation, and presents them as Hall of Fame entries: full teams, sets and plaques of honor for the players who took them to the top.'}
+            ? 'PokeHall recoge el top 5 de cada torneo de VGC, desde los primeros Mundiales (2009) hasta Pokémon Champions, ordenado por el juego en que se disputó y su regulación. Para cada equipo guarda las seis especies, los sets cuando la fuente los publica, el jugador y el puesto; y con todo ello calcula el uso de cada Pokémon y un perfil por jugador.'
+            : 'PokeHall collects the top 5 of every VGC tournament, from the first World Championships (2009) to Pokémon Champions, organized by the game it was played on and its regulation. For each team it stores the six species, the sets when the source publishes them, the player and the placing; from all of that it computes each Pokémon\'s usage and a profile per player.'}
         </p>
         <p>
           {es
-            ? 'Los datos se actualizan solos cada 6 horas desde fuentes públicas, se deduplican entre fuentes y se publican como archivos estáticos. No hay cuentas, ni anuncios, ni rastreadores.'
-            : 'Data updates itself every 6 hours from public sources, is deduplicated across sources and published as static files. No accounts, no ads, no trackers.'}
+            ? 'Los datos se actualizan solos cada 3 horas desde fuentes públicas, se deduplican entre fuentes y se publican como archivos estáticos. No hay cuentas, ni anuncios, ni rastreadores.'
+            : 'Data updates itself every 3 hours from public sources, is deduplicated across sources and published as static files. No accounts, no ads, no trackers.'}
         </p>
         <UpdateIndicator compact />
         {status && (
@@ -88,8 +88,8 @@ export default function AboutPage() {
       <Section title={es ? 'Perfiles y privacidad' : 'Profiles and privacy'}>
         <p>
           {es
-            ? 'Las placas de honor se generan automáticamente a partir de resultados públicos. Solo se muestran placas detalladas y redes sociales de jugadores de la división Masters; de los jugadores Junior y Senior (menores de edad) solo aparece el resultado, sin perfil ni redes.'
-            : 'Plaques of honor are generated automatically from public results. Detailed plaques and social links are shown only for Masters division players; for Junior and Senior players (minors) only the result appears, without a profile or social links.'}
+            ? 'Los perfiles se generan automáticamente a partir de resultados públicos. Solo se muestran perfiles detallados y redes sociales de jugadores de la división Masters; de los jugadores Junior y Senior (menores de edad) solo aparece el resultado, sin perfil ni redes.'
+            : 'Profiles are generated automatically from public results. Detailed profiles and social links are shown only for Masters division players; for Junior and Senior players (minors) only the result appears, without a profile or social links.'}
         </p>
         <div className="flex flex-wrap gap-3">
           <a className="btn btn-primary" href={SITE.solicitarPerfil} target="_blank" rel="noreferrer">

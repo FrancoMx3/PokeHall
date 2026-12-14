@@ -61,7 +61,7 @@ export default function TournamentsPage() {
         </label>
         <select
           id="reg-torneos"
-          className="input !w-auto"
+          className="input !w-auto max-w-full"
           value={reg}
           onChange={(e) => {
             setReg(e.target.value);

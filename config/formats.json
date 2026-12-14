@@ -1,7 +1,7 @@
 {
-  "$comentario": "Juegos y regulaciones del VGC oficial que cubre PokeHall. 'juegos' agrupa las regulaciones en los filtros (orden: menor = más reciente). En cada regulación, 'alias' detecta la regulación en nombres de torneo, pestañas o fichas de Bulbapedia; 'limitless' es el código de formato en la API de Limitless; 'desde'/'hasta' solo se rellenan cuando la vigencia oficial fue única (las regulaciones de Escarlata y Púrpura se repitieron en varias temporadas, así que para ellas manda el calendario observado en Limitless).",
+  "$comentario": "Juegos y regulaciones del VGC oficial. Para añadir una regulación basta con una línea { \"id\": \"m-e\", \"juego\": \"champions\", \"desde\": \"AAAA-MM-DD\" }: nombres, alias, código de Limitless, fin de la anterior y regulación actual se deducen solos (ver docs/AÑADIR-FORMATOS.md). Además el recolector detecta solo las regulaciones nuevas de Champions (patrones en juegos[].descubrir). 'juegos' agrupa las regulaciones en los filtros (orden: menor = más reciente).",
   "juegos": [
-    { "id": "champions", "nombre": "Pokémon Champions", "nombre_en": "Pokémon Champions", "corto": "Champions", "generacion": 9, "orden": 0 },
+    { "id": "champions", "nombre": "Pokémon Champions", "nombre_en": "Pokémon Champions", "corto": "Champions", "generacion": 9, "orden": 0, "limitlessIgualCodigo": true, "descubrir": { "limitless": "^M-[A-Z]$", "pestana": "^Champions\\s+(M-[A-Z])$" } },
     { "id": "sv", "nombre": "Pokémon Escarlata y Púrpura", "nombre_en": "Pokémon Scarlet & Violet", "corto": "Escarlata y Púrpura", "generacion": 9, "orden": 1 },
     { "id": "swsh", "nombre": "Pokémon Espada y Escudo", "nombre_en": "Pokémon Sword & Shield", "corto": "Espada y Escudo", "generacion": 8, "orden": 2 },
     { "id": "usum", "nombre": "Pokémon Ultrasol y Ultraluna", "nombre_en": "Pokémon Ultra Sun & Ultra Moon", "corto": "Ultrasol y Ultraluna", "generacion": 7, "orden": 3 },
@@ -14,7 +14,7 @@
     { "id": "pt", "nombre": "Pokémon Platino", "nombre_en": "Pokémon Platinum", "corto": "Platino", "generacion": 4, "orden": 10 }
   ],
   "regulaciones": [
-    { "id": "m-d", "formato": "vgc", "juego": "champions", "nombre": "Regulación M-D", "nombre_en": "Regulation M-D", "corto": "M-D", "alias": ["M-D", "Reg M-D", "Regulation M-D", "Regulation Set M-D", "Champions M-D", "regmd"], "limitless": "M-D", "desde": "2026-12-02", "hasta": null, "actual": true },
+    { "id": "m-d", "formato": "vgc", "juego": "champions", "nombre": "Regulación M-D", "nombre_en": "Regulation M-D", "corto": "M-D", "alias": ["M-D", "Reg M-D", "Regulation M-D", "Regulation Set M-D", "Champions M-D", "regmd"], "limitless": "M-D", "desde": "2026-12-02" },
     { "id": "m-c", "formato": "vgc", "juego": "champions", "nombre": "Regulación M-C", "nombre_en": "Regulation M-C", "corto": "M-C", "alias": ["M-C", "Reg M-C", "Regulation M-C", "Regulation Set M-C", "Champions M-C", "regmc"], "limitless": "M-C", "desde": "2026-09-09", "hasta": "2026-12-01" },
     { "id": "m-b", "formato": "vgc", "juego": "champions", "nombre": "Regulación M-B", "nombre_en": "Regulation M-B", "corto": "M-B", "alias": ["M-B", "Reg M-B", "Regulation M-B", "Regulation Set M-B", "Champions M-B", "regmb"], "limitless": "M-B", "desde": "2026-06-18", "hasta": "2026-09-08" },
     { "id": "m-a", "formato": "vgc", "juego": "champions", "nombre": "Regulación M-A", "nombre_en": "Regulation M-A", "corto": "M-A", "alias": ["M-A", "Reg M-A", "Regulation M-A", "Regulation Set M-A", "Champions M-A", "regma"], "limitless": "M-A", "desde": "2026-04-07", "hasta": "2026-06-17" },

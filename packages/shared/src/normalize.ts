@@ -1,3 +1,5 @@
+import { sha1 } from './sha1';
+
 /**
  * Normalización de textos, especies y nombres de jugador.
  * Regla base: minúsculas, sin tildes, sin espacios ni signos (estilo "toID" de Showdown).
@@ -92,6 +94,9 @@ export interface NormalizedSpecies {
  *   en la especie base, para que "Charizard-Mega-Y" y "Charizard" + Charizardite Y den la misma huella.
  * - Si se conoce el objeto y es una megapiedra, el nombre a mostrar pasa a ser la forma Mega.
  */
+/** Gentilicio regional -> sufijo de forma de Showdown. */
+const REGION: Record<string, string> = { alolan: 'Alola', galarian: 'Galar', hisuian: 'Hisui', paldean: 'Paldea' };
+
 export function normalizeSpecies(
   rawName: string,
   opts: { alias?: AliasConfig; dex?: DexLite; item?: string | null } = {},
@@ -105,6 +110,16 @@ export function normalizeSpecies(
   name = name.replace(/\s+(mega)(\s+([xyz]))?$/i, (_m, _mega, _s, xyz?: string) =>
     xyz ? `-Mega-${xyz.toUpperCase()}` : '-Mega',
   );
+
+  // Formas regionales con gentilicio: "Alolan Ninetales", "Galarian Moltres", "Hisuian Arcanine",
+  // "Paldean Tauros Aqua Breed" -> "Ninetales-Alola", …, "Tauros-Paldea-Aqua". El Tauros de Paldea sin
+  // raza es la forma Combate.
+  const regional = /^(alolan|galarian|hisuian|paldean)\s+(.+?)(?:\s+\(?(combat|blaze|aqua)\s+breed\)?)?$/i.exec(name);
+  if (regional) {
+    const region = REGION[regional[1]!.toLowerCase()]!;
+    const raza = regional[3] ?? (toId(regional[2]) === 'tauros' && region === 'Paldea' ? 'Combat' : null);
+    name = `${regional[2]}-${region}${raza ? `-${raza.charAt(0).toUpperCase()}${raza.slice(1).toLowerCase()}` : ''}`;
+  }
 
   const aliased = alias.pokemon[toId(name)];
   if (aliased) name = aliased;
@@ -162,13 +177,23 @@ export function normalizeSpecies(
  * Normaliza un nombre de jugador para comparar entre fuentes.
  * Quita etiquetas de equipo entre corchetes y prefijos de país ("[ES] Pepe", "Pepe (ES)").
  */
+/** Id estable para un nombre sin caracteres latinos: «u» + 10 hex del SHA-1 del nombre compactado. */
+export function nonLatinPlayerId(nombre: string): string {
+  const compacto = nombre.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+  return compacto ? `u${sha1(compacto).slice(0, 10)}` : '';
+}
+
 export function normalizePlayer(raw: string, alias: AliasConfig = EMPTY_ALIAS): string {
   const cleaned = raw
     .replace(/\[[^\]]*\]/g, ' ')
     .replace(/\((?:[A-Z]{2,3})\)\s*$/g, ' ')
     .trim();
-  const id = toId(cleaned) || toId(raw);
-  return alias.jugadores[id] ? toId(alias.jugadores[id]) : id;
+  // Nombres sin letras latinas («智也 小.»): toId los deja vacíos y todos caerían en el mismo perfil;
+  // reciben un id estable derivado del propio nombre.
+  let id = toId(cleaned) || toId(raw) || nonLatinPlayerId(cleaned || raw);
+  // Los alias se encadenan (manual → detectado automáticamente); el límite evita ciclos.
+  for (let i = 0; i < 5 && alias.jugadores[id] && toId(alias.jugadores[id]) !== id; i++) id = toId(alias.jugadores[id]);
+  return id;
 }
 
 /**

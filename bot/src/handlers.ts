@@ -17,7 +17,7 @@ import { DataNotFound, type Loader } from './data';
 /** Lenguaje visual del Hall: dorado, título "PokeHall" y pie fijo. */
 /** Color de la casa (vino) para la barra lateral de los embeds. */
 export const COLOR = 0x82213a;
-export const FOOTER = { text: 'PokeHall · Hall de la Fama' };
+export const FOOTER = { text: 'PokeHall · top 5 de VGC' };
 const MAX = 5;
 const MEDAL = ['🥇', '🥈', '🥉', '4️⃣', '5️⃣'];
 

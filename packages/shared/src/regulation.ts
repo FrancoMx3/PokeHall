@@ -12,6 +12,14 @@ export interface JuegoDef {
   generacion: number;
   /** Orden de presentación (menor = más reciente). */
   orden: number;
+  /** En Limitless el código de formato de sus regulaciones es su código visible ("M-E"). */
+  limitlessIgualCodigo?: boolean;
+  /**
+   * Patrones para que el recolector registre solo las regulaciones nuevas de este juego:
+   * `limitless` se compara con los códigos de formato de Limitless ("^M-[A-Z]$") y `pestana` con los
+   * nombres de pestaña de las hojas de VGCPastes; su primer grupo es el código ("^Champions\\s+(M-[A-Z])$").
+   */
+  descubrir?: { limitless?: string; pestana?: string };
 }
 
 /** Definición de una regulación (config/formats.json). */

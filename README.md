@@ -1,9 +1,12 @@
-# PokeHall · Hall de la Fama
+# PokeHall
 
-**PokeHall** es el Hall de la Fama del competitivo Pokémon: un buscador de los equipos que quedaron en el **top 5 de cada torneo**, organizado por juego y regulación, con **placas de honor** automáticas para los jugadores. Incluye web, PWA instalable y bot de Discord, todo con el nombre PokeHall.
+**PokeHall** es un buscador de los equipos que quedaron en el **top 5 de cada torneo de VGC**, organizado por juego y regulación, con el uso de cada Pokémon y un perfil automático por jugador. Incluye web, PWA instalable y bot de Discord.
+
+> 📘 **¿Eres el propietario?** Todo lo que tienes que hacer tú (desplegar desde cero, secrets, bot, mantenimiento) está en **[docs/GUIA-USUARIO.md](docs/GUIA-USUARIO.md)**.
+> 🧩 **¿Sale una regulación o un juego nuevo?** Ver **[docs/AÑADIR-FORMATOS.md](docs/AÑADIR-FORMATOS.md)** (normalmente se detecta solo).
 
 - **Coste: 0 €.** Sin servidor permanente, sin base de datos y sin cuentas de usuario.
-- **Se actualiza solo.** Un recolector programado en GitHub Actions publica los datos como JSON versionado en Git.
+- **Se actualiza solo.** Un recolector programado en GitHub Actions (cada 3 horas) detecta regulaciones y pestañas nuevas, deduplica, une los alias de jugador, valida los datos y los publica como JSON versionado en Git.
 - **Formatos:** VGC oficial de todas las épocas, agrupado por juego: Pokémon Champions (M-A a M-D), Escarlata y Púrpura (regulaciones A a J), Espada y Escudo, Sol y Luna / Ultrasol y Ultraluna, X e Y / ROZA, Negro y Blanco (1 y 2), HeartGold y SoulSilver y Platino (Mundiales desde 2009).
 
 > Proyecto fan, no oficial y sin ánimo de lucro. No está afiliado a Nintendo, The Pokémon Company, Creatures Inc. ni GAME FREAK inc. Todo el arte del sitio es original.
@@ -14,7 +17,7 @@
 
 | Pieza | Dónde | Qué hace |
 |---|---|---|
-| **Web + PWA** | `web/` | Portada con los últimos campeones.<br>Buscador principal que sugiere Pokémon y jugadores mientras escribes.<br>Buscador con filtros combinables en la URL: juego y regulación, torneo, puesto, jugador, varios Pokémon, exclusiones y set concreto (objeto, habilidad, tera, movimientos).<br>Ceremonia de registro de cada equipo con panel de set y botón para copiar a Showdown.<br>Placas de honor de los jugadores, páginas de torneo, Meta, comparador e imagen para compartir.<br>Disponible en ES/EN, con tema oscuro y claro, y funciona sin conexión. |
+| **Web + PWA** | `web/` | Portada con los últimos campeones.<br>Buscador principal que sugiere Pokémon y jugadores mientras escribes.<br>Buscador con filtros combinables en la URL: juego y regulación, torneo, puesto, jugador, varios Pokémon, exclusiones y set concreto (objeto, habilidad, tera, movimientos).<br>Página de cada equipo con panel de set y botón para copiar a Showdown.<br>Ranking de jugadores filtrable por país, división y varias regulaciones a la vez; perfil de cada jugador, páginas de torneo, Meta e imagen para compartir.<br>Disponible en ES/EN, con tema oscuro y claro, y funciona sin conexión. |
 | **Bot de Discord** | `bot/` | Cloudflare Worker con interacciones HTTP.<br>Comandos `/buscar`, `/equipo`, `/jugador`, `/meta` y `/estado`, con autocompletado.<br>Embeds en color vino y botón a la web. El autocompletado etiqueta cada regulación con su juego y `/buscar` acepta un juego entero. |
 | **Recolector** | `scraper/` | Adaptadores de Google Sheets (VGCPastes y genérico), Limitless, pokedata.ovh (eventos oficiales de Play! Pokémon), Bulbapedia (campeones del Mundial desde 2009) y PokéPaste.<br>Deduce la regulación de torneos sin ella con la vigencia oficial o un calendario observado en Limitless.<br>Normaliza, reconoce el mismo evento aunque cada fuente lo nombre y feche distinto, deduplica (un resultado = persona + evento + equipo, una sola vez) y fusiona campo a campo; valida con Zod y publica índices pequeños.<br>Envía alertas a Discord. |
 | **Compartido** | `packages/shared/` | Esquemas, normalización, huella SHA-1, parser de Showdown, filtros y estadísticas.<br>Lo usan los tres paquetes. |
@@ -25,7 +28,7 @@ La arquitectura, las decisiones tomadas y el contrato de datos están en **[docs
 ## Arquitectura
 
 ```
-GitHub Actions (cron cada 6 h) ──► recolector ──► data/ + web/public/data (JSON) ──► commit
+GitHub Actions (cron cada 3 h) ──► recolector ──► valida ──► data/ + web/public/data (JSON) ──► commit
                                                                      │
                        Cloudflare Pages (build en cada push) ◄───────┘
                               │  https://pokehall.pages.dev  (web + /data/*.json)
@@ -72,11 +75,13 @@ Por defecto se lee `config/jugadores.csv`. Para gestionarlo desde un Google Shee
 2. Compártela como *Cualquier persona con el enlace*.
 3. Pon su URL en `config/sources.json → jugadores.url`.
 
-Solo los jugadores de Masters tienen placa completa y redes sociales. De los menores (Junior y Senior) solo se muestra el resultado.
+Solo los jugadores de Masters tienen perfil completo y redes sociales. De los menores (Junior y Senior) solo se muestra el resultado.
 
 ---
 
 ## Configuración manual
+
+> La versión detallada, paso a paso y con solución de problemas, está en **[docs/GUIA-USUARIO.md](docs/GUIA-USUARIO.md)**. Este apartado es el resumen.
 
 Todo el código ya está en el repositorio. Estos pasos los tienes que hacer tú una sola vez en los paneles de cada servicio. **Nunca pegues claves en el código ni en issues**: van en GitHub Secrets.
 
@@ -137,7 +142,7 @@ A partir de ahí, cada cambio en `bot/` o en `packages/shared/` vuelve a despleg
 
 ### 4. Recolector
 
-No hay que hacer nada: `collect.yml` se ejecuta cada 6 horas (minuto 17) y también se puede lanzar a mano en **Actions → Recolectar datos → Run workflow**.
+No hay que hacer nada: `collect.yml` se ejecuta cada 3 horas (minuto 17) y también se puede lanzar a mano en **Actions → Recolectar datos → Run workflow**.
 
 Si algo falla, el recolector conserva el último dato bueno de cada fuente. Además, escribe el estado en `status.json`, que la web muestra en "Última actualización" y el bot en `/estado`, y avisa por `ALERT_WEBHOOK_URL`.
 

@@ -3,9 +3,10 @@ import { motion } from 'framer-motion';
 import type { CSSProperties } from 'react';
 import { Link } from 'react-router';
 import { useI18n } from '../i18n';
+import { typeColor, typesOf, useDex } from '../lib/dex';
 import { flag, formatDate } from '../lib/format';
 import { EASE, useTilt } from '../lib/motion';
-import { Medal, rankTone } from './Medal';
+import { Medal } from './Medal';
 import { RegChip } from './RegChip';
 import { Sprite } from './Sprite';
 
@@ -63,19 +64,31 @@ export function teamPath(reg: string, id: string) {
 }
 
 /**
- * Tarjeta de equipo: una inscripción del Hall con medalla, filete del metal del puesto y los 6
- * sprites. Se inclina levemente siguiendo al puntero y los sprites "saltan" en cascada.
+ * Franja con el color del tipo principal de cada Pokémon del equipo, en el orden del equipo.
+ * Se ve de un vistazo si un equipo es de lluvia, de sol, de Espacio Raro…
+ */
+export function useTypeStrip(especies: string[]): string {
+  const dex = useDex();
+  const colores = especies.map((e) => typeColor(typesOf(dex, e)[0]));
+  if (!colores.length) return 'var(--border)';
+  const paso = 100 / colores.length;
+  return `linear-gradient(90deg, ${colores.map((c, i) => `${c} ${i * paso}% ${(i + 1) * paso}%`).join(', ')})`;
+}
+
+/**
+ * Tarjeta de equipo: franja con los colores de tipo del equipo, medalla del puesto y los 6 sprites
+ * sobre plataformas de combate. Se inclina levemente siguiendo al puntero y los sprites "saltan".
  */
 export function TeamCard({ data, index = 0, showTournament = true }: { data: CardData; index?: number; showTournament?: boolean }) {
   const { t, lang } = useI18n();
-  const tone = rankTone(data.puesto);
+  const strip = useTypeStrip(data.especies);
   const tilt = useTilt(3);
   return (
     <motion.article
       initial={{ opacity: 0, y: 14 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5, delay: Math.min(index, 12) * 0.035, ease: EASE }}
-      className="group relative"
+      className="group relative min-w-0"
     >
       <motion.div style={tilt.style} {...tilt.handlers}>
         <Link
@@ -83,8 +96,8 @@ export function TeamCard({ data, index = 0, showTournament = true }: { data: Car
           aria-label={t('equipo.abrir', { jugador: data.jugador, torneo: data.torneo })}
           className="panel lift relative block overflow-hidden rounded-2xl p-4"
         >
-          {/* Filete superior del metal del puesto */}
-          <span aria-hidden className="absolute inset-x-0 top-0 h-[2px]" style={{ background: tone.color, opacity: data.puesto === 1 ? 1 : 0.55 }} />
+          {/* Franja con los colores de tipo del equipo */}
+          <span aria-hidden className="absolute inset-x-0 top-0 h-[3px] opacity-90" style={{ background: strip }} />
           <div className="flex items-start gap-3">
             <Medal puesto={data.puesto} etiqueta={data.etiqueta} size={36} />
             <div className="min-w-0 flex-1">
@@ -115,11 +128,11 @@ export function TeamCard({ data, index = 0, showTournament = true }: { data: Car
             </div>
             <RegChip id={data.reg} />
           </div>
-          <ul className="mt-4 grid grid-cols-6 gap-1 rounded-xl bg-[var(--surface-sunken)] px-1 pb-1 pt-2" aria-label={data.especies.join(', ')}>
+          <ul className="mt-3 grid grid-cols-6 gap-0.5" aria-label={data.especies.join(', ')}>
             {data.especies.map((e, i) => (
-              <li key={`${e}-${i}`} className="hop grid place-items-center" style={{ '--i': i } as CSSProperties}>
-                <span title={data.objetos[i] ? `${e} @ ${data.objetos[i]}` : e}>
-                  <Sprite especie={e} size={52} />
+              <li key={`${e}-${i}`} className="hop plate" style={{ '--i': i } as CSSProperties}>
+                <span title={data.objetos[i] ? `${e} @ ${data.objetos[i]}` : e} className="relative">
+                  <Sprite especie={e} size={54} />
                 </span>
               </li>
             ))}

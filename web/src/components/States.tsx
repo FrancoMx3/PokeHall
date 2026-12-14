@@ -7,8 +7,8 @@ export function PageTitle({ title, subtitle, children }: { title: string; subtit
   return (
     <header className="mb-8 text-center">
       <h1 className="ink text-4xl font-semibold sm:text-5xl">{title}</h1>
-      {subtitle && <p className="mt-2 text-[var(--text-muted)]">{subtitle}</p>}
-      <div className="rule rule-diamond mx-auto mt-6 w-56" />
+      {subtitle && <p className="mx-auto mt-2 max-w-2xl text-[var(--text-muted)]">{subtitle}</p>}
+      <BallDivider className="mx-auto mt-6 w-56" />
       {children}
     </header>
   );
@@ -32,8 +32,8 @@ export function ErrorState({ error, onRetry }: { error: Error; onRetry?: () => v
 export function EmptyState({ title, children }: { title: string; children?: ReactNode }) {
   return (
     <div className="panel mx-auto max-w-lg rounded-2xl p-10 text-center">
-      <div className="mx-auto mb-4 w-fit opacity-60">
-        <LogoMark size={48} />
+      <div className="mx-auto mb-4 w-fit opacity-70">
+        <LogoMark size={44} />
       </div>
       <p className="font-display text-lg">{title}</p>
       {children && <div className="mt-2 text-sm text-[var(--text-muted)]">{children}</div>}
@@ -56,10 +56,25 @@ export function Loading() {
   const { t } = useI18n();
   return (
     <div className="grid place-items-center py-24" role="status" aria-live="polite">
-      <div className="animate-pulse">
-        <LogoMark size={56} />
+      <div className="ball-wobble">
+        <LogoMark size={52} />
       </div>
       <span className="mt-3 text-sm text-[var(--text-muted)]">{t('cargando')}</span>
+    </div>
+  );
+}
+
+/** Separador: dos filetes con una Poké Ball pequeña en el centro. */
+export function BallDivider({ className = '' }: { className?: string }) {
+  return (
+    <div aria-hidden className={`flex items-center gap-3 text-[var(--border-strong)] ${className}`}>
+      <span className="h-px flex-1 bg-gradient-to-r from-transparent to-current" />
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.2">
+        <circle cx="7" cy="7" r="6" />
+        <path d="M1 7h3.6M9.4 7H13" />
+        <circle cx="7" cy="7" r="2.1" />
+      </svg>
+      <span className="h-px flex-1 bg-gradient-to-l from-transparent to-current" />
     </div>
   );
 }

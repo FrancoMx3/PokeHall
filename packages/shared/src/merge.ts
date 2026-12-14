@@ -6,6 +6,7 @@ import {
   normalizeCountry,
   normalizePlayer,
   slugify,
+  toId,
   tournamentId,
   type AliasConfig,
 } from './normalize';
@@ -31,6 +32,11 @@ export type CampoFusion =
   /** Fuente más fiable para la grafía del lugar de un evento oficial. */
   | 'evento'
   | 'jugadores'
+  /**
+   * Fuente que manda cuando dos listas del mismo evento dan campeones distintos (una de ellas es otra
+   * clasificación, p. ej. la de la fase suiza): las listas perdedoras se descartan en esa división.
+   */
+  | 'resultado'
   | 'puesto'
   | 'pokepaste_url'
   | 'descripcion'
@@ -128,6 +134,8 @@ export interface MergeInput {
   prioridad: PrioridadCampos;
   /** Días máximos entre registros del mismo nombre de torneo para considerarlos el mismo evento. */
   diasMismoTorneo?: number;
+  /** Nombre visible fijado para un id de jugador (alias detectados automáticamente). */
+  nombresPerfil?: Readonly<Record<string, string>>;
 }
 
 const DAY_MS = 86_400_000;
@@ -137,6 +145,68 @@ const DAY_MS = 86_400_000;
  * distintas ("Local Tour", "Weekly Cup") se separan en eventos: se agrupan por cercanía de fecha
  * (huecos de más de `dias` días abren un evento nuevo) y, si hay varios, se añade la fecha al id.
  */
+/**
+ * Preferencia del nombre que da título a un perfil (menor = mejor): nombre completo antes que
+ * abreviado («Kevin Han» > «Kevin H.»), nombre real antes que usuario («Javier Varela» > «javivarela56»),
+ * nunca créditos compartidos («Evan Scott & Jon-LukeVGC»).
+ */
+export function nameRank(nombre: string): number {
+  const partes = nombre.trim().split(/\s+/);
+  let r = 0;
+  if (partes.some((p) => /^\p{L}\.?$/u.test(p))) r += 4; // inicial suelta: abreviado
+  if (partes.length < 2) r += 2; // una sola palabra: usuario o nombre de pila
+  if (/[\d_]/.test(nombre)) r += 1; // dígitos o guion bajo: usuario
+  if (/\s(?:&|and|y|\+)\s|[/|]/i.test(nombre)) r += 8;
+  return r;
+}
+
+/**
+ * Un mismo perfil se muestra con un único nombre en toda la web: el canónico de su alias o, si no,
+ * el mejor según `nameRank`, con tildes y mayúsculas antes que sin ellas y luego el más usado.
+ */
+function unifyPlayerNames(equipos: Equipo[], canonicos: ReadonlyMap<string, string>): void {
+  const usos = new Map<string, Map<string, number>>();
+  for (const e of equipos) {
+    const m = usos.get(e.jugador_id) ?? new Map<string, number>();
+    m.set(e.jugador_nombre, (m.get(e.jugador_nombre) ?? 0) + 1);
+    usos.set(e.jugador_id, m);
+  }
+  // Riqueza: caracteres fuera de ASCII (tildes, ñ…) y mezcla de mayúsculas y minúsculas.
+  const riqueza = (n: string) => ([...n].some((c) => c.charCodeAt(0) > 0x7f) ? 2 : 0) + (/\p{Lu}/u.test(n) && /\p{Ll}/u.test(n) ? 1 : 0);
+  const elegido = new Map<string, string>();
+  for (const [id, m] of usos) {
+    const fijo = canonicos.get(id);
+    if (fijo) {
+      elegido.set(id, fijo);
+      continue;
+    }
+    const [mejor] = [...m].sort(
+      (a, b) => nameRank(a[0]) - nameRank(b[0]) || riqueza(b[0]) - riqueza(a[0]) || b[1] - a[1] || a[0].localeCompare(b[0]),
+    )[0]!;
+    elegido.set(id, mejor);
+  }
+  for (const e of equipos) e.jugador_nombre = elegido.get(e.jugador_id) ?? e.jugador_nombre;
+}
+
+/**
+ * Un nombre es ambiguo si es una sola palabra que es el nombre de pila de al menos dos jugadores
+ * distintos («Luca», «Mattia»): no identifica a nadie por sí solo.
+ */
+export function ambiguityChecker(nombres: readonly string[]): (nombre: string) => boolean {
+  // Nombre de pila → personas distintas que lo llevan.
+  const pila = new Map<string, Set<string>>();
+  for (const n of nombres) {
+    const partes = n.trim().split(/\s+/);
+    if (partes.length < 2) continue;
+    const k = toId(partes[0]);
+    pila.set(k, (pila.get(k) ?? new Set()).add(toId(n)));
+  }
+  return (nombre) => {
+    const t = nombre.trim();
+    return !/\s/.test(t) && /^\p{L}+$/u.test(t) && (pila.get(toId(t))?.size ?? 0) >= 2;
+  };
+}
+
 /** Ventana (días) para separar ediciones de un torneo con nombre numerado que se repite. */
 const DIAS_EDICION_NUMERADA = 30;
 
@@ -166,15 +236,43 @@ export function assignTournamentIds(
       clusters[clusters.length - 1]!.push(i);
       last = t;
     }
-    if (clusters.length < 2) continue;
     const anios = clusters.map((cl) => candidatos[cl[0]!]!.torneo.fecha.slice(0, 4));
     const porAnio = numerado && new Set(anios).size === anios.length;
     clusters.forEach((cl, n) => {
       const sufijo = porAnio ? anios[n]! : candidatos[cl[0]!]!.torneo.fecha;
-      for (const i of cl) result[i] = `${id}-${sufijo}`;
+      const idCluster = clusters.length < 2 ? id : `${id}-${sufijo}`;
+      // Mismo nombre y fecha no basta: «Local Tour» o «League Challenge» son nombres genéricos que usan
+      // muchos torneos locales distintos el mismo día.
+      splitConflicting(cl, candidatos, alias).forEach((sub, k) => {
+        for (const i of sub) result[i] = k === 0 ? idCluster : `${idCluster}-${k + 1}`;
+      });
     });
   }
   return result;
+}
+
+/**
+ * Separa en torneos distintos los candidatos de un mismo nombre y fecha que una misma fuente demuestra
+ * que son eventos diferentes: dos identificadores externos distintos, o dos personas distintas con el
+ * mismo puesto de campeón o subcampeón en la misma división. Reparto voraz por orden de fecha: cada
+ * candidato va al primer grupo con el que no choca.
+ */
+function splitConflicting(idxs: number[], candidatos: CandidatoEquipo[], alias: AliasConfig): number[][] {
+  const subs: number[][] = [];
+  const jugador = new Map(idxs.map((i) => [i, normalizePlayer(candidatos[i]!.jugador, alias)]));
+  const choca = (i: number, j: number) => {
+    const a = candidatos[i]!;
+    const b = candidatos[j]!;
+    if (a.fuente !== b.fuente) return false;
+    if (a.torneo.id_externo && b.torneo.id_externo && a.torneo.id_externo !== b.torneo.id_externo) return true;
+    return a.puesto <= 2 && a.puesto === b.puesto && a.division === b.division && jugador.get(i) !== jugador.get(j);
+  };
+  for (const i of idxs) {
+    const sub = subs.find((s) => s.every((j) => !choca(i, j)));
+    if (sub) sub.push(i);
+    else subs.push([i]);
+  }
+  return subs;
 }
 
 export interface MergeOutput {
@@ -215,6 +313,7 @@ export function mergeCandidates({
   alias,
   prioridad,
   diasMismoTorneo = 3,
+  nombresPerfil = {},
 }: MergeInput): MergeOutput {
   const revisar: Revision[] = [];
   const grupos = new Map<string, Grupo>();
@@ -250,6 +349,14 @@ export function mergeCandidates({
   const divisionOf = (g: Grupo) =>
     pick(g.items, prioridad, 'division', (i) => i.division) ?? g.items[0]!.division;
   const descartados = new Set<string>();
+  const nombreAmbiguo = ambiguityChecker(candidatos.map((c) => c.jugador));
+  // Destinos de alias escritos como nombre («Kevin Han»), no como id («kevinhan»).
+  const nombreCanonico = new Map([
+    ...Object.values(alias.jugadores)
+      .filter((v) => v !== toId(v))
+      .map((v) => [toId(v), v.trim()] as const),
+    ...Object.entries(nombresPerfil),
+  ]);
   const nombreTorneo = (g: Grupo) =>
     resolucion.nombres.get(g.torneoId) ?? displayTournamentName(g.items[0]!.torneo.nombre);
 
@@ -277,7 +384,10 @@ export function mergeCandidates({
   }
   for (const gs of porTorneoHuellaPuesto.values()) {
     if (gs.length < 2) continue;
-    const keep = bestGroup(gs);
+    // El resultado se queda en el perfil del nombre específico: un nombre de pila suelto («Luca»)
+    // lo comparten muchos jugadores.
+    const especificos = gs.filter((g) => !nombreAmbiguo(g.items[0]!.jugador));
+    const keep = bestGroup(especificos.length ? especificos : gs);
     for (const g of gs) {
       if (g === keep) continue;
       const nombreA = g.items[0]!.jugador;
@@ -293,7 +403,11 @@ export function mergeCandidates({
         torneo_id: g.torneoId,
         jugador: nombreA,
         fuentes: [...new Set(keep.items.map((i) => i.fuente))],
-        detalle: { sugerencia: { [nombreA]: keep.jugadorNorm } },
+        detalle: {
+          sugerencia: { [nombreA]: keep.jugadorNorm },
+          ids: [g.jugadorNorm, keep.jugadorNorm],
+          nombres: [nombreA, nombreB],
+        },
       });
     }
   }
@@ -325,6 +439,42 @@ export function mergeCandidates({
     }
   }
 
+  // --- Clasificaciones contradictorias: dos campeones distintos en el mismo evento y división ---
+  // Cada lista se identifica por fuente + id externo del torneo (pokedata publica a veces dos listas
+  // con el mismo nombre). Gana la lista de la fuente más fiable para resultados; las que solo aparecen
+  // en grupos que contradicen al campeón ganador se descartan en esa división.
+  const lista = (i: CandidatoEquipo) => `${i.fuente}|${i.torneo.id_externo ?? ''}`;
+  const campeones = new Map<string, Grupo[]>();
+  for (const g of grupos.values()) {
+    if (descartados.has(g.key) || Math.min(...g.items.map((i) => i.puesto)) !== 1) continue;
+    const k = `${g.torneoId}::${divisionOf(g)}`;
+    campeones.set(k, [...(campeones.get(k) ?? []), g]);
+  }
+  for (const [k, gs] of campeones) {
+    if (gs.length < 2) continue;
+    const rankGrupo = (g: Grupo) => Math.min(...g.items.map((i) => rank(prioridad, 'resultado', i.fuente)));
+    const ganador = [...gs].sort((a, b) => rankGrupo(a) - rankGrupo(b) || b.items.length - a.items.length || a.key.localeCompare(b.key))[0]!;
+    const buenas = new Set(ganador.items.map(lista));
+    const malas = new Set(gs.flatMap((g) => (g === ganador ? [] : g.items.map(lista))).filter((l) => !buenas.has(l)));
+    if (!malas.size) continue;
+    const [torneoId, division] = k.split('::') as [string, string];
+    for (const g of grupos.values()) {
+      if (descartados.has(g.key) || g.torneoId !== torneoId || divisionOf(g) !== division) continue;
+      const quedan = g.items.filter((i) => !malas.has(lista(i)));
+      if (quedan.length === g.items.length) continue;
+      if (quedan.length) g.items = quedan;
+      else descartados.add(g.key);
+    }
+    revisar.push({
+      tipo: 'clasificacion_contradictoria',
+      mensaje: `Dos clasificaciones distintas de ${nombreTorneo(ganador)} (${division}): campeón «${ganador.items[0]!.jugador}» según ${[...new Set(ganador.items.map((i) => i.fuente))].join(', ')}. Se descartó la lista de ${[...malas].map((l) => l.replace(/\|$/, '').replace('|', ' ')).join(', ')}.`,
+      torneo_id: torneoId,
+      jugador: null,
+      fuentes: [...new Set(gs.flatMap((g) => g.items.map((i) => i.fuente)))],
+      detalle: { descartadas: [...malas] },
+    });
+  }
+
   // --- Fusión de cada grupo superviviente ---
   const equipos: Equipo[] = [];
   const torneoParts = new Map<string, CandidatoEquipo[]>();
@@ -347,8 +497,9 @@ export function mergeCandidates({
       etiqueta_puesto: pick(items, prioridad, 'puesto', (i) => i.etiqueta_puesto),
       division: divisionOf(g),
       jugador_id: slugify(g.jugadorNorm) || g.jugadorNorm,
-      // El nombre visible debe ser el del perfil (jugador_id), no el de un alias fusionado.
+      // El nombre visible es el del perfil: el canónico de su alias o, si no, el de las fuentes.
       jugador_nombre:
+        nombreCanonico.get(g.jugadorNorm) ??
         pick(
           items.filter((i) => normalizePlayer(i.jugador, alias) === g.jugadorNorm),
           prioridad,
@@ -468,6 +619,7 @@ export function mergeCandidates({
     }
   }
   const equiposFinales = equipos.filter((e) => !sobran.has(e));
+  unifyPlayerNames(equiposFinales, nombreCanonico);
   const conEquipos = new Set(equiposFinales.map((e) => e.torneo_id));
   const torneosFinales = torneos.filter((t) => conEquipos.has(t.id));
 

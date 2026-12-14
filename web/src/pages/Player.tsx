@@ -1,6 +1,6 @@
 import type { JugadorDetalle, JugadorResumen, Manifest, TorneoResumen } from '@pokehall/shared';
 import { motion } from 'framer-motion';
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, type CSSProperties } from 'react';
 import { Link, useParams } from 'react-router';
 import { IconExternal, SocialIcon } from '../components/Icons';
 import { Medal } from '../components/Medal';
@@ -9,7 +9,8 @@ import { EASE } from '../lib/motion';
 import { regName } from '../lib/regs';
 import { Sprite } from '../components/Sprite';
 import { EmptyState, Loading, NotFound } from '../components/States';
-import { fromEquipo, teamPath } from '../components/TeamCard';
+import { fromEquipo, teamPath, useTypeStrip } from '../components/TeamCard';
+import { BallOutline } from '../components/Logo';
 import { useI18n } from '../i18n';
 import { useData } from '../lib/data';
 import { countryName, flag, formatDate, formatNumber } from '../lib/format';
@@ -45,6 +46,8 @@ function Plaque({ d }: { d: JugadorDetalle }) {
   const { jugador: j, resumen: r } = d;
   const redes = (['twitter', 'youtube', 'twitch', 'bluesky'] as const).filter((k) => j.redes[k]);
   const maxUso = Math.max(1, ...d.pokemon_top.map((p) => p.usos));
+  const favoritos = d.pokemon_top.slice(0, 3).map((p) => p.especie);
+  const strip = useTypeStrip(d.pokemon_top.slice(0, 6).map((p) => p.especie));
 
   useEffect(() => {
     document.title = `${j.nombre} · ${t('jugador.placa')} · PokeHall`;
@@ -61,27 +64,25 @@ function Plaque({ d }: { d: JugadorDetalle }) {
 
   return (
     <article className="mx-auto max-w-5xl space-y-12" aria-labelledby="nombre-jugador">
-      {/* Placa de honor */}
+      {/* Ficha de entrenador: datos a la izquierda, sus Pokémon más usados sobre plataformas a la derecha */}
       <motion.header
-        initial={{ opacity: 0, y: 20, scale: 0.98 }}
-        animate={{ opacity: 1, y: 0, scale: 1 }}
-        transition={{ duration: 0.8, ease: EASE }}
-        className="relative mx-auto max-w-3xl"
+        initial={{ opacity: 0, y: 16 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.7, ease: EASE }}
+        className="panel relative isolate overflow-hidden rounded-[2rem]"
       >
-        <div className="panel relative overflow-hidden rounded-[2rem] px-6 py-12 text-center sm:px-12">
-          {/* Banda vino superior y doble filete interior: placa grabada */}
-          <span aria-hidden className="absolute inset-x-0 top-0 h-1.5 bg-[var(--primary)]" />
-          <div aria-hidden className="pointer-events-none absolute inset-3 rounded-[1.6rem] border border-[var(--border-strong)]" />
-          <div aria-hidden className="pointer-events-none absolute inset-[18px] rounded-[1.4rem] border border-[var(--border)]" />
-          <div className="relative">
-            <p className="eyebrow text-[var(--brass)]">{t('jugador.placa')}</p>
-            <div className="mt-6 flex justify-center">
-              <Medal puesto={r.mejor} size={60} />
+        <span aria-hidden className="absolute inset-x-0 top-0 h-1.5" style={{ background: strip }} />
+        <BallOutline size={420} className="pointer-events-none absolute -right-28 -top-24 -z-10 text-[var(--border)]" />
+        <div className="grid items-center gap-8 px-6 py-9 sm:px-10 md:grid-cols-[minmax(0,1fr)_auto]">
+          <div className="min-w-0">
+            <p className="eyebrow text-[var(--accent)]">{t('jugador.placa')}</p>
+            <div className="mt-4 flex items-center gap-4">
+              <Medal puesto={r.mejor} size={52} />
+              <h1 id="nombre-jugador" className="min-w-0 break-words text-[2.6rem] font-semibold leading-none sm:text-6xl">
+                {j.nombre}
+              </h1>
             </div>
-            <h1 id="nombre-jugador" className="ink mt-5 text-5xl font-semibold leading-none sm:text-6xl">
-              {j.nombre}
-            </h1>
-            <p className="mt-2 text-sm text-[var(--text-muted)]">
+            <p className="mt-3 text-sm text-[var(--text-muted)]">
               {j.pais && (
                 <span>
                   <span aria-hidden>{flag(j.pais)}</span> {countryName(j.pais, lang)} ·{' '}
@@ -90,16 +91,16 @@ function Plaque({ d }: { d: JugadorDetalle }) {
               {t(`division.${j.division}`)}
               {j.alias.length > 0 && <> · {j.alias.join(' · ')}</>}
             </p>
-            <dl className="mx-auto mt-8 grid max-w-md grid-cols-3 gap-3">
+            <dl className="mt-7 flex flex-wrap gap-x-8 gap-y-4">
               {stats.map((s) => (
-                <div key={s.l} className="border-x border-[var(--border)] px-2 py-1 first:border-l-0 last:border-r-0">
-                  <dd className="num ink font-display text-4xl font-semibold">{formatNumber(s.n, lang)}</dd>
-                  <dt className="eyebrow mt-1 text-[var(--text-muted)]">{s.l}</dt>
+                <div key={s.l} className="border-l-2 border-[var(--border)] pl-3.5">
+                  <dd className="num font-display text-[2.4rem] font-semibold leading-none text-[var(--text-strong)]">{formatNumber(s.n, lang)}</dd>
+                  <dt className="mt-1 text-xs text-[var(--text-muted)]">{s.l}</dt>
                 </div>
               ))}
             </dl>
             {redes.length > 0 && (
-              <ul className="mt-6 flex flex-wrap justify-center gap-2" aria-label={t('jugador.redes')}>
+              <ul className="mt-6 flex flex-wrap gap-2" aria-label={t('jugador.redes')}>
                 {redes.map((k) => (
                   <li key={k}>
                     <a href={j.redes[k]!} target="_blank" rel="noreferrer me" className="btn btn-ghost !py-1.5 text-sm capitalize">
@@ -110,15 +111,26 @@ function Plaque({ d }: { d: JugadorDetalle }) {
               </ul>
             )}
           </div>
+          {favoritos.length > 0 && (
+            <ol className="flex items-end justify-center gap-1 md:justify-end" aria-label={t('jugador.pokemonTop')}>
+              {favoritos.map((e, i) => (
+                <li key={e} className={`hop plate ${i === 0 ? 'h-[124px] w-[124px]' : 'h-[96px] w-[96px]'}`} style={{ '--i': i } as CSSProperties} title={e}>
+                  <span className="relative">
+                    <Sprite especie={e} size={i === 0 ? 120 : 92} />
+                  </span>
+                </li>
+              ))}
+            </ol>
+          )}
         </div>
       </motion.header>
 
-      {/* Consagraciones por regulación */}
+      {/* Resultados por regulación */}
       <section aria-labelledby="por-reg">
         <h2 id="por-reg" className="ink mb-4 text-2xl font-semibold">
           {t('jugador.porRegulacion')}
         </h2>
-        <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {d.por_regulacion.map((pr) => {
             const info = regInfo(manifest, pr.regulacion);
             return (

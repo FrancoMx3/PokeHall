@@ -141,7 +141,7 @@ export default function SearchPage() {
           {teamsState.error ? (
             <ErrorState error={teamsState.error} />
           ) : teamsState.loading && !equipos.length ? (
-            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
               {Array.from({ length: 9 }, (_, i) => (
                 <TeamCardSkeleton key={i} />
               ))}
@@ -150,7 +150,7 @@ export default function SearchPage() {
             <EmptyState title={t('buscar.vacio')}>{t('buscar.vacio.sugerencia')}</EmptyState>
           ) : (
             <>
-              <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
                 {results.slice(0, visible).map((e, i) => (
                   <TeamCard key={e.id} data={fromEquipo(e, torneoNombre.get(e.torneo_id) ?? e.torneo_id)} index={i % PAGE} />
                 ))}

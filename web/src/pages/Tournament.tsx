@@ -106,7 +106,7 @@ export default function TournamentPage() {
         <h2 id="top5" className="ink mb-4 text-2xl font-semibold">
           {t('torneo.equipos')}
         </h2>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {masters.map((e, i) => (
             <TeamCard key={e.id} data={fromEquipo(e, torneo.nombre)} index={i} showTournament={false} />
           ))}
@@ -116,7 +116,7 @@ export default function TournamentPage() {
             <h3 className="mb-3 mt-10 font-display text-xl text-[var(--text-muted)]">
               {t('division.senior')} / {t('division.junior')}
             </h3>
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {otros.map((e, i) => (
                 <TeamCard key={e.id} data={fromEquipo(e, torneo.nombre)} index={i} showTournament={false} />
               ))}
