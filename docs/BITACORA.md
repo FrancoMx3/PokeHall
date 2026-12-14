@@ -101,3 +101,12 @@ Ver la sección "Pasos pendientes" del README y los issues del repo.
 - Arte 100 % propio (SVG/CSS): emblema (arco + trofeo), columnas, haces de luz, pedestales, medallas, laurel. Sprites de Showdown descargados al repo (sin hotlinking).
 - `packages/shared` declara `sideEffects: false` para que Vite descarte Zod del bundle de la web.
 - `public/_redirects` (`/* /index.html 200`) para la SPA y `public/_headers` con caché de `/data` (5 min) y `/sprites` (7 días).
+
+## 9. Bot de Discord (Fase 4)
+- Worker `pokehall-bot` (`bot/`), interacciones HTTP firmadas (Ed25519 con WebCrypto nativo, sin dependencias).
+- Los comandos responden con **respuesta diferida** (tipo 5) y editan el mensaje original en `ctx.waitUntil`: nunca se superan los 3 s de Discord aunque la caché esté fría, y el tiempo de red no cuenta como CPU.
+- Autocompletado (tipo 4 → 8) directo para `pokemon`, `regulacion`, `torneo` y `nombre`.
+- Comandos: `/buscar`, `/equipo`, `/jugador`, `/meta` (extra) y `/estado`, con nombres localizados al inglés. El idioma de la respuesta sigue al `locale` del usuario (es por defecto).
+- Datos: lee `DATA_BASE_URL` (por defecto `https://pokehall.pages.dev/data`) con caché en memoria (5 min) + caché del borde (`cf.cacheTtl`). Índices mínimos en `data/bot/*`.
+- `deploy-bot.yml` hace dos pasos con `cloudflare/wrangler-action@v3`: `deploy --var DATA_BASE_URL:…` y luego la carga de secrets (`DISCORD_PUBLIC_KEY`, `DISCORD_APPLICATION_ID`, `DISCORD_BOT_TOKEN`). Se hace en dos pasos porque subir secrets a un Worker que aún no existe puede fallar en el primer despliegue.
+- `register-commands.yml` (manual) registra los comandos globalmente o en un servidor (`guild_id`).
