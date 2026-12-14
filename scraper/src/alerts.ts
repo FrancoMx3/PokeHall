@@ -1,0 +1,57 @@
+import type { Revision, StatusFuente } from '@pokehall/shared';
+import type { Logger } from './log';
+
+/**
+ * Envía un resumen al webhook de Discord de ALERT_WEBHOOK_URL cuando hay errores de fuentes
+ * o casos NUEVOS en revisar.json (para no repetir el aviso cada 6 horas).
+ * Sin webhook configurado solo se registra en el log.
+ */
+export async function sendAlert(opts: {
+  webhook: string | undefined;
+  fuentes: StatusFuente[];
+  nuevosRevisar: Revision[];
+  totalRevisar: number;
+  siteUrl: string;
+  repoUrl: string;
+  log: Logger;
+}): Promise<boolean> {
+  const errores = opts.fuentes.filter((f) => f.errores.length > 0);
+  if (!errores.length && !opts.nuevosRevisar.length) return false;
+
+  const lines: string[] = [];
+  for (const f of errores) lines.push(`❌ **${f.fuente}**: ${f.errores.slice(0, 3).join(' · ').slice(0, 300)}`);
+  if (opts.nuevosRevisar.length) {
+    lines.push(`🔍 ${opts.nuevosRevisar.length} caso(s) nuevo(s) para revisar (total ${opts.totalRevisar}):`);
+    for (const r of opts.nuevosRevisar.slice(0, 5)) lines.push(`• ${r.mensaje.slice(0, 180)}`);
+  }
+  const description = lines.join('\n').slice(0, 3900);
+  opts.log.warn(`Alerta:\n${description}`);
+  if (!opts.webhook) {
+    opts.log.info('ALERT_WEBHOOK_URL no está definida: la alerta solo queda en el log');
+    return false;
+  }
+  try {
+    const res = await fetch(opts.webhook, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        username: 'PokeHall',
+        embeds: [
+          {
+            title: 'PokeHall · Aviso del recolector',
+            description,
+            color: 0xd4a62a,
+            url: `${opts.repoUrl}/blob/main/data/revisar.json`,
+            footer: { text: 'PokeHall · Hall de la Fama' },
+            timestamp: new Date().toISOString(),
+          },
+        ],
+      }),
+    });
+    if (!res.ok) opts.log.warn(`El webhook respondió HTTP ${res.status}`);
+    return res.ok;
+  } catch (err) {
+    opts.log.warn(`No se pudo enviar la alerta: ${(err as Error).message}`);
+    return false;
+  }
+}

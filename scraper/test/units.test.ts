@@ -1,0 +1,45 @@
+import { describe, expect, it } from 'vitest';
+import { sheetCsvUrl } from '../src/config';
+import { parseDateLoose } from '../src/dates';
+import { isAllowed, parseRobots } from '../src/robots';
+
+describe('sheetCsvUrl', () => {
+  it('convierte URLs de edición a exportación CSV', () => {
+    expect(sheetCsvUrl('https://docs.google.com/spreadsheets/d/ABC/edit?gid=123#gid=123')).toBe(
+      'https://docs.google.com/spreadsheets/d/ABC/export?format=csv&gid=123',
+    );
+    expect(sheetCsvUrl('https://docs.google.com/spreadsheets/d/ABC/edit#gid=9')).toBe(
+      'https://docs.google.com/spreadsheets/d/ABC/export?format=csv&gid=9',
+    );
+    expect(sheetCsvUrl('https://docs.google.com/spreadsheets/d/e/XYZ/pubhtml?gid=5')).toBe(
+      'https://docs.google.com/spreadsheets/d/e/XYZ/pub?gid=5&output=csv',
+    );
+    expect(sheetCsvUrl('https://example.com/a.csv')).toBe('https://example.com/a.csv');
+  });
+});
+
+describe('parseDateLoose', () => {
+  it.each([
+    ['12 Dec 2026', '2026-12-12'],
+    ['2 Nov 2026', '2026-11-02'],
+    ['Dec 5, 2026', '2026-12-05'],
+    ['2026-12-01T10:00:00Z', '2026-12-01'],
+    ['31/01/2026', '2026-01-31'],
+    ['31/02/2026', null],
+    ['ayer', null],
+  ])('%s', (raw, iso) => expect(parseDateLoose(raw)).toBe(iso));
+});
+
+describe('robots.txt', () => {
+  const google = parseRobots('User-agent: *\nCrawl-delay: 1\nAllow: /spreadsheet\nDisallow: /\n', 'PokeHall/1.0');
+  it('permite la exportación de Sheets y bloquea el resto', () => {
+    expect(isAllowed(google, '/spreadsheets/d/ABC/export?format=csv&gid=1')).toBe(true);
+    expect(isAllowed(google, '/document/d/ABC')).toBe(false);
+  });
+  it('usa el grupo específico del agente y comodines', () => {
+    const r = parseRobots('User-agent: pokehall\nDisallow: /privado*.json$\n\nUser-agent: *\nDisallow: /', 'PokeHall/1.0 (+x)');
+    expect(isAllowed(r, '/publico')).toBe(true);
+    expect(isAllowed(r, '/privado-1.json')).toBe(false);
+    expect(isAllowed(parseRobots('', 'x'), '/lo-que-sea')).toBe(true);
+  });
+});

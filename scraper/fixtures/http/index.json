@@ -1,0 +1,7 @@
+[
+  { "url": "https://play.pokemonshowdown.com/data/pokedex.json", "file": "pokedex.json" },
+  { "url": "https://play.pokemonshowdown.com/data/moves.json", "file": "moves.json" },
+  { "url": "https://docs.google.com/spreadsheets/d/FIXTURE_VGCPASTES/export?format=csv&gid=1", "file": "sheet-vgcpastes-m-c.csv" },
+  { "url": "https://docs.google.com/spreadsheets/d/FIXTURE_GENERICO/export?format=csv&gid=0", "file": "sheet-generico.csv" },
+  { "url": "https://docs.google.com/spreadsheets/d/FIXTURE_ROTO/export?format=csv&gid=0", "file": "roto", "status": 500 }
+]
