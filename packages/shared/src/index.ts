@@ -5,6 +5,7 @@ export * from './fingerprint';
 export * from './placement';
 export * from './regulation';
 export * from './showdown';
+export * from './events';
 export * from './merge';
 export * from './filters';
 export * from './contract';

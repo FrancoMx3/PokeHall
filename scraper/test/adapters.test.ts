@@ -43,14 +43,14 @@ describe('Limitless + PokéPaste con fixtures', () => {
     const ana = result.equipos.find((e) => e.jugador_id === 'anacampeona' && e.puesto === 1 && e.division === 'masters')!;
     expect(EquipoSchema.safeParse(ana).success).toBe(true);
     expect(ana.fuentes.map((f) => f.fuente).sort()).toEqual(['limitless', 'pokepaste', 'vgcpastes']);
-    expect(ana.torneo_id).toBe('fixture-regional-2026');
+    expect(ana.torneo_id).toBe('fixture-regional-2027');
     // Sets del paste (prioridad "sets"): EVs de Champions y movimientos.
     const zard = ana.pokemon.find((p) => p.especie_id === 'charizard')!;
     expect(zard.especie).toBe('Charizard-Mega-Y');
     expect(zard.evs).toEqual({ hp: 2, spa: 32, spe: 32 });
     expect(zard.movimientos).toEqual(['Heat Wave', 'Solar Beam', 'Weather Ball', 'Protect']);
     expect(ana.pais).toBe('ES');
-    expect(result.torneos.find((t) => t.id === 'fixture-regional-2026')!.jugadores).toBe(512);
+    expect(result.torneos.find((t) => t.id === 'fixture-regional-2027')!.jugadores).toBe(512);
   });
 
   it('completa con Limitless los sets del equipo que solo trae especies y objetos', () => {

@@ -3,20 +3,109 @@
   "userAgent": "PokeHall/1.0 (+https://github.com/FrancoMx3/PokeHall)",
   "pausaMs": 0,
   "maxPuesto": 5,
-  "excluirTorneos": ["video", "ladder", "season", "-"],
+  "excluirTorneos": [
+    "video",
+    "ladder",
+    "season",
+    "-"
+  ],
   "prioridad": {
-    "default": ["limitless", "pokepaste", "vgcpastes", "sheets"],
-    "sets": ["pokepaste", "limitless", "vgcpastes", "sheets"],
-    "fecha": ["limitless", "sheets", "vgcpastes"],
-    "jugadores": ["limitless", "sheets"],
-    "jugador_nombre": ["vgcpastes", "sheets", "limitless"],
-    "pais": ["limitless", "sheets", "vgcpastes"],
-    "torneo_nombre": ["vgcpastes", "sheets", "limitless"]
+    "default": [
+      "limitless",
+      "pokepaste",
+      "vgcpastes",
+      "sheets"
+    ],
+    "sets": [
+      "pokepaste",
+      "limitless",
+      "vgcpastes",
+      "sheets"
+    ],
+    "fecha": [
+      "limitless",
+      "sheets",
+      "vgcpastes"
+    ],
+    "jugadores": [
+      "limitless",
+      "sheets"
+    ],
+    "jugador_nombre": [
+      "vgcpastes",
+      "sheets",
+      "limitless"
+    ],
+    "pais": [
+      "limitless",
+      "sheets",
+      "vgcpastes"
+    ],
+    "torneo_nombre": [
+      "vgcpastes",
+      "sheets",
+      "limitless"
+    ],
+    "regulacion": [
+      "vgcpastes",
+      "limitless",
+      "bulbapedia",
+      "sheets",
+      "pokepaste",
+      "pokedata"
+    ],
+    "evento": [
+      "pokedata",
+      "bulbapedia",
+      "limitless",
+      "vgcpastes",
+      "sheets",
+      "pokepaste"
+    ],
+    "division": [
+      "pokedata",
+      "bulbapedia",
+      "limitless",
+      "vgcpastes",
+      "sheets",
+      "pokepaste"
+    ]
   },
   "fuentes": [
-    { "id": "vgcpastes-m-c", "grupo": "vgcpastes", "tipo": "google-sheets-csv", "activa": true, "nombre": "VGCPastes (fixture)", "preset": "vgcpastes", "url": "https://docs.google.com/spreadsheets/d/FIXTURE_VGCPASTES/edit#gid=1", "formato": "vgc", "regulacion": "m-c" },
-    { "id": "sheet-generico", "grupo": "sheets", "tipo": "google-sheets-csv", "activa": true, "nombre": "Sheet genérico (fixture)", "preset": "generico", "url": "https://docs.google.com/spreadsheets/d/FIXTURE_GENERICO/edit?gid=0", "formato": "vgc" },
-    { "id": "sheet-roto", "grupo": "sheets", "tipo": "google-sheets-csv", "activa": true, "nombre": "Sheet que falla (fixture)", "preset": "generico", "url": "https://docs.google.com/spreadsheets/d/FIXTURE_ROTO/edit?gid=0", "formato": "vgc" }
+    {
+      "id": "vgcpastes-m-c",
+      "grupo": "vgcpastes",
+      "tipo": "google-sheets-csv",
+      "activa": true,
+      "nombre": "VGCPastes (fixture)",
+      "preset": "vgcpastes",
+      "url": "https://docs.google.com/spreadsheets/d/FIXTURE_VGCPASTES/edit#gid=1",
+      "formato": "vgc",
+      "regulacion": "m-c"
+    },
+    {
+      "id": "sheet-generico",
+      "grupo": "sheets",
+      "tipo": "google-sheets-csv",
+      "activa": true,
+      "nombre": "Sheet genérico (fixture)",
+      "preset": "generico",
+      "url": "https://docs.google.com/spreadsheets/d/FIXTURE_GENERICO/edit?gid=0",
+      "formato": "vgc"
+    },
+    {
+      "id": "sheet-roto",
+      "grupo": "sheets",
+      "tipo": "google-sheets-csv",
+      "activa": true,
+      "nombre": "Sheet que falla (fixture)",
+      "preset": "generico",
+      "url": "https://docs.google.com/spreadsheets/d/FIXTURE_ROTO/edit?gid=0",
+      "formato": "vgc"
+    }
   ],
-  "jugadores": { "url": null, "archivoLocal": "scraper/fixtures/jugadores.csv" }
+  "jugadores": {
+    "url": null,
+    "archivoLocal": "scraper/fixtures/jugadores.csv"
+  }
 }

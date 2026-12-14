@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { compileAlias, type CandidatoEquipo, type DexLite } from '@pokehall/shared';
+import { applySpeciesAliases } from '../src/pipeline';
 import { sheetCsvUrl } from '../src/config';
 import { parseDateLoose } from '../src/dates';
 import { isAllowed, parseRobots } from '../src/robots';
@@ -31,15 +33,51 @@ describe('parseDateLoose', () => {
 });
 
 describe('robots.txt', () => {
-  const google = parseRobots('User-agent: *\nCrawl-delay: 1\nAllow: /spreadsheet\nDisallow: /\n', 'PokeHall/1.0');
+  const google = parseRobots(
+    'User-agent: *\nCrawl-delay: 1\nAllow: /spreadsheet\nDisallow: /\n',
+    'PokeHall/1.0',
+  );
   it('permite la exportación de Sheets y bloquea el resto', () => {
     expect(isAllowed(google, '/spreadsheets/d/ABC/export?format=csv&gid=1')).toBe(true);
     expect(isAllowed(google, '/document/d/ABC')).toBe(false);
   });
   it('usa el grupo específico del agente y comodines', () => {
-    const r = parseRobots('User-agent: pokehall\nDisallow: /privado*.json$\n\nUser-agent: *\nDisallow: /', 'PokeHall/1.0 (+x)');
+    const r = parseRobots(
+      'User-agent: pokehall\nDisallow: /privado*.json$\n\nUser-agent: *\nDisallow: /',
+      'PokeHall/1.0 (+x)',
+    );
     expect(isAllowed(r, '/publico')).toBe(true);
     expect(isAllowed(r, '/privado-1.json')).toBe(false);
     expect(isAllowed(parseRobots('', 'x'), '/lo-que-sea')).toBe(true);
+  });
+});
+
+describe('applySpeciesAliases', () => {
+  it('aplica a lo ya guardado un alias de especie añadido después («Shadow Rider Calyrex»)', () => {
+    const dex = {
+      species: {
+        calyrexshadow: { name: 'Calyrex-Shadow', forme: 'Shadow', baseSpecies: 'Calyrex' },
+        incineroar: { name: 'Incineroar' },
+      },
+      megaStones: {},
+    } as unknown as DexLite;
+    const c = {
+      pokemon: [
+        {
+          especie: 'Shadow Rider Calyrex',
+          especie_id: 'shadowridercalyrex',
+          forma: null,
+          objeto: null,
+        },
+        { especie: 'Incineroar', especie_id: 'incineroar', forma: null, objeto: null },
+      ],
+    } as unknown as CandidatoEquipo;
+    const alias = compileAlias({ pokemon: { 'Shadow Rider Calyrex': 'Calyrex-Shadow' } });
+    expect(applySpeciesAliases([c], alias, dex)).toBe(1);
+    expect(c.pokemon[0]).toMatchObject({
+      especie: 'Calyrex-Shadow',
+      especie_id: 'calyrexshadow',
+      forma: 'Shadow',
+    });
   });
 });

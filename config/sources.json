@@ -63,6 +63,30 @@
       "pokedata",
       "limitless",
       "bulbapedia"
+    ],
+    "regulacion": [
+      "vgcpastes",
+      "limitless",
+      "bulbapedia",
+      "sheets",
+      "pokepaste",
+      "pokedata"
+    ],
+    "evento": [
+      "pokedata",
+      "bulbapedia",
+      "limitless",
+      "vgcpastes",
+      "sheets",
+      "pokepaste"
+    ],
+    "division": [
+      "pokedata",
+      "bulbapedia",
+      "limitless",
+      "vgcpastes",
+      "sheets",
+      "pokepaste"
     ]
   },
   "fuentes": [

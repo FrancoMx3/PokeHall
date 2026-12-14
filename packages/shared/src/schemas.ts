@@ -121,6 +121,7 @@ export const RevisionSchema = z.object({
     'posible_homonimo',
     'especie_desconocida',
     'puesto_duplicado',
+    'resultado_duplicado',
   ]),
   mensaje: z.string(),
   torneo_id: z.string().nullable(),

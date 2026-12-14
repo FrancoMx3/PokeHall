@@ -5,8 +5,11 @@ import {
   compileAlias,
   detectRegulation,
   mergeCandidates,
+  normalizeSpecies,
   toId,
+  type AliasConfig,
   type CandidatoEquipo,
+  type DexLite,
   type Equipo,
   type FormatsConfig,
   type Jugador,
@@ -58,10 +61,12 @@ type Runner = (fuente: Fuente, ctx: AdapterContext) => Promise<AdapterResult>;
 
 /** Registro de adaptadores por tipo. Añadir una fuente nueva = añadir aquí su función. */
 export const ADAPTERS: Record<Fuente['tipo'], Runner> = {
-  'google-sheets-csv': (f, ctx) => runGoogleSheet(f as Extract<Fuente, { tipo: 'google-sheets-csv' }>, ctx),
+  'google-sheets-csv': (f, ctx) =>
+    runGoogleSheet(f as Extract<Fuente, { tipo: 'google-sheets-csv' }>, ctx),
   limitless: (f, ctx) => runLimitless(f as Extract<Fuente, { tipo: 'limitless' }>, ctx, ctx.now),
   pokedata: (f, ctx) => runPokedata(f as Extract<Fuente, { tipo: 'pokedata' }>, ctx),
-  'bulbapedia-worlds': (f, ctx) => runBulbapedia(f as Extract<Fuente, { tipo: 'bulbapedia-worlds' }>, ctx),
+  'bulbapedia-worlds': (f, ctx) =>
+    runBulbapedia(f as Extract<Fuente, { tipo: 'bulbapedia-worlds' }>, ctx),
   pokepaste: (f, ctx) => runPokepaste(f as Extract<Fuente, { tipo: 'pokepaste' }>, ctx),
 };
 
@@ -83,7 +88,10 @@ function candidateKey(c: CandidatoEquipo): string {
 
 /** Escribe un array JSON con un elemento por línea: diffs de Git legibles y archivos razonables. */
 async function writeJsonLines(path: string, items: unknown[]) {
-  await writeText(path, items.length ? `[\n${items.map((i) => JSON.stringify(i)).join(',\n')}\n]\n` : '[]\n');
+  await writeText(
+    path,
+    items.length ? `[\n${items.map((i) => JSON.stringify(i)).join(',\n')}\n]\n` : '[]\n',
+  );
 }
 
 function validate(raw: unknown[]): { ok: CandidatoEquipo[]; invalid: string[] } {
@@ -94,7 +102,10 @@ function validate(raw: unknown[]): { ok: CandidatoEquipo[]; invalid: string[] } 
     if (r.success) ok.push(r.data);
     else {
       const issue = r.error.issues[0];
-      const ref = (item as { id_externo?: string; jugador?: string })?.id_externo ?? (item as { jugador?: string })?.jugador ?? '?';
+      const ref =
+        (item as { id_externo?: string; jugador?: string })?.id_externo ??
+        (item as { jugador?: string })?.jugador ??
+        '?';
       invalid.push(`${ref}: ${issue?.path.join('.')} ${issue?.message}`);
     }
   }
@@ -119,8 +130,18 @@ export async function runPipeline(opts: PipelineOptions) {
   const prevEquipos = await readJson<Equipo[]>(join(paths.db, 'equipos.json'), []);
   const prevRevisar = await readJson<Revision[]>(paths.revisar, []);
 
-  const http = new PoliteHttp({ userAgent: config.sources.userAgent, pausaMs: config.sources.pausaMs, log, fixtures: opts.fixtures });
-  const spriteHttp = new PoliteHttp({ userAgent: config.sources.userAgent, pausaMs: 250, log, fixtures: opts.fixtures });
+  const http = new PoliteHttp({
+    userAgent: config.sources.userAgent,
+    pausaMs: config.sources.pausaMs,
+    log,
+    fixtures: opts.fixtures,
+  });
+  const spriteHttp = new PoliteHttp({
+    userAgent: config.sources.userAgent,
+    pausaMs: 250,
+    log,
+    fixtures: opts.fixtures,
+  });
 
   // 1) Pokédex de Showdown (formas, megapiedras, tipos) con caché de respaldo.
   const dexCache = await loadDex(http, paths.dexCache, log.child('dex'));
@@ -132,11 +153,29 @@ export async function runPipeline(opts: PipelineOptions) {
   try {
     const players = await loadPlayers(config, http, opts.rootDir, log.child('jugadores'));
     jugadoresSheet = players.jugadores;
-    statusFuentes.push({ fuente: 'jugadores', ok: true, omitida: false, revisados: jugadoresSheet.length, nuevos: 0, errores: [], avisos: players.avisos });
+    statusFuentes.push({
+      fuente: 'jugadores',
+      ok: true,
+      omitida: false,
+      revisados: jugadoresSheet.length,
+      nuevos: 0,
+      errores: [],
+      avisos: players.avisos,
+    });
   } catch (err) {
     // Si falla, se conservan los perfiles publicados en la ejecución anterior.
-    jugadoresSheet = (await readJson<Jugador[]>(join(paths.db, 'jugadores.json'), [])).filter((j) => !j.automatico);
-    statusFuentes.push({ fuente: 'jugadores', ok: false, omitida: false, revisados: 0, nuevos: 0, errores: [(err as Error).message], avisos: ['Se conservan los perfiles anteriores'] });
+    jugadoresSheet = (await readJson<Jugador[]>(join(paths.db, 'jugadores.json'), [])).filter(
+      (j) => !j.automatico,
+    );
+    statusFuentes.push({
+      fuente: 'jugadores',
+      ok: false,
+      omitida: false,
+      revisados: 0,
+      nuevos: 0,
+      errores: [(err as Error).message],
+      avisos: ['Se conservan los perfiles anteriores'],
+    });
   }
   const aliasJugadores = { ...(config.aliasRaw.jugadores ?? {}) };
   for (const j of jugadoresSheet) {
@@ -147,13 +186,23 @@ export async function runPipeline(opts: PipelineOptions) {
   const configConAlias: LoadedConfig = { ...config, alias };
 
   // 3) Fuentes de equipos. Cada una es independiente: si falla, se conserva su último dato bueno.
-  const activas = config.sources.fuentes.filter((f) => f.activa).sort((a, b) => ORDER[a.tipo] - ORDER[b.tipo]);
+  const activas = config.sources.fuentes
+    .filter((f) => f.activa)
+    .sort((a, b) => ORDER[a.tipo] - ORDER[b.tipo]);
   const stores = new Map<string, SourceStore>();
   let torneosRevisados = 0;
   for (const fuente of activas) {
     const storePath = join(paths.fuentes, `${fuente.id}.json`);
     const prev = await readJson<SourceStore | null>(storePath, null);
-    const st: StatusFuente = { fuente: fuente.id, ok: true, omitida: false, revisados: 0, nuevos: 0, errores: [], avisos: [] };
+    const st: StatusFuente = {
+      fuente: fuente.id,
+      ok: true,
+      omitida: false,
+      revisados: 0,
+      nuevos: 0,
+      errores: [],
+      avisos: [],
+    };
     statusFuentes.push(st);
     const runner = ADAPTERS[fuente.tipo];
     const flog = log.child(fuente.id);
@@ -186,24 +235,40 @@ export async function runPipeline(opts: PipelineOptions) {
         continue;
       }
       const { ok, invalid } = validate(result.candidatos);
-      if (invalid.length) st.avisos.push(`${invalid.length} registro(s) inválido(s): ${invalid.slice(0, 5).join(' | ')}`);
+      if (invalid.length)
+        st.avisos.push(
+          `${invalid.length} registro(s) inválido(s): ${invalid.slice(0, 5).join(' | ')}`,
+        );
       if (result.candidatos.length > 0 && ok.length < result.candidatos.length * 0.5) {
-        throw new Error(`Validación fallida: ${invalid.length}/${result.candidatos.length} registros inválidos`);
+        throw new Error(
+          `Validación fallida: ${invalid.length}/${result.candidatos.length} registros inválidos`,
+        );
       }
       const prevKeys = new Set((prev?.candidatos ?? []).map(candidateKey));
       const merged =
         result.modo === 'reemplazar'
           ? ok
-          : [...new Map([...(prev?.candidatos ?? []), ...ok].map((c) => [candidateKey(c), c])).values()];
+          : [
+              ...new Map(
+                [...(prev?.candidatos ?? []), ...ok].map((c) => [candidateKey(c), c]),
+              ).values(),
+            ];
       st.nuevos = merged.filter((c) => !prevKeys.has(candidateKey(c))).length;
-      const store: SourceStore = { fuente: fuente.id, grupo: fuente.grupo, actualizado: now.toISOString(), candidatos: merged };
+      const store: SourceStore = {
+        fuente: fuente.id,
+        grupo: fuente.grupo,
+        actualizado: now.toISOString(),
+        candidatos: merged,
+      };
       stores.set(fuente.id, store);
       await writeJson(storePath, store, false);
       const sst = sourceState(state, fuente.id);
       for (const id of result.procesados ?? []) sst.procesados[id] = now.toISOString().slice(0, 10);
       if (result.cursores) sst.cursores = { ...sst.cursores, ...result.cursores };
       sst.actualizado = now.toISOString();
-      flog.info(`${ok.length} equipos válidos (${st.nuevos} nuevos) de ${result.revisados} registros`);
+      flog.info(
+        `${ok.length} equipos válidos (${st.nuevos} nuevos) de ${result.revisados} registros`,
+      );
     } catch (err) {
       st.ok = false;
       st.errores.push((err as Error).message);
@@ -215,7 +280,11 @@ export async function runPipeline(opts: PipelineOptions) {
   // 4) Deduplicación y fusión de todas las fuentes.
   const candidatos = [...stores.values()].flatMap((s) => s.candidatos);
   const corregidos = applyRegulationFromName(candidatos, config.formats);
-  if (corregidos) log.info(`${corregidos} equipo(s) con la regulación corregida según el nombre del torneo`);
+  if (corregidos)
+    log.info(`${corregidos} equipo(s) con la regulación corregida según el nombre del torneo`);
+  const especiesCorregidas = dex ? applySpeciesAliases(candidatos, alias, dex) : 0;
+  if (especiesCorregidas)
+    log.info(`${especiesCorregidas} Pokémon renombrado(s) con alias de config/alias.json`);
   const merged = mergeCandidates({ candidatos, alias, prioridad: config.prioridad });
   const revisar = [...merged.revisar];
 
@@ -224,7 +293,8 @@ export async function runPipeline(opts: PipelineOptions) {
     const unknown = new Map<string, string[]>();
     for (const e of merged.equipos)
       for (const p of e.pokemon)
-        if (!dex.species[toId(p.especie)]) unknown.set(p.especie, [...(unknown.get(p.especie) ?? []), e.torneo_id]);
+        if (!dex.species[toId(p.especie)])
+          unknown.set(p.especie, [...(unknown.get(p.especie) ?? []), e.torneo_id]);
     for (const [especie, torneos] of unknown)
       revisar.push({
         tipo: 'especie_desconocida',
@@ -239,14 +309,17 @@ export async function runPipeline(opts: PipelineOptions) {
   // 5) Jugadores: perfiles del Sheet + perfiles automáticos para el resto.
   const jugadores = new Map(jugadoresSheet.map((j) => [j.id, j]));
   const porJugador = new Map<string, Equipo[]>();
-  for (const e of merged.equipos) porJugador.set(e.jugador_id, [...(porJugador.get(e.jugador_id) ?? []), e]);
+  for (const e of merged.equipos)
+    porJugador.set(e.jugador_id, [...(porJugador.get(e.jugador_id) ?? []), e]);
   for (const [id, es] of porJugador) {
     const sorted = [...es].sort((a, b) => b.fecha.localeCompare(a.fecha));
     if (!jugadores.has(id)) {
       jugadores.set(id, {
         id,
         nombre: sorted[0]!.jugador_nombre,
-        alias: [...new Set(es.map((e) => e.jugador_nombre))].filter((n) => n !== sorted[0]!.jugador_nombre),
+        alias: [...new Set(es.map((e) => e.jugador_nombre))].filter(
+          (n) => n !== sorted[0]!.jugador_nombre,
+        ),
         pais: sorted.find((e) => e.pais)?.pais ?? null,
         division: sorted[0]!.division,
         redes: {},
@@ -298,7 +371,11 @@ export async function runPipeline(opts: PipelineOptions) {
     torneos_revisados: torneosRevisados,
     torneos_nuevos: merged.torneos.filter((t) => !prevTorneoIds.has(t.id)).length,
     equipos_nuevos: merged.equipos.filter((e) => !prevEquipoIds.has(e.id)).length,
-    totales: { torneos: merged.torneos.length, equipos: merged.equipos.length, jugadores: jugadoresList.length },
+    totales: {
+      torneos: merged.torneos.length,
+      equipos: merged.equipos.length,
+      jugadores: jugadoresList.length,
+    },
     revisar: revisar.length,
     fuentes: statusFuentes,
   };
@@ -331,13 +408,45 @@ export async function runPipeline(opts: PipelineOptions) {
     `Listo: ${merged.torneos.length} torneos, ${merged.equipos.length} equipos, ${jugadoresList.length} jugadores, ` +
       `${revisar.length} por revisar, ${published.archivos} archivos publicados (${http.requests} peticiones)`,
   );
-  return { status, revisar, equipos: merged.equipos, torneos: merged.torneos, jugadores: jugadoresList };
+  return {
+    status,
+    revisar,
+    equipos: merged.equipos,
+    torneos: merged.torneos,
+    jugadores: jugadoresList,
+  };
 }
 
 /** Lee el índice de rutas de fixtures (scraper/fixtures/http/index.json). */
-export async function loadFixtureRoutes(dir: string): Promise<{ dir: string; routes: FixtureRoute[] }> {
+export async function loadFixtureRoutes(
+  dir: string,
+): Promise<{ dir: string; routes: FixtureRoute[] }> {
   const routes = JSON.parse(await readFile(join(dir, 'index.json'), 'utf8')) as FixtureRoute[];
   return { dir, routes };
+}
+
+/**
+ * Vuelve a normalizar las especies que la Pokédex no reconoce («Shadow Rider Calyrex» de Limitless), para
+ * que un alias nuevo de config/alias.json se aplique también a lo ya guardado. Sin esto, el mismo equipo
+ * tendría distinta huella según la fuente. Devuelve cuántos Pokémon cambiaron.
+ */
+export function applySpeciesAliases(
+  candidatos: CandidatoEquipo[],
+  alias: AliasConfig,
+  dex: DexLite,
+): number {
+  let n = 0;
+  for (const c of candidatos)
+    for (const p of c.pokemon) {
+      if (dex.species[toId(p.especie)]) continue;
+      const norm = normalizeSpecies(p.especie, { alias, dex, item: p.objeto });
+      if (!dex.species[toId(norm.display)]) continue;
+      p.especie = norm.display;
+      p.especie_id = norm.id;
+      p.forma = norm.forma;
+      n++;
+    }
+  return n;
 }
 
 /**
@@ -345,7 +454,10 @@ export async function loadFixtureRoutes(dir: string): Promise<{ dir: string; rou
  * la fuente: hay organizadores que dejan el formato anterior en Limitless. Se aplica también a lo ya
  * guardado, así que corrige datos antiguos sin volver a descargarlos.
  */
-export function applyRegulationFromName(candidatos: CandidatoEquipo[], formats: FormatsConfig): number {
+export function applyRegulationFromName(
+  candidatos: CandidatoEquipo[],
+  formats: FormatsConfig,
+): number {
   let n = 0;
   for (const c of candidatos) {
     const reg = detectRegulation(c.torneo.nombre, formats);

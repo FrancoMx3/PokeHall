@@ -58,7 +58,7 @@ afterAll(async () => {
 describe('pokedata.ovh + Bulbapedia con fixtures', () => {
   it('publica equipos válidos de ambos índices de pokedata', () => {
     for (const e of result.equipos) expect(EquipoSchema.safeParse(e).success).toBe(true);
-    const regional = result.equipos.filter((e) => e.torneo_id === 'fixture-regional-2026');
+    const regional = result.equipos.filter((e) => e.torneo_id === 'fixture-regional-2027');
     // Índice nuevo: solo los jugadores del top 5 con lista abierta publicada (Ana 1.ª y Carla 3.ª).
     expect(regional.map((e) => [e.puesto, e.jugador_nombre])).toEqual(
       expect.arrayContaining([
@@ -72,8 +72,8 @@ describe('pokedata.ovh + Bulbapedia con fixtures', () => {
     expect(ana.pais).toBe('ES');
     expect(ana.pokemon.map((p) => p.especie)).toContain('Charizard-Mega-Y');
     expect(ana.pokemon.find((p) => p.especie_id === 'kingambit')!.movimientos).toEqual(['Kowtow Cleave', 'Sucker Punch', 'Protect', 'Swords Dance']);
-    expect(result.torneos.find((t) => t.id === 'fixture-regional-2026')!.nombre).toBe('Fixture Regional 2026');
-    expect(result.torneos.find((t) => t.id === 'fixture-regional-2026')!.jugadores).toBe(6);
+    expect(result.torneos.find((t) => t.id === 'fixture-regional-2027')!.nombre).toBe('Fixture Regional 2027');
+    expect(result.torneos.find((t) => t.id === 'fixture-regional-2027')!.jugadores).toBe(6);
   });
 
   it('deduce la regulación del Mundial 2023 con el calendario y une pokedata con Bulbapedia', () => {

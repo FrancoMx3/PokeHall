@@ -39,7 +39,9 @@ export interface AliasConfig {
 export const EMPTY_ALIAS: AliasConfig = { pokemon: {}, jugadores: {}, torneos: {} };
 
 /** Normaliza las claves de un JSON de alias escrito a mano (acepta mayúsculas, tildes, etc.). */
-export function compileAlias(raw: Partial<Record<keyof AliasConfig, Record<string, string>>>): AliasConfig {
+export function compileAlias(
+  raw: Partial<Record<keyof AliasConfig, Record<string, string>>>,
+): AliasConfig {
   const out: AliasConfig = { pokemon: {}, jugadores: {}, torneos: {} };
   for (const key of ['pokemon', 'jugadores', 'torneos'] as const) {
     for (const [alias, canon] of Object.entries(raw[key] ?? {})) {
@@ -98,7 +100,8 @@ export function normalizeSpecies(
   let name = rawName.trim().replace(/\s+/g, ' ');
   // Algunas fuentes escriben "Mega Charizard Y" o "Charizard Mega Y".
   const megaPrefix = /^mega\s+(.+?)(?:\s+([xyz]))?$/i.exec(name);
-  if (megaPrefix) name = `${megaPrefix[1]}-Mega${megaPrefix[2] ? `-${megaPrefix[2].toUpperCase()}` : ''}`;
+  if (megaPrefix)
+    name = `${megaPrefix[1]}-Mega${megaPrefix[2] ? `-${megaPrefix[2].toUpperCase()}` : ''}`;
   name = name.replace(/\s+(mega)(\s+([xyz]))?$/i, (_m, _mega, _s, xyz?: string) =>
     xyz ? `-Mega-${xyz.toUpperCase()}` : '-Mega',
   );
@@ -119,7 +122,10 @@ export function normalizeSpecies(
     if (itemId && dex.megaStones[itemId]) {
       const mega = dex.megaStones[itemId]!;
       const megaEntry = dex.species[toId(mega)];
-      if (megaEntry && toId(megaEntry.baseSpecies ?? '') === toId(entry?.baseSpecies ?? entry?.name ?? name)) {
+      if (
+        megaEntry &&
+        toId(megaEntry.baseSpecies ?? '') === toId(entry?.baseSpecies ?? entry?.name ?? name)
+      ) {
         display = megaEntry.name;
       }
     }
@@ -146,7 +152,8 @@ export function normalizeSpecies(
 
   // Un alias puede apuntar a una forma; respetamos el alias también para el id base.
   const aliasBase = alias.pokemon[baseId];
-  if (aliasBase && toId(aliasBase) !== baseId && !dex) baseId = toId(aliasBase.replace(MEGA_SUFFIX, ''));
+  if (aliasBase && toId(aliasBase) !== baseId && !dex)
+    baseId = toId(aliasBase.replace(MEGA_SUFFIX, ''));
 
   return { display, id: baseId, forma };
 }
@@ -189,7 +196,11 @@ const IC_REGION: Record<string, string> = {
   laic: 'Latin America',
   ocic: 'Oceania',
 };
-const KIND: Record<string, string> = { regional: 'Regional', international: 'International', special: 'Special' };
+const KIND: Record<string, string> = {
+  regional: 'Regional',
+  international: 'International',
+  special: 'Special',
+};
 
 /**
  * Nombre canónico de los eventos oficiales de Play! Pokémon, para que todas las fuentes coincidan:
@@ -201,17 +212,25 @@ const KIND: Record<string, string> = { regional: 'Regional', international: 'Int
  */
 export function canonicalTournamentName(raw: string): string | null {
   const s = cleanTournamentName(raw).replace(/^day\s*\d+\s+/i, '');
-  let m = /^worlds\s+(\d{4})\b/i.exec(s) ?? /\b(\d{4})\s+pok[eé]mon\s+(?:vgc|vg|video game)\s+world championships?\b/i.exec(s);
+  let m =
+    /^worlds\s+(\d{4})\b/i.exec(s) ??
+    /\b(\d{4})\s+pok[eé]mon\s+(?:vgc|vg|video game)\s+world championships?\b/i.exec(s);
   if (m) return `Pokémon World Championships ${m[1]}`;
   m = /^pok[eé]mon\s+(?:vgc\s+)?world championships?\s+(\d{4})$/i.exec(s);
   if (m) return `Pokémon World Championships ${m[1]}`;
   m = /^(naic|euic|laic|ocic)\s*(\d{4})$/i.exec(s);
   if (m) return `${IC_REGION[m[1]!.toLowerCase()]} International ${m[2]}`;
   // "2027 Ciudad Pokémon VGC Regional Championships"
-  m = /^(\d{4})\s+(.+?)\s+pok[eé]mon\s+(?:vgc|vg|video game)\s+(regional|international|special)\s+(?:championships?|event)\b/i.exec(s);
+  m =
+    /^(\d{4})\s+(.+?)\s+pok[eé]mon\s+(?:vgc|vg|video game)\s+(regional|international|special)\s+(?:championships?|event)\b/i.exec(
+      s,
+    );
   if (m) return `${m[2]} ${KIND[m[3]!.toLowerCase()]} ${m[1]}`;
   // "Ciudad Pokémon VGC Regional Championship 2025"
-  m = /^(.+?)\s+pok[eé]mon\s+(?:vgc|vg|video game)\s+(regional|international|special)\s+(?:championships?|event)\s+(\d{4})$/i.exec(s);
+  m =
+    /^(.+?)\s+pok[eé]mon\s+(?:vgc|vg|video game)\s+(regional|international|special)\s+(?:championships?|event)\s+(\d{4})$/i.exec(
+      s,
+    );
   if (m) return `${m[1]} ${KIND[m[2]!.toLowerCase()]} ${m[3]}`;
   // Forma corta ya canónica: "Stuttgart Regional 2027", "Europe International 2025".
   m = /^(.+?)\s+(regional|international|special)s?\s+(\d{4})$/i.exec(s);
@@ -221,7 +240,8 @@ export function canonicalTournamentName(raw: string): string | null {
 
 export function tournamentId(nombre: string, alias: AliasConfig = EMPTY_ALIAS): string {
   const clean = cleanTournamentName(nombre);
-  const canon = alias.torneos[toId(clean)] ?? alias.torneos[toId(nombre)] ?? canonicalTournamentName(nombre);
+  const canon =
+    alias.torneos[toId(clean)] ?? alias.torneos[toId(nombre)] ?? canonicalTournamentName(nombre);
   return slugify(canon ?? clean.replace(/#\s*/g, ' '));
 }
 

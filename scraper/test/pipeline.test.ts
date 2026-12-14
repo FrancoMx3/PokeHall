@@ -44,12 +44,12 @@ describe('pipeline completo con fixtures', () => {
   });
 
   it('fusiona el equipo repetido entre VGCPastes y el Sheet genérico', () => {
-    const ana = result.equipos.find((e) => e.torneo_id === 'fixture-regional-2026' && e.puesto === 1 && e.division === 'masters')!;
+    const ana = result.equipos.find((e) => e.torneo_id === 'fixture-regional-2027' && e.puesto === 1 && e.division === 'masters')!;
     expect(ana.fuentes.map((f) => f.fuente)).toEqual(['sheets', 'vgcpastes']);
     expect(ana.pokemon[0]!.especie).toBe('Charizard-Mega-Y');
     expect(ana.pokemon[1]!.objeto).toBe('Black Glasses'); // solo lo trae VGCPastes
     expect(ana.codigo_alquiler).toBe('RCMC010');
-    expect(result.torneos.find((t) => t.id === 'fixture-regional-2026')!.jugadores).toBe(512);
+    expect(result.torneos.find((t) => t.id === 'fixture-regional-2027')!.jugadores).toBe(512);
   });
 
   it('envía el caso dudoso a revisar.json sin fusionarlo', async () => {

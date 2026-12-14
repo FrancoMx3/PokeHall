@@ -1,5 +1,14 @@
-import { dedupeKey, teamFingerprint, teamId } from './fingerprint';
-import { canonicalTournamentName, cleanTournamentName, normalizePlayer, normalizeCountry, slugify, tournamentId, type AliasConfig } from './normalize';
+import { resolveEvents, provenDistinct } from './events';
+import { dedupeKey, identityFingerprint, teamId } from './fingerprint';
+import {
+  canonicalTournamentName,
+  cleanTournamentName,
+  normalizeCountry,
+  normalizePlayer,
+  slugify,
+  tournamentId,
+  type AliasConfig,
+} from './normalize';
 import type { CandidatoEquipo, Equipo, FuenteRef, PokemonSet, Revision, Torneo } from './schemas';
 
 /**
@@ -15,6 +24,12 @@ export type CampoFusion =
   | 'jugador_nombre'
   | 'pais'
   | 'torneo_nombre'
+  /** Fuente que fija la división cuando las fuentes discrepan (las oficiales la conocen siempre). */
+  | 'division'
+  /** Fuente que fija la regulación de un torneo cuando las fuentes discrepan. */
+  | 'regulacion'
+  /** Fuente más fiable para la grafía del lugar de un evento oficial. */
+  | 'evento'
   | 'jugadores'
   | 'puesto'
   | 'pokepaste_url'
@@ -28,9 +43,15 @@ function rank(prioridad: PrioridadCampos, campo: CampoFusion, fuente: string): n
   return i === -1 ? 1000 : i;
 }
 
-function byPriority<T extends { fuente: string }>(items: T[], prioridad: PrioridadCampos, campo: CampoFusion): T[] {
+function byPriority<T extends { fuente: string }>(
+  items: T[],
+  prioridad: PrioridadCampos,
+  campo: CampoFusion,
+): T[] {
   return [...items].sort(
-    (a, b) => rank(prioridad, campo, a.fuente) - rank(prioridad, campo, b.fuente) || a.fuente.localeCompare(b.fuente),
+    (a, b) =>
+      rank(prioridad, campo, a.fuente) - rank(prioridad, campo, b.fuente) ||
+      a.fuente.localeCompare(b.fuente),
   );
 }
 
@@ -47,7 +68,16 @@ function pick<T extends { fuente: string }, V>(
   return null;
 }
 
-const SET_FIELDS = ['objeto', 'habilidad', 'teratipo', 'naturaleza', 'evs', 'ivs', 'nivel', 'apodo'] as const;
+const SET_FIELDS = [
+  'objeto',
+  'habilidad',
+  'teratipo',
+  'naturaleza',
+  'evs',
+  'ivs',
+  'nivel',
+  'apodo',
+] as const;
 
 /**
  * Fusiona los sets de varias fuentes Pokémon a Pokémon (emparejados por especie_id).
@@ -62,7 +92,10 @@ export function mergeSets(
   const base = ordered[0]!.pokemon;
   return base.map((baseSet) => {
     const variants = ordered
-      .map((s) => ({ fuente: s.fuente, set: s.pokemon.find((p) => p.especie_id === baseSet.especie_id) }))
+      .map((s) => ({
+        fuente: s.fuente,
+        set: s.pokemon.find((p) => p.especie_id === baseSet.especie_id),
+      }))
       .filter((v): v is { fuente: string; set: PokemonSet } => Boolean(v.set));
     const merged: PokemonSet = { ...baseSet };
     for (const field of SET_FIELDS) {
@@ -72,10 +105,15 @@ export function mergeSets(
     // Movimientos: la primera fuente con 4 movimientos; si ninguna tiene 4, la que tenga más.
     const withMoves = variants.filter((v) => v.set.movimientos.length > 0);
     const full = withMoves.find((v) => v.set.movimientos.length === 4);
-    merged.movimientos = (full ?? [...withMoves].sort((a, b) => b.set.movimientos.length - a.set.movimientos.length)[0])
-      ?.set.movimientos ?? [];
+    merged.movimientos =
+      (
+        full ??
+        [...withMoves].sort((a, b) => b.set.movimientos.length - a.set.movimientos.length)[0]
+      )?.set.movimientos ?? [];
     // La forma a mostrar: preferimos la más específica (p. ej. "Charizard-Mega-Y" sobre "Charizard").
-    const specific = variants.find((v) => v.set.forma && v.set.especie.length > merged.especie.length);
+    const specific = variants.find(
+      (v) => v.set.forma && v.set.especie.length > merged.especie.length,
+    );
     if (specific) {
       merged.especie = specific.set.especie;
       merged.forma = specific.set.forma;
@@ -99,28 +137,42 @@ const DAY_MS = 86_400_000;
  * distintas ("Local Tour", "Weekly Cup") se separan en eventos: se agrupan por cercanía de fecha
  * (huecos de más de `dias` días abren un evento nuevo) y, si hay varios, se añade la fecha al id.
  */
-export function assignTournamentIds(candidatos: CandidatoEquipo[], alias: AliasConfig, dias = 3): string[] {
+/** Ventana (días) para separar ediciones de un torneo con nombre numerado que se repite. */
+const DIAS_EDICION_NUMERADA = 30;
+
+export function assignTournamentIds(
+  candidatos: CandidatoEquipo[],
+  alias: AliasConfig,
+  dias = 3,
+): string[] {
   const base = candidatos.map((c) => tournamentId(c.torneo.nombre, alias));
   const byBase = new Map<string, number[]>();
   base.forEach((id, i) => byBase.set(id, [...(byBase.get(id) ?? []), i]));
   const result = [...base];
   for (const [id, idxs] of byBase) {
-    // Los nombres con números ("Alpensee Tour #85", "Worlds 2026") ya identifican un evento único.
-    if (/\d/.test(cleanTournamentName(candidatos[idxs[0]!]!.torneo.nombre))) continue;
-    const sorted = [...idxs].sort((a, b) => candidatos[a]!.torneo.fecha.localeCompare(candidatos[b]!.torneo.fecha));
+    // Un nombre con número ("Alpensee Tour #85") casi siempre es único, pero hay series que repiten
+    // numeración cada año ("VR September Challenge #2" en 2024, 2025 y 2026): se separan por fecha
+    // con una ventana amplia, porque las fuentes pueden fechar la misma edición con días de diferencia.
+    const numerado = /\d/.test(cleanTournamentName(candidatos[idxs[0]!]!.torneo.nombre));
+    const ventana = numerado ? DIAS_EDICION_NUMERADA : dias;
+    const sorted = [...idxs].sort((a, b) =>
+      candidatos[a]!.torneo.fecha.localeCompare(candidatos[b]!.torneo.fecha),
+    );
     const clusters: number[][] = [];
     let last = -Infinity;
     for (const i of sorted) {
       const t = Date.parse(candidatos[i]!.torneo.fecha);
-      if (t - last > dias * DAY_MS) clusters.push([]);
+      if (t - last > ventana * DAY_MS) clusters.push([]);
       clusters[clusters.length - 1]!.push(i);
       last = t;
     }
     if (clusters.length < 2) continue;
-    for (const cl of clusters) {
-      const fecha = candidatos[cl[0]!]!.torneo.fecha;
-      for (const i of cl) result[i] = `${id}-${fecha}`;
-    }
+    const anios = clusters.map((cl) => candidatos[cl[0]!]!.torneo.fecha.slice(0, 4));
+    const porAnio = numerado && new Set(anios).size === anios.length;
+    clusters.forEach((cl, n) => {
+      const sufijo = porAnio ? anios[n]! : candidatos[cl[0]!]!.torneo.fecha;
+      for (const i of cl) result[i] = `${id}-${sufijo}`;
+    });
   }
   return result;
 }
@@ -129,6 +181,8 @@ export interface MergeOutput {
   torneos: Torneo[];
   equipos: Equipo[];
   revisar: Revision[];
+  /** Torneos unidos por ser el mismo evento (auditoría). */
+  fusiones: { de: string; en: string; resultados: number }[];
 }
 
 interface Grupo {
@@ -140,42 +194,51 @@ interface Grupo {
 }
 
 /**
- * Deduplica y fusiona candidatos de todas las fuentes.
+ * Deduplica y fusiona candidatos de todas las fuentes. Garantía: un mismo resultado (persona + torneo +
+ * equipo) se publica UNA sola vez, aunque las fuentes difieran en nombre del torneo, fecha, división,
+ * grafía del jugador o formas de los Pokémon.
  *
- * 1. Clave = torneo + formato + jugador normalizado + huella. Mismo equipo en varias fuentes => se
+ * 0. Resolución de eventos (events.ts): las variantes de un mismo torneo comparten id.
+ * 1. Clave = torneo + formato + jugador normalizado + huella de identidad (especies base). La división
+ *    no forma parte de la clave: se toma de la fuente más fiable. Mismo equipo en varias fuentes => se
  *    FUSIONA campo a campo y se registran todas las fuentes.
- * 2. Mismo torneo + jugador pero distinta huella => caso dudoso: se publica el de mayor prioridad y
+ * 2. Mismo torneo + misma huella + mismo puesto con distinto nombre ("Kevin H." / "Kevin Han",
+ *    "javivarela56" / "Javier Varela") => es el mismo resultado: se FUSIONA y se sugiere el alias.
+ *    Si alguna fuente lista a los dos nombres, son dos personas con el mismo equipo y no se tocan.
+ * 3. Mismo torneo + jugador pero distinto equipo => caso dudoso: se publica el de mayor prioridad y
  *    el otro va a revisar.json.
- * 3. Mismo torneo + misma huella + mismo puesto pero distinto nombre de jugador => posible alias:
- *    se publica el de mayor prioridad y se sugiere añadir el alias.
+ * 4. Red de seguridad final: mismo jugador + mismo equipo + misma fecha en torneos distintos => uno solo,
+ *    salvo que una misma fuente demuestre que son dos torneos distintos.
  */
-export function mergeCandidates({ candidatos, alias, prioridad, diasMismoTorneo = 3 }: MergeInput): MergeOutput {
+export function mergeCandidates({
+  candidatos,
+  alias,
+  prioridad,
+  diasMismoTorneo = 3,
+}: MergeInput): MergeOutput {
   const revisar: Revision[] = [];
   const grupos = new Map<string, Grupo>();
 
-  const torneoIds = assignTournamentIds(candidatos, alias, diasMismoTorneo);
+  // Ids por nombre y luego resolución de eventos: variantes de un mismo torneo en distintas fuentes
+  // ("Stuttgart Regional 2026" / "Stuttgart Regional") pasan a ser un único torneo.
+  const resolucion = resolveEvents(candidatos, {
+    alias,
+    baseIds: assignTournamentIds(candidatos, alias, diasMismoTorneo),
+    rankFuente: (f) => rank(prioridad, 'evento', f),
+    dias: diasMismoTorneo,
+  });
+  const torneoIds = resolucion.ids;
   candidatos.forEach((c, idx) => {
     const torneoId = torneoIds[idx]!;
     const jugadorNorm = normalizePlayer(c.jugador, alias);
-    const huella = teamFingerprint(c.pokemon.map((p) => p.especie_id));
-    const key = dedupeKey(torneoId, c.torneo.formato, `${c.division}:${jugadorNorm}`, huella);
+    const huella = identityFingerprint(c.pokemon);
+    // Nadie juega dos divisiones en un mismo evento: la división no forma parte de la identidad.
+    const key = dedupeKey(torneoId, c.torneo.formato, jugadorNorm, huella);
     const g = grupos.get(key);
     if (g) g.items.push(c);
     else grupos.set(key, { key, torneoId, jugadorNorm, huella, items: [c] });
   });
 
-  // --- Detección de casos dudosos entre grupos ---
-  const descartados = new Set<string>();
-  const porTorneoJugador = new Map<string, Grupo[]>();
-  const porTorneoHuellaPuesto = new Map<string, Grupo[]>();
-  for (const g of grupos.values()) {
-    const division = g.items[0]!.division;
-    const a = `${g.torneoId}::${division}::${g.jugadorNorm}`;
-    porTorneoJugador.set(a, [...(porTorneoJugador.get(a) ?? []), g]);
-    const puesto = Math.min(...g.items.map((i) => i.puesto));
-    const b = `${g.torneoId}::${division}::${g.huella}::${puesto}`;
-    porTorneoHuellaPuesto.set(b, [...(porTorneoHuellaPuesto.get(b) ?? []), g]);
-  }
   const bestGroup = (gs: Grupo[]) =>
     [...gs].sort(
       (x, y) =>
@@ -184,7 +247,64 @@ export function mergeCandidates({ candidatos, alias, prioridad, diasMismoTorneo 
         y.items.length - x.items.length ||
         x.key.localeCompare(y.key),
     )[0]!;
+  const divisionOf = (g: Grupo) =>
+    pick(g.items, prioridad, 'division', (i) => i.division) ?? g.items[0]!.division;
+  const descartados = new Set<string>();
+  const nombreTorneo = (g: Grupo) =>
+    resolucion.nombres.get(g.torneoId) ?? displayTournamentName(g.items[0]!.torneo.nombre);
 
+  // --- Mismo resultado con distinto nombre de jugador: se fusiona ---
+  // Jugadores que cada fuente lista en cada torneo: si una fuente conoce a los dos, son dos personas.
+  const listados = new Map<string, Set<string>>();
+  for (const g of grupos.values())
+    for (const i of g.items) {
+      const k = `${g.torneoId}|${i.fuente}`;
+      listados.set(k, (listados.get(k) ?? new Set()).add(g.jugadorNorm));
+    }
+  const complementarios = (x: Grupo, y: Grupo) =>
+    [...new Set(x.items.map((i) => i.fuente))].every(
+      (f) => !listados.get(`${x.torneoId}|${f}`)?.has(y.jugadorNorm),
+    ) &&
+    [...new Set(y.items.map((i) => i.fuente))].every(
+      (f) => !listados.get(`${y.torneoId}|${f}`)?.has(x.jugadorNorm),
+    );
+  const porTorneoHuellaPuesto = new Map<string, Grupo[]>();
+  for (const g of grupos.values()) {
+    const puesto = Math.min(...g.items.map((i) => i.puesto));
+    // Con nombres distintos la división sí cuenta: los campeones Junior y Masters pueden llevar el mismo equipo.
+    const b = `${g.torneoId}::${divisionOf(g)}::${g.huella}::${puesto}`;
+    porTorneoHuellaPuesto.set(b, [...(porTorneoHuellaPuesto.get(b) ?? []), g]);
+  }
+  for (const gs of porTorneoHuellaPuesto.values()) {
+    if (gs.length < 2) continue;
+    const keep = bestGroup(gs);
+    for (const g of gs) {
+      if (g === keep) continue;
+      const nombreA = g.items[0]!.jugador;
+      const nombreB = keep.items[0]!.jugador;
+      // Puede ser un equipo espejo de dos personas: solo se fusiona si ninguna fuente lista a ambas
+      // (nombre real en una, usuario o abreviatura en otra). Si una lista a los dos, son dos personas.
+      if (!complementarios(g, keep)) continue;
+      keep.items.push(...g.items);
+      descartados.add(g.key);
+      revisar.push({
+        tipo: 'posible_alias',
+        mensaje: `Mismo equipo y puesto en ${nombreTorneo(g)} con nombres distintos: "${nombreA}" y "${nombreB}". Se publicó como un único resultado; si son la misma persona, añade el alias en config/alias.json para unir también sus perfiles.`,
+        torneo_id: g.torneoId,
+        jugador: nombreA,
+        fuentes: [...new Set(keep.items.map((i) => i.fuente))],
+        detalle: { sugerencia: { [nombreA]: keep.jugadorNorm } },
+      });
+    }
+  }
+
+  // --- Mismo jugador con equipos distintos en un torneo: se publica el más fiable ---
+  const porTorneoJugador = new Map<string, Grupo[]>();
+  for (const g of grupos.values()) {
+    if (descartados.has(g.key)) continue;
+    const k = `${g.torneoId}::${divisionOf(g)}::${g.jugadorNorm}`;
+    porTorneoJugador.set(k, [...(porTorneoJugador.get(k) ?? []), g]);
+  }
   for (const gs of porTorneoJugador.values()) {
     if (gs.length < 2) continue;
     const keep = bestGroup(gs);
@@ -193,7 +313,7 @@ export function mergeCandidates({ candidatos, alias, prioridad, diasMismoTorneo 
       descartados.add(g.key);
       revisar.push({
         tipo: 'equipo_distinto_mismo_jugador',
-        mensaje: `"${g.items[0]!.jugador}" tiene dos equipos distintos en ${g.items[0]!.torneo.nombre}. Se publicó el de ${keep.items.map((i) => i.fuente).join(', ')}.`,
+        mensaje: `"${g.items[0]!.jugador}" tiene dos equipos distintos en ${nombreTorneo(g)}. Se publicó el de ${[...new Set(keep.items.map((i) => i.fuente))].join(', ')}.`,
         torneo_id: g.torneoId,
         jugador: g.items[0]!.jugador,
         fuentes: [...new Set([...keep.items, ...g.items].map((i) => i.fuente))],
@@ -201,23 +321,6 @@ export function mergeCandidates({ candidatos, alias, prioridad, diasMismoTorneo 
           publicado: keep.items[0]!.pokemon.map((p) => p.especie),
           descartado: g.items[0]!.pokemon.map((p) => p.especie),
         },
-      });
-    }
-  }
-  for (const gs of porTorneoHuellaPuesto.values()) {
-    const vivos = gs.filter((g) => !descartados.has(g.key));
-    if (vivos.length < 2) continue;
-    const keep = bestGroup(vivos);
-    for (const g of vivos) {
-      if (g === keep) continue;
-      descartados.add(g.key);
-      revisar.push({
-        tipo: 'posible_alias',
-        mensaje: `Mismo equipo y puesto en ${g.items[0]!.torneo.nombre} con nombres distintos: "${g.items[0]!.jugador}" y "${keep.items[0]!.jugador}". Si son la misma persona, añade el alias en config/alias.json.`,
-        torneo_id: g.torneoId,
-        jugador: g.items[0]!.jugador,
-        fuentes: [...new Set([...keep.items, ...g.items].map((i) => i.fuente))],
-        detalle: { sugerencia: { [g.items[0]!.jugador]: keep.jugadorNorm } },
       });
     }
   }
@@ -230,7 +333,11 @@ export function mergeCandidates({ candidatos, alias, prioridad, diasMismoTorneo 
     const items = g.items;
     torneoParts.set(g.torneoId, [...(torneoParts.get(g.torneoId) ?? []), ...items]);
     const fuentes = dedupeFuentes(
-      items.map((i) => ({ fuente: i.fuente, url: i.url ?? null, id_externo: i.id_externo ?? null })),
+      items.map((i) => ({
+        fuente: i.fuente,
+        url: i.url ?? null,
+        id_externo: i.id_externo ?? null,
+      })),
     );
     const first = byPriority(items, prioridad, 'puesto')[0]!;
     equipos.push({
@@ -238,9 +345,16 @@ export function mergeCandidates({ candidatos, alias, prioridad, diasMismoTorneo 
       torneo_id: g.torneoId,
       puesto: pick(items, prioridad, 'puesto', (i) => i.puesto) ?? first.puesto,
       etiqueta_puesto: pick(items, prioridad, 'puesto', (i) => i.etiqueta_puesto),
-      division: first.division,
+      division: divisionOf(g),
       jugador_id: slugify(g.jugadorNorm) || g.jugadorNorm,
-      jugador_nombre: pick(items, prioridad, 'jugador_nombre', (i) => i.jugador.trim()) ?? first.jugador,
+      // El nombre visible debe ser el del perfil (jugador_id), no el de un alias fusionado.
+      jugador_nombre:
+        pick(
+          items.filter((i) => normalizePlayer(i.jugador, alias) === g.jugadorNorm),
+          prioridad,
+          'jugador_nombre',
+          (i) => i.jugador.trim(),
+        ) ?? first.jugador,
       pais: normalizeCountry(pick(items, prioridad, 'pais', (i) => i.pais)),
       huella: g.huella,
       formato: first.torneo.formato,
@@ -261,14 +375,22 @@ export function mergeCandidates({ candidatos, alias, prioridad, diasMismoTorneo 
     const first = items[0]!;
     torneos.push({
       id,
-      nombre: displayTournamentName(pick(items, prioridad, 'torneo_nombre', (i) => i.torneo.nombre) ?? first.torneo.nombre),
+      nombre:
+        resolucion.nombres.get(id) ??
+        displayTournamentName(
+          pick(items, prioridad, 'torneo_nombre', (i) => i.torneo.nombre) ?? first.torneo.nombre,
+        ),
       fecha: pick(items, prioridad, 'fecha', (i) => i.torneo.fecha) ?? first.torneo.fecha,
       formato: first.torneo.formato,
-      regulacion: mostCommon(items.map((i) => i.torneo.regulacion)),
+      regulacion: tournamentRegulation(items, prioridad),
       fuente_url: pick(items, prioridad, 'torneo_nombre', (i) => i.torneo.url),
       jugadores: pick(items, prioridad, 'jugadores', (i) => i.torneo.jugadores),
       fuentes: dedupeFuentes(
-        items.map((i) => ({ fuente: i.fuente, url: i.torneo.url, id_externo: i.torneo.id_externo ?? null })),
+        items.map((i) => ({
+          fuente: i.fuente,
+          url: i.torneo.url,
+          id_externo: i.torneo.id_externo ?? null,
+        })),
       ),
       organizador: pick(items, prioridad, 'torneo_nombre', (i) => i.torneo.organizador),
       online: pick(items, prioridad, 'torneo_nombre', (i) => i.torneo.online),
@@ -297,16 +419,87 @@ export function mergeCandidates({ candidatos, alias, prioridad, diasMismoTorneo 
     });
   }
 
-  torneos.sort((a, b) => b.fecha.localeCompare(a.fecha) || a.id.localeCompare(b.id));
-  equipos.sort(
-    (a, b) => b.fecha.localeCompare(a.fecha) || a.torneo_id.localeCompare(b.torneo_id) || a.puesto - b.puesto || a.id.localeCompare(b.id),
+  // --- Red de seguridad: mismo jugador, mismas especies y misma fecha = un resultado ---
+  // Solo se conservan los dos si una misma fuente prueba que son torneos distintos (p. ej. dos torneos
+  // de Limitless el mismo día ganados con el mismo equipo).
+  const idsExternos = new Map(
+    torneos.map((t) => {
+      const m = new Map<string, Set<string>>();
+      for (const f of t.fuentes)
+        if (f.id_externo) m.set(f.fuente, new Set([...(m.get(f.fuente) ?? []), f.id_externo]));
+      return [t.id, m] as const;
+    }),
   );
-  return { torneos, equipos, revisar };
+  const mismoResultado = new Map<string, Equipo[]>();
+  for (const e of equipos) {
+    const k = `${e.jugador_id}|${e.huella}|${e.fecha}`;
+    mismoResultado.set(k, [...(mismoResultado.get(k) ?? []), e]);
+  }
+  const sobran = new Set<Equipo>();
+  for (const es of mismoResultado.values()) {
+    if (es.length < 2) continue;
+    const orden = [...es].sort(
+      (a, b) =>
+        Math.min(...a.fuentes.map((f) => rank(prioridad, 'sets', f.fuente))) -
+          Math.min(...b.fuentes.map((f) => rank(prioridad, 'sets', f.fuente))) ||
+        b.fuentes.length - a.fuentes.length ||
+        a.id.localeCompare(b.id),
+    );
+    const conservados: Equipo[] = [];
+    for (const e of orden) {
+      const dup = conservados.find(
+        (k) =>
+          k.torneo_id === e.torneo_id ||
+          !provenDistinct(idsExternos.get(k.torneo_id)!, idsExternos.get(e.torneo_id)!),
+      );
+      if (!dup) {
+        conservados.push(e);
+        continue;
+      }
+      sobran.add(e);
+      revisar.push({
+        tipo: 'resultado_duplicado',
+        mensaje: `"${e.jugador_nombre}" aparece con el mismo equipo el ${e.fecha} en dos torneos (${e.torneo_id} y ${dup.torneo_id}). Se publicó solo el de ${dup.torneo_id}; si son el mismo torneo, añade un alias en config/alias.json.`,
+        torneo_id: e.torneo_id,
+        jugador: e.jugador_nombre,
+        fuentes: [...new Set([...e.fuentes, ...dup.fuentes].map((f) => f.fuente))],
+        detalle: { publicado: dup.id, descartado: e.id },
+      });
+    }
+  }
+  const equiposFinales = equipos.filter((e) => !sobran.has(e));
+  const conEquipos = new Set(equiposFinales.map((e) => e.torneo_id));
+  const torneosFinales = torneos.filter((t) => conEquipos.has(t.id));
+
+  torneosFinales.sort((a, b) => b.fecha.localeCompare(a.fecha) || a.id.localeCompare(b.id));
+  equiposFinales.sort(
+    (a, b) =>
+      b.fecha.localeCompare(a.fecha) ||
+      a.torneo_id.localeCompare(b.torneo_id) ||
+      a.puesto - b.puesto ||
+      a.id.localeCompare(b.id),
+  );
+  return {
+    torneos: torneosFinales,
+    equipos: equiposFinales,
+    revisar,
+    fusiones: resolucion.fusiones,
+  };
 }
 
 /** Los eventos oficiales se muestran con su nombre canónico ("LAIC 2027" → "Latin America International 2027"). */
 function displayTournamentName(nombre: string): string {
   return canonicalTournamentName(nombre) ?? cleanTournamentName(nombre);
+}
+
+/**
+ * Regulación de un torneo cuando las fuentes discrepan: manda la fuente más fiable para la regulación
+ * (las que la indican explícitamente van antes que las que la deducen por fecha) y, dentro de ella,
+ * la más repetida.
+ */
+function tournamentRegulation(items: CandidatoEquipo[], prioridad: PrioridadCampos): string {
+  const mejor = byPriority(items, prioridad, 'regulacion')[0]!.fuente;
+  return mostCommon(items.filter((i) => i.fuente === mejor).map((i) => i.torneo.regulacion));
 }
 
 /** Valor más repetido (a igualdad, el primero en aparecer). */
