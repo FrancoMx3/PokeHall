@@ -1,0 +1,179 @@
+import type { Status } from '@pokehall/shared';
+import { AnimatePresence, motion } from 'framer-motion';
+import { useEffect, useState, type ReactNode } from 'react';
+import { Link, NavLink, useLocation } from 'react-router';
+import { useI18n, type Key } from '../i18n';
+import { useData } from '../lib/data';
+import { timeAgo } from '../lib/format';
+import { SITE } from '../lib/site';
+import { useTheme } from '../lib/theme';
+import { HallBackdrop } from './HallBackdrop';
+import { IconClose, IconGlobe, IconMenu, IconMoon, IconSun } from './Icons';
+import { LogoMark, Wordmark } from './Logo';
+
+const NAV: { to: string; key: Key }[] = [
+  { to: '/buscar', key: 'nav.buscar' },
+  { to: '/torneos', key: 'nav.torneos' },
+  { to: '/jugadores', key: 'nav.jugadores' },
+  { to: '/meta', key: 'nav.meta' },
+  { to: '/comparar', key: 'nav.comparar' },
+  { to: '/acerca', key: 'nav.acerca' },
+];
+
+export function Layout({ children }: { children: ReactNode }) {
+  const { t } = useI18n();
+  const location = useLocation();
+  useEffect(() => {
+    window.scrollTo({ top: 0 });
+  }, [location.pathname]);
+  return (
+    <div className="flex min-h-dvh flex-col">
+      <a
+        href="#contenido"
+        className="sr-only z-50 rounded-lg bg-[var(--surface-strong)] px-4 py-2 focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
+      >
+        {t('nav.saltar')}
+      </a>
+      <HallBackdrop />
+      <Header />
+      <main id="contenido" className="mx-auto w-full max-w-7xl flex-1 px-4 pb-16 pt-6 sm:px-6 lg:px-10">
+        {children}
+      </main>
+      <Footer />
+    </div>
+  );
+}
+
+function Header() {
+  const { t, lang, setLang } = useI18n();
+  const { theme, toggle } = useTheme();
+  const [open, setOpen] = useState(false);
+  const location = useLocation();
+  useEffect(() => setOpen(false), [location.pathname]);
+  const linkClass = ({ isActive }: { isActive: boolean }) =>
+    `relative rounded-lg px-3 py-2 text-sm font-medium transition hover:text-[var(--accent-strong)] ${isActive ? 'text-[var(--accent-strong)]' : 'text-[var(--text-muted)]'}`;
+  return (
+    <header className="sticky top-0 z-40 border-b border-[var(--border)] bg-[color-mix(in_srgb,var(--bg)_82%,transparent)] backdrop-blur-md">
+      <div className="mx-auto flex h-16 max-w-7xl items-center gap-4 px-4 sm:px-6 lg:px-10">
+        <Link to="/" className="flex items-center gap-2.5" aria-label={`${SITE.nombre} — ${t('nav.inicio')}`}>
+          <LogoMark size={34} />
+          <Wordmark />
+        </Link>
+        <nav aria-label="Principal" className="ml-4 hidden items-center gap-1 lg:flex">
+          {NAV.map((n) => (
+            <NavLink key={n.to} to={n.to} className={linkClass}>
+              {({ isActive }) => (
+                <>
+                  {t(n.key)}
+                  {isActive && (
+                    <motion.span layoutId="nav-underline" className="absolute inset-x-3 -bottom-0.5 h-px bg-[var(--accent)]" />
+                  )}
+                </>
+              )}
+            </NavLink>
+          ))}
+        </nav>
+        <div className="ml-auto flex items-center gap-1">
+          <button
+            type="button"
+            onClick={() => setLang(lang === 'es' ? 'en' : 'es')}
+            className="btn btn-ghost !px-2.5 !py-2 text-xs"
+            aria-label={t('idioma.cambiar')}
+            title={t('idioma.cambiar')}
+          >
+            <IconGlobe size={16} />
+            <span className="pixel">{lang === 'es' ? 'EN' : 'ES'}</span>
+          </button>
+          <button
+            type="button"
+            onClick={toggle}
+            className="btn btn-ghost !px-2.5 !py-2"
+            aria-label={theme === 'dark' ? t('tema.claro') : t('tema.oscuro')}
+            title={theme === 'dark' ? t('tema.claro') : t('tema.oscuro')}
+          >
+            {theme === 'dark' ? <IconSun size={16} /> : <IconMoon size={16} />}
+          </button>
+          <button
+            type="button"
+            className="btn btn-ghost !px-2.5 !py-2 lg:hidden"
+            aria-expanded={open}
+            aria-controls="menu-movil"
+            aria-label={open ? t('nav.cerrar') : t('nav.menu')}
+            onClick={() => setOpen((o) => !o)}
+          >
+            {open ? <IconClose size={18} /> : <IconMenu size={18} />}
+          </button>
+        </div>
+      </div>
+      <AnimatePresence>
+        {open && (
+          <motion.nav
+            id="menu-movil"
+            aria-label="Principal"
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: 'auto', opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            className="overflow-hidden border-t border-[var(--border)] lg:hidden"
+          >
+            <ul className="grid gap-1 px-4 py-3">
+              {[{ to: '/', key: 'nav.inicio' as Key }, ...NAV].map((n) => (
+                <li key={n.to}>
+                  <NavLink to={n.to} end className={linkClass}>
+                    {t(n.key)}
+                  </NavLink>
+                </li>
+              ))}
+            </ul>
+          </motion.nav>
+        )}
+      </AnimatePresence>
+    </header>
+  );
+}
+
+/** "Última actualización" leyendo status.json, con aviso si tiene más de 48 h. */
+export function UpdateIndicator({ compact = false }: { compact?: boolean }) {
+  const { t, lang } = useI18n();
+  const { data } = useData<Status>('status.json');
+  if (!data) return null;
+  const hours = (Date.now() - Date.parse(data.fecha)) / 3600_000;
+  const stale = hours > SITE.horasDesactualizado;
+  const failing = data.fuentes.filter((f) => !f.ok).length;
+  return (
+    <p className={`flex flex-wrap items-center gap-2 text-xs ${compact ? '' : 'justify-center'}`} role="status">
+      <span className={`inline-block h-2 w-2 rounded-full ${stale ? 'bg-red-500' : 'bg-emerald-400'} shadow-[0_0_8px_currentColor]`} aria-hidden />
+      <span className="text-[var(--text-muted)]">
+        <time dateTime={data.fecha} title={new Date(data.fecha).toLocaleString(lang)}>
+          {t('estado.actualizado', { hace: timeAgo(data.fecha, lang) })}
+        </time>
+      </span>
+      {stale && <span className="font-semibold text-red-400">{t('estado.desactualizado', { h: SITE.horasDesactualizado })}</span>}
+      {!stale && failing > 0 && <span className="text-amber-400">{t('estado.errores', { n: failing })}</span>}
+    </p>
+  );
+}
+
+function Footer() {
+  const { t } = useI18n();
+  return (
+    <footer className="border-t border-[var(--border)] bg-[color-mix(in_srgb,var(--bg)_70%,transparent)]">
+      <div className="mx-auto grid max-w-7xl gap-4 px-4 py-8 text-center sm:px-6 lg:px-10">
+        <div className="flex items-center justify-center gap-2">
+          <LogoMark size={24} />
+          <span className="font-display text-sm tracking-[0.2em] text-[var(--accent)]">POKEHALL · HALL DE LA FAMA</span>
+        </div>
+        <UpdateIndicator />
+        <p className="mx-auto max-w-3xl text-xs leading-relaxed text-[var(--text-faint)]">{t('footer.aviso')}</p>
+        <p className="flex flex-wrap justify-center gap-4 text-xs text-[var(--text-muted)]">
+          <Link to="/acerca" className="hover:text-[var(--accent)]">
+            {t('nav.acerca')}
+          </Link>
+          <a href={SITE.repo} className="hover:text-[var(--accent)]" target="_blank" rel="noreferrer">
+            {t('footer.codigo')}
+          </a>
+          <span>{t('footer.datos')}</span>
+        </p>
+      </div>
+    </footer>
+  );
+}
