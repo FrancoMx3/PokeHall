@@ -192,3 +192,7 @@ Si eres una IA a la que le han pedido añadir un formato:
 5. Añade una fila a la tabla de decisiones de `docs/BITACORA.md` (fecha, decisión, motivo).
 6. Si cambias algo de este proceso, actualiza esta guía y `docs/GUIA-USUARIO.md`.
 7. Nunca escribas claves ni tokens en el código: ver `.env.example`.
+
+## 2026-12-14 · Formas en v6
+
+Añade la forma de Showdown con su nombre completo. El mapa requiredItem identifica la piedra tras fusionar los sets. Para excepciones sin piedra revisa scraper/src/competitive.ts y añade casos positivos y negativos en scraper/test/competitive.test.ts. No generalices la regla de Rayquaza a todas las regulaciones. El recolector reconoce una especie aún ausente como provisional tras observarla en dos torneos y dos jugadores. Comprueba data/revisar.json, el índice de forma y su presencia en Meta antes de publicar.

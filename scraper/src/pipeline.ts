@@ -1,3 +1,4 @@
+import { resolveCompetitiveForms } from './competitive';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import {
@@ -128,7 +129,10 @@ export async function runPipeline(opts: PipelineOptions) {
     fuentes: join(opts.dataDir, 'fuentes-detectadas.json'),
     juegos: join(opts.dataDir, 'juegos-detectados.json'),
   };
-  const regulacionesDetectadas = await readJson<RegulacionEntrada[]>(detectadasPath.regulaciones, []);
+  const regulacionesDetectadas = await readJson<RegulacionEntrada[]>(
+    detectadasPath.regulaciones,
+    [],
+  );
   const fuentesDetectadas = await readJson<SheetFuente[]>(detectadasPath.fuentes, []);
   const juegosDetectados = await readJson<JuegoEntrada[]>(detectadasPath.juegos, []);
   let config = await loadConfig(opts.configDir, opts.sourcesFile, {
@@ -148,7 +152,10 @@ export async function runPipeline(opts: PipelineOptions) {
   const prevTorneos = await readJson<Torneo[]>(join(paths.db, 'torneos.json'), []);
   const prevEquipos = await readJson<Equipo[]>(join(paths.db, 'equipos.json'), []);
   const prevRevisar = await readJson<Revision[]>(paths.revisar, []);
-  const prevStatus = await readJson<{ fuentes?: StatusFuente[] }>(join(opts.dataDir, 'status.json'), {});
+  const prevStatus = await readJson<{ fuentes?: StatusFuente[] }>(
+    join(opts.dataDir, 'status.json'),
+    {},
+  );
 
   const http = new PoliteHttp({
     userAgent: config.sources.userAgent,
@@ -346,7 +353,9 @@ export async function runPipeline(opts: PipelineOptions) {
   // Fusión con alias de jugador detectados automáticamente (mismo resultado con dos nombres).
   const merged = mergeWithAutoAlias({ candidatos, alias, prioridad: config.prioridad });
   if (merged.aliasDetectados.length)
-    log.info(`${merged.aliasDetectados.length} alias de jugador detectados y aplicados automáticamente`);
+    log.info(
+      `${merged.aliasDetectados.length} alias de jugador detectados y aplicados automáticamente`,
+    );
   await writeJson(join(opts.dataDir, 'alias-detectados.json'), merged.aliasDetectados, true);
   const revisar = [...merged.revisar];
   for (const aviso of avisosDescubrimiento)
@@ -363,8 +372,10 @@ export async function runPipeline(opts: PipelineOptions) {
   // errata de la fuente. Lo nuevo se publica como provisional (ver provisionalSpecies); lo demás se aparta.
   const provisionales = new Map<string, string>();
   if (dex) {
+    resolveCompetitiveForms(merged.equipos, dex);
     const conocida = (especie: string) => Boolean(dex.species[toId(especie)]);
-    for (const [id, nombre] of provisionalSpecies(merged.equipos, conocida)) provisionales.set(id, nombre);
+    for (const [id, nombre] of provisionalSpecies(merged.equipos, conocida))
+      provisionales.set(id, nombre);
     const unknown = new Map<string, string[]>();
     for (const e of merged.equipos)
       for (const p of e.pokemon)
@@ -374,12 +385,20 @@ export async function runPipeline(opts: PipelineOptions) {
     // una fuente no debe bloquear la actualización de todo el sitio.
     if (unknown.size) {
       const antes = merged.equipos.length;
-      merged.equipos = merged.equipos.filter((e) => e.pokemon.every((p) => conocida(p.especie) || provisionales.has(toId(p.especie))));
-      log.warn(`${antes - merged.equipos.length} equipo(s) apartado(s) por especies desconocidas: ${[...unknown.keys()].join(', ')}`);
+      merged.equipos = merged.equipos.filter((e) =>
+        e.pokemon.every((p) => conocida(p.especie) || provisionales.has(toId(p.especie))),
+      );
+      log.warn(
+        `${antes - merged.equipos.length} equipo(s) apartado(s) por especies desconocidas: ${[...unknown.keys()].join(', ')}`,
+      );
     }
+    const activos = new Set(merged.equipos.map((e) => e.torneo_id));
+    merged.torneos = merged.torneos.filter((t) => activos.has(t.id));
     for (const [id, nombre] of provisionales) {
       const es = merged.equipos.filter((e) => e.pokemon.some((p) => toId(p.especie) === id));
-      log.info(`Especie nueva aún sin datos en Showdown, publicada como provisional: ${nombre} (${es.length} equipos)`);
+      log.info(
+        `Especie nueva aún sin datos en Showdown, publicada como provisional: ${nombre} (${es.length} equipos)`,
+      );
       revisar.push({
         tipo: 'especie_nueva',
         mensaje: `Pokémon nuevo «${nombre}»: aparece en ${es.length} equipos pero Pokémon Showdown aún no lo tiene. Se publica ya (sin tipos ni sprite propio) y se completa solo cuando Showdown lo añada. Si fuera una errata, añade el alias en config/alias.json → pokemon.`,
@@ -531,16 +550,25 @@ export function applySpeciesAliases(
   dex: DexLite,
 ): number {
   let n = 0;
+  const repetidas = new Map<string, Set<string>>();
   for (const c of candidatos)
     for (const p of c.pokemon) {
-      if (dex.species[toId(p.especie)]) continue;
+      const id = toId(p.especie);
+      if (!dex.species[id])
+        repetidas.set(id, (repetidas.get(id) ?? new Set()).add(c.torneo?.nombre ?? ''));
+    }
+  for (const c of candidatos)
+    for (const p of c.pokemon) {
       let norm = normalizeSpecies(p.especie, { alias, dex, item: p.objeto });
       if (!dex.species[toId(norm.display)]) {
         // Errata evidente de la fuente («Pellipper»): la especie de la Pokédex más parecida, si es única.
+        if ((repetidas.get(toId(p.especie))?.size ?? 0) > 1 || /-Mega\b/i.test(p.especie)) continue;
         const parecida = closestSpecies(norm.display, dex);
         if (!parecida) continue;
         norm = normalizeSpecies(parecida, { alias, dex, item: p.objeto });
       }
+      if (p.especie === norm.display && p.especie_id === norm.id && p.forma === norm.forma)
+        continue;
       p.especie = norm.display;
       p.especie_id = norm.id;
       p.forma = norm.forma;
@@ -557,9 +585,15 @@ export function applySpeciesAliases(
  * Adelanta el inicio de las regulaciones detectadas a su primer torneo en una fuente que declara la
  * regulación explícitamente. Modifica la lista y devuelve los avisos.
  */
-export function adjustDetectedStart(regs: RegulacionEntrada[], candidatos: CandidatoEquipo[], fuentes: Fuente[]): string[] {
+export function adjustDetectedStart(
+  regs: RegulacionEntrada[],
+  candidatos: CandidatoEquipo[],
+  fuentes: Fuente[],
+): string[] {
   const explicitas = new Set(
-    fuentes.flatMap((f) => (f.tipo === 'limitless' || (f.tipo === 'google-sheets-csv' && f.regulacion) ? [f.grupo] : [])),
+    fuentes.flatMap((f) =>
+      f.tipo === 'limitless' || (f.tipo === 'google-sheets-csv' && f.regulacion) ? [f.grupo] : [],
+    ),
   );
   const avisos: string[] = [];
   for (const r of regs) {
@@ -569,7 +603,9 @@ export function adjustDetectedStart(regs: RegulacionEntrada[], candidatos: Candi
       .sort();
     const primera = fechas[0];
     if (primera && (!r.desde || primera < r.desde)) {
-      avisos.push(`${r.id.toUpperCase()}: inicio adelantado de ${r.desde ?? '?'} a ${primera} (primer torneo conocido)`);
+      avisos.push(
+        `${r.id.toUpperCase()}: inicio adelantado de ${r.desde ?? '?'} a ${primera} (primer torneo conocido)`,
+      );
       r.desde = primera;
     }
   }
@@ -614,8 +650,14 @@ export function otraForma(a: string, b: string): boolean {
  * errata de una fuente no se repite así (y las evidentes ya las corrige closestSpecies). Se publican
  * como provisionales y, en cuanto Showdown las añade, pasan a ser normales sin hacer nada.
  */
-export function provisionalSpecies(equipos: Equipo[], conocida: (especie: string) => boolean): Map<string, string> {
-  const vistas = new Map<string, { nombre: string; jugadores: Set<string>; torneos: Set<string> }>();
+export function provisionalSpecies(
+  equipos: Equipo[],
+  conocida: (especie: string) => boolean,
+): Map<string, string> {
+  const vistas = new Map<
+    string,
+    { nombre: string; jugadores: Set<string>; torneos: Set<string> }
+  >();
   for (const e of equipos)
     for (const p of e.pokemon) {
       if (conocida(p.especie)) continue;
@@ -626,7 +668,11 @@ export function provisionalSpecies(equipos: Equipo[], conocida: (especie: string
       v.torneos.add(e.torneo_id);
       vistas.set(id, v);
     }
-  return new Map([...vistas].filter(([, v]) => v.jugadores.size >= 2 && v.torneos.size >= 2).map(([id, v]) => [id, v.nombre]));
+  return new Map(
+    [...vistas]
+      .filter(([, v]) => v.jugadores.size >= 2 && v.torneos.size >= 2)
+      .map(([id, v]) => [id, v.nombre]),
+  );
 }
 
 /**

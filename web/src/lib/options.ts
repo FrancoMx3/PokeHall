@@ -40,8 +40,7 @@ export function buildOptions(equipos: Equipo[]): OptionCounts {
     t.count++;
     torneos.set(e.torneo_id, t);
     for (const p of e.pokemon) {
-      // Para el filtro de especie usamos el id base (agrupa formas Mega con su especie).
-      especies.add(p.especie.replace(/-(Mega(-[XYZ])?|Primal)$/i, ''), p.especie_id);
+      especies.add(p.especie);
       objetos.add(p.objeto);
       habilidades.add(p.habilidad);
       teratipos.add(p.teratipo);

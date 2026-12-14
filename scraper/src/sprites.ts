@@ -48,7 +48,7 @@ export function spriteVersion(bytes: Uint8Array): string {
 /**
  * Descarga SOLO los sprites de las especies que aparecen en los datos: animado (ani/*.gif) y estático
  * (gen5/*.png) como respaldo; si no hay estático de píxeles, la ilustración (dex/*.png). Si una forma no
- * tiene sprite, se usa el de la especie base mientras tanto.
+ * tiene sprite, se conserva su marcador hasta que aparezca el propio.
  *
  * Se actualiza solo: lo provisional (GIF de un fotograma, como las megas nuevas de Champions, o el sprite
  * base en lugar de una forma) se comprueba cada día, y en cuanto Showdown publica la animación o el
@@ -64,7 +64,12 @@ export async function syncSprites(opts: {
   log: Logger;
   enabled: boolean;
   ahora?: number;
-}): Promise<{ map: DexData['sprites']; descargados: number; actualizados: string[]; faltantes: string[] }> {
+}): Promise<{
+  map: DexData['sprites'];
+  descargados: number;
+  actualizados: string[];
+  faltantes: string[];
+}> {
   const { http, dex, dir, state, log } = opts;
   const map: DexData['sprites'] = {};
   let descargados = 0;
@@ -77,6 +82,8 @@ export async function syncSprites(opts: {
   async function download(rel: string): Promise<Uint8Array | null> {
     const bytes = await http.binary(`${BASE}/${rel}`);
     revisados[rel] = new Date(ahora).toISOString();
+    if (bytes && !analyzeSprite(bytes, rel))
+      throw new Error('Imagen inválida, se conserva la última válida');
     return bytes;
   }
 
@@ -107,7 +114,12 @@ export async function syncSprites(opts: {
   /** Vuelve a descargar un sprite ya guardado y lo sustituye si Showdown lo cambió. */
   async function refresh(rel: string, provisional: boolean): Promise<void> {
     if (!opts.enabled) return;
-    const motivo = needsRevision({ provisional, ultimaRevision: revisados[rel], ahora, presupuestoNormal: presupuesto });
+    const motivo = needsRevision({
+      provisional,
+      ultimaRevision: revisados[rel],
+      ahora,
+      presupuestoNormal: presupuesto,
+    });
     if (!motivo) return;
     if (motivo === 'normal') presupuesto--;
     try {
@@ -115,7 +127,14 @@ export async function syncSprites(opts: {
       if (!nuevo) return; // Si Showdown lo retirara, se conserva el que hay.
       const viejo = await readFile(join(dir, rel));
       if (Buffer.compare(Buffer.from(nuevo), viejo) !== 0) {
+        if (
+          rel.endsWith('.gif') &&
+          (analyzeSprite(viejo, rel)?.fotogramas ?? 0) > 1 &&
+          (analyzeSprite(nuevo, rel)?.fotogramas ?? 0) <= 1
+        )
+          return;
         await writeFile(join(dir, rel), nuevo);
+        info.delete(rel);
         actualizados.push(rel);
       }
     } catch (err) {
@@ -131,7 +150,10 @@ export async function syncSprites(opts: {
       if (!bytes) info.set(rel, null);
       else {
         const m = analyzeSprite(bytes, rel);
-        info.set(rel, { geom: m ? [m.ancho, m.alto, ...m.caja, m.fotogramas] : null, v: spriteVersion(bytes) });
+        info.set(rel, {
+          geom: m ? [m.ancho, m.alto, ...m.caja, m.fotogramas] : null,
+          v: spriteVersion(bytes),
+        });
       }
     }
     return info.get(rel) ?? null;
@@ -139,20 +161,17 @@ export async function syncSprites(opts: {
 
   for (const name of new Set(opts.species)) {
     const sid = spriteId(name, dex);
-    const entry = dex?.species[toId(name)];
-    const baseSid = entry?.baseSpecies ? toId(entry.baseSpecies) : sid.split('-')[0]!;
+    // Nunca representar una mega con el dibujo de otra forma.
     const propioA = await ensure('ani', sid);
     const propioS = await ensure('gen5', sid);
-    const a = propioA ?? (sid !== baseSid ? await ensure('ani', baseSid) : null);
+    const a = propioA;
     // Sin sprite de píxeles propio (Pokémon de una generación recién salida), la ilustración de Showdown
     // (dex/) llega antes y es mejor que mostrar la especie base.
-    const s = propioS ?? (await ensure('dex', sid)) ?? (sid !== baseSid ? await ensure('gen5', baseSid) : null);
+    const s = propioS ?? (await ensure('dex', sid));
     if (!a && !s) faltantes.push(name);
     // Un GIF de un solo fotograma es un marcador hasta que Showdown lo anime: se comprueba cada día.
     if (propioA) await refresh(propioA, ((await describe(propioA))?.geom?.[6] ?? 2) <= 1);
     if (propioS) await refresh(propioS, false);
-    if (propioA) info.delete(propioA);
-    if (propioS) info.delete(propioS);
     const ia = a ? await describe(a) : null;
     const is = s ? await describe(s) : null;
     map[toId(name)] = {
@@ -163,8 +182,10 @@ export async function syncSprites(opts: {
     };
   }
   if (descargados) log.info(`${descargados} sprites nuevos descargados`);
-  if (actualizados.length) log.info(`Sprites actualizados por Showdown: ${actualizados.join(', ')}`);
-  if (faltantes.length && opts.enabled) log.warn(`Sin sprite (se usará silueta): ${faltantes.slice(0, 10).join(', ')}`);
+  if (actualizados.length)
+    log.info(`Sprites actualizados por Showdown: ${actualizados.join(', ')}`);
+  if (faltantes.length && opts.enabled)
+    log.warn(`Sin sprite (se usará silueta): ${faltantes.slice(0, 10).join(', ')}`);
   return { map, descargados, actualizados, faltantes };
 }
 

@@ -1,3 +1,4 @@
+import { DATA_VERSION } from '@pokehall/shared';
 import { useEffect, useState } from 'react';
 
 /** Base de los JSON publicados por el recolector (misma web, carpeta /data). */
@@ -13,7 +14,7 @@ export class NotFoundError extends Error {
 export function fetchData<T>(path: string): Promise<T> {
   let p = cache.get(path);
   if (!p) {
-    p = fetch(DATA_BASE + path).then(async (res) => {
+    p = fetch(DATA_BASE + path + '?schema=' + DATA_VERSION).then(async (res) => {
       if (res.status === 404) throw new NotFoundError(path);
       if (!res.ok) throw new Error(`HTTP ${res.status} al cargar ${path}`);
       // Cloudflare Pages sirve index.html para rutas inexistentes: lo detectamos como 404.

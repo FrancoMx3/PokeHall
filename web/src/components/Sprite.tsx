@@ -10,8 +10,7 @@ import { spriteLayout } from '../lib/sprite-layout';
  * Con la geometría que calcula el recolector (caja de píxeles visibles y número de fotogramas):
  * - se encuadra el Pokémon por lo que se VE, no por el lienzo (cada imagen trae márgenes distintos);
  * - con `suelo` sus pies se apoyan a esa altura del recuadro (plataformas, plintos); sin él, se centra;
- * - si la imagen es estática (megas nuevas sin animar o el PNG de respaldo) y se pidió animación, se le
- *   da una animación de reposo sutil para que no parezca congelado junto a los demás.
+ * - solo se reproducen los fotogramas disponibles de Showdown.
  */
 export function Sprite(props: SpriteProps) {
   // La clave reinicia la cadena de respaldo cuando cambia la especie.
@@ -32,6 +31,8 @@ function SpriteInner({ especie, size = 64, animated = true, className = '', suel
   const sp = spriteFor(dex, especie);
   const sources: { src: string; geom: SpriteGeom | null }[] = [];
   if (animated && sp.animated) sources.push({ src: sp.animated, geom: sp.animatedGeom });
+  if (!animated && sp.animated && sp.animatedGeom?.[6] === 1)
+    sources.push({ src: sp.animated, geom: sp.animatedGeom });
   if (sp.still) sources.push({ src: sp.still, geom: sp.stillGeom });
   const [index, setIndex] = useState(0);
   const actual = sources[index];
@@ -66,7 +67,6 @@ function SpriteInner({ especie, size = 64, animated = true, className = '', suel
     );
   }
   const l = spriteLayout(geom, size, suelo);
-  const reposo = animated && geom[6] <= 1;
   const style: CSSProperties = {
     position: 'absolute',
     left: l.left,
@@ -75,23 +75,15 @@ function SpriteInner({ especie, size = 64, animated = true, className = '', suel
     height: l.height,
     maxWidth: 'none',
     transformOrigin: l.origin,
-    // Cada Pokémon «respira» a destiempo de los demás.
-    animationDelay: reposo ? `${-(hash(especie) % 2800)}ms` : undefined,
   };
   return (
     <span
       className={`relative inline-block shrink-0 ${className}`}
       style={{ width: size, height: size }}
     >
-      <img {...img} className={`${pixel} ${reposo ? 'sprite-idle' : ''}`} style={style} />
+      <img {...img} className={pixel} style={style} />
     </span>
   );
-}
-
-function hash(t: string): number {
-  let h = 0;
-  for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) >>> 0;
-  return h;
 }
 
 function Silhouette({

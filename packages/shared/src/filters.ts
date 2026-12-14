@@ -81,7 +81,7 @@ export function countActiveFilters(f: TeamFilters): number {
 }
 
 export function setMatches(p: PokemonSet, s: SetFilter): boolean {
-  if (s.especie && p.especie_id !== toId(s.especie) && toId(p.especie) !== toId(s.especie)) return false;
+  if (s.especie && toId(p.especie) !== toId(s.especie)) return false;
   if (s.objeto && toId(p.objeto) !== toId(s.objeto)) return false;
   if (s.habilidad && toId(p.habilidad) !== toId(s.habilidad)) return false;
   if (s.teratipo && toId(p.teratipo) !== toId(s.teratipo)) return false;
@@ -92,9 +92,9 @@ export function setMatches(p: PokemonSet, s: SetFilter): boolean {
   return true;
 }
 
-/** Una especie coincide por id base ("charizard") o por forma exacta ("charizardmegay"). */
+/** Una especie coincide solo por forma exacta ("charizardmegay"). */
 function hasSpecies(e: Equipo, id: string): boolean {
-  return e.pokemon.some((p) => p.especie_id === id || toId(p.especie) === id);
+  return e.pokemon.some((p) => toId(p.especie) === id);
 }
 
 /** Contexto opcional: a qué juego pertenece cada regulación (necesario para filtrar por juego). */
@@ -104,7 +104,8 @@ export interface FilterContext {
 
 export function matchesFilters(e: Equipo, f: TeamFilters, ctx: FilterContext = {}): boolean {
   if (f.regulaciones.length && !f.regulaciones.includes(e.regulacion)) return false;
-  if (f.juego && f.juego !== JUEGO_TODOS && ctx.juegoDe && ctx.juegoDe(e.regulacion) !== f.juego) return false;
+  if (f.juego && f.juego !== JUEGO_TODOS && ctx.juegoDe && ctx.juegoDe(e.regulacion) !== f.juego)
+    return false;
   if (f.torneo && e.torneo_id !== f.torneo) return false;
   if (f.puestos.length && !f.puestos.includes(e.puesto)) return false;
   if (f.division && e.division !== f.division) return false;
@@ -122,9 +123,17 @@ export function matchesFilters(e: Equipo, f: TeamFilters, ctx: FilterContext = {
 
 export function sortTeams(list: Equipo[], orden: TeamFilters['orden']): Equipo[] {
   const copy = [...list];
-  if (orden === 'antiguo') copy.sort((a, b) => a.fecha.localeCompare(b.fecha) || a.puesto - b.puesto);
-  else if (orden === 'puesto') copy.sort((a, b) => a.puesto - b.puesto || b.fecha.localeCompare(a.fecha));
-  else copy.sort((a, b) => b.fecha.localeCompare(a.fecha) || a.torneo_id.localeCompare(b.torneo_id) || a.puesto - b.puesto);
+  if (orden === 'antiguo')
+    copy.sort((a, b) => a.fecha.localeCompare(b.fecha) || a.puesto - b.puesto);
+  else if (orden === 'puesto')
+    copy.sort((a, b) => a.puesto - b.puesto || b.fecha.localeCompare(a.fecha));
+  else
+    copy.sort(
+      (a, b) =>
+        b.fecha.localeCompare(a.fecha) ||
+        a.torneo_id.localeCompare(b.torneo_id) ||
+        a.puesto - b.puesto,
+    );
   return copy;
 }
 

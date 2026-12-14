@@ -5,6 +5,7 @@
   "type": "module",
   "description": "Recolector de PokeHall: descarga, valida, deduplica y publica los equipos como JSON",
   "scripts": {
+    "reindex": "tsx src/reindex.ts",
     "collect": "tsx src/index.ts",
     "collect:fixtures": "tsx src/index.ts --fixtures",
     "typecheck": "tsc -p tsconfig.json"

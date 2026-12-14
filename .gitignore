@@ -25,3 +25,6 @@ npm-debug.log*
 
 # Salidas temporales del recolector en modo fixtures
 scraper/.out/
+
+# Copias locales de restauración
+*.bundle

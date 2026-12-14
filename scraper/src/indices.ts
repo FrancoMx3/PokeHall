@@ -1,6 +1,7 @@
 import { join } from 'node:path';
 import {
   computeMetaStats,
+  toId,
   DATA_VERSION,
   toRef,
   topSpecies,
@@ -42,7 +43,8 @@ export const OCULTO_ID = 'oculto';
 export function sanitizeTeams(equipos: Equipo[], jugadores: Map<string, Jugador>): Equipo[] {
   return equipos.map((e) => {
     const j = jugadores.get(e.jugador_id);
-    if (j?.oculto) return { ...e, jugador_id: OCULTO_ID, jugador_nombre: 'Jugador oculto', pais: null };
+    if (j?.oculto)
+      return { ...e, jugador_id: OCULTO_ID, jugador_nombre: 'Jugador oculto', pais: null };
     return e;
   });
 }
@@ -65,14 +67,20 @@ function resumenJugador(j: Jugador, equipos: Equipo[]): JugadorResumen {
     por_reg: Object.fromEntries(
       [...groupBy(equipos, (e) => e.regulacion)].map(([reg, es]) => [
         reg,
-        [es.filter((e) => e.puesto === 1).length, es.filter((e) => e.puesto <= 2).length, es.length] as [number, number, number],
+        [
+          es.filter((e) => e.puesto === 1).length,
+          es.filter((e) => e.puesto <= 2).length,
+          es.length,
+        ] as [number, number, number],
       ]),
     ),
   };
 }
 
 function resumenTorneo(t: Torneo, equipos: Equipo[]): TorneoResumen {
-  const champ = equipos.filter((e) => e.puesto === 1 && e.division === 'masters')[0] ?? equipos.find((e) => e.puesto === 1);
+  const champ =
+    equipos.filter((e) => e.puesto === 1 && e.division === 'masters')[0] ??
+    equipos.find((e) => e.puesto === 1);
   return {
     id: t.id,
     nombre: t.nombre,
@@ -84,7 +92,11 @@ function resumenTorneo(t: Torneo, equipos: Equipo[]): TorneoResumen {
     fuentes: [...new Set(t.fuentes.map((f) => f.fuente))],
     equipos: equipos.length,
     campeon: champ
-      ? { jugador_id: champ.jugador_id, jugador_nombre: champ.jugador_nombre, especies: champ.pokemon.map((p) => p.especie) }
+      ? {
+          jugador_id: champ.jugador_id,
+          jugador_nombre: champ.jugador_nombre,
+          especies: champ.pokemon.map((p) => p.especie),
+        }
       : null,
   };
 }
@@ -104,7 +116,10 @@ function groupBy<T>(list: T[], key: (x: T) => string): Map<string, T[]> {
  * Escribe todos los índices en web/public/data/, divididos en archivos pequeños:
  * la web carga solo la regulación que se consulta y el bot lee índices de pocos KB.
  */
-export async function publishIndices(outDir: string, input: PublishInput): Promise<{ archivos: number }> {
+export async function publishIndices(
+  outDir: string,
+  input: PublishInput,
+): Promise<{ archivos: number }> {
   let archivos = 0;
   const w = async (rel: string, data: unknown) => {
     await writeJson(join(outDir, rel), data);
@@ -129,7 +144,10 @@ export async function publishIndices(outDir: string, input: PublishInput): Promi
         ...r,
         equipos: es.length,
         torneos: new Set(es.map((e) => e.torneo_id)).size,
-        ultima_fecha: es.reduce<string | null>((max, e) => (!max || e.fecha > max ? e.fecha : max), null),
+        ultima_fecha: es.reduce<string | null>(
+          (max, e) => (!max || e.fecha > max ? e.fecha : max),
+          null,
+        ),
         top: topSpecies(es, 3).map((x) => x.especie),
       };
     })
@@ -159,7 +177,7 @@ export async function publishIndices(outDir: string, input: PublishInput): Promi
       torneos: input.torneos.length,
       equipos: equipos.length,
       jugadores: porJugador.size,
-      especies: new Set(equipos.flatMap((e) => e.pokemon.map((p) => p.especie_id))).size,
+      especies: new Set(equipos.flatMap((e) => e.pokemon.map((p) => toId(p.especie)))).size,
     },
   };
   await w('manifest.json', manifest);
@@ -182,8 +200,14 @@ export async function publishIndices(outDir: string, input: PublishInput): Promi
   const torneoFiles = new Set<string>();
   for (const t of input.torneos) {
     const detalle: TorneoDetalle = {
-      torneo: { ...resumenTorneo(t, porTorneo.get(t.id) ?? []), organizador: t.organizador ?? null, online: t.online ?? null },
-      equipos: (porTorneo.get(t.id) ?? []).sort((a, b) => a.division.localeCompare(b.division) || a.puesto - b.puesto),
+      torneo: {
+        ...resumenTorneo(t, porTorneo.get(t.id) ?? []),
+        organizador: t.organizador ?? null,
+        online: t.online ?? null,
+      },
+      equipos: (porTorneo.get(t.id) ?? []).sort(
+        (a, b) => a.division.localeCompare(b.division) || a.puesto - b.puesto,
+      ),
     };
     torneoFiles.add(`${t.id}.json`);
     await w(`torneo/${t.id}.json`, detalle);
@@ -201,7 +225,14 @@ export async function publishIndices(outDir: string, input: PublishInput): Promi
     if (!resumen.perfil) continue; // Junior/Senior: sin placa detallada ni redes.
     const porRegJ = groupBy(es, (e) => e.regulacion);
     const detalle: JugadorDetalle = {
-      jugador: { id: j.id, nombre: j.nombre, alias: j.alias, pais: j.pais, division: j.division, redes: j.redes },
+      jugador: {
+        id: j.id,
+        nombre: j.nombre,
+        alias: j.alias,
+        pais: j.pais,
+        division: j.division,
+        redes: j.redes,
+      },
       resumen,
       equipos: [...es].sort((a, b) => b.fecha.localeCompare(a.fecha)),
       por_regulacion: [...porRegJ.entries()].map(([regulacion, list]) => ({
@@ -216,13 +247,19 @@ export async function publishIndices(outDir: string, input: PublishInput): Promi
     await w(`jugador/${id}.json`, detalle);
   }
   await pruneDir(join(outDir, 'jugador'), jugadorFiles);
-  resumenesJ.sort((a, b) => b.titulos - a.titulos || b.podios - a.podios || b.top5 - a.top5 || b.ultimo.localeCompare(a.ultimo));
+  resumenesJ.sort(
+    (a, b) =>
+      b.titulos - a.titulos ||
+      b.podios - a.podios ||
+      b.top5 - a.top5 ||
+      b.ultimo.localeCompare(a.ultimo),
+  );
   await w('jugadores.json', resumenesJ);
 
   // --- Índice por Pokémon (para el bot y las páginas de especie) ---
   const porEspecie = new Map<string, Equipo[]>();
   for (const e of equipos)
-    for (const id of new Set(e.pokemon.map((p) => p.especie_id))) {
+    for (const id of new Set(e.pokemon.map((p) => toId(p.especie)))) {
       const arr = porEspecie.get(id);
       if (arr) arr.push(e);
       else porEspecie.set(id, [e]);
@@ -253,7 +290,14 @@ export async function publishIndices(outDir: string, input: PublishInput): Promi
   // --- Índices compactos para el bot (búsqueda por nombre en pocos ms de CPU) ---
   await w(
     'bot/jugadores.json',
-    resumenesJ.map((j): IndiceJugador => [j.id, j.nombre, j.perfil ? 1 : 0, j.titulos, j.top5, j.pais]),
+    resumenesJ.map((j): IndiceJugador => [
+      j.id,
+      j.nombre,
+      j.perfil ? 1 : 0,
+      j.titulos,
+      j.top5,
+      j.pais,
+    ]),
   );
   await w(
     'bot/torneos.json',
@@ -262,7 +306,11 @@ export async function publishIndices(outDir: string, input: PublishInput): Promi
   await w(
     'bot/especies.json',
     [...porEspecie.entries()]
-      .map(([id, es]): IndiceEspecie => [id, es[0]!.pokemon.find((p) => p.especie_id === id)!.especie.replace(/-(Mega(-[XYZ])?|Primal)$/, ''), es.length])
+      .map(([id, es]): IndiceEspecie => [
+        id,
+        es[0]!.pokemon.find((p) => toId(p.especie) === id)!.especie,
+        es.length,
+      ])
       .sort((a, b) => b[2] - a[2]),
   );
   for (const [reg, es] of porReg) {

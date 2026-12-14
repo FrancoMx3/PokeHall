@@ -191,10 +191,6 @@
     animation: wobble 1.4s var(--ease-ceremony) infinite;
     transform-origin: 50% 85%;
   }
-  .sprite-idle {
-    animation: idle 2.8s ease-in-out infinite;
-    will-change: transform;
-  }
   .backdrop {
     z-index: -2;
   }
@@ -431,19 +427,6 @@
   }
 }
 
-/* Reposo de los sprites estáticos (megas sin animar en Showdown): respiración sutil anclada en los pies. */
-@keyframes idle {
-  0%,
-  100% {
-    transform: translateY(0) scale(1, 1);
-  }
-  45% {
-    transform: translateY(-3%) scale(0.985, 1.025);
-  }
-  60% {
-    transform: translateY(-3%) scale(0.985, 1.025);
-  }
-}
 
 @keyframes spin {
   to {

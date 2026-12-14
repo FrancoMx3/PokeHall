@@ -1,3 +1,4 @@
+import { toId } from './normalize';
 import type { EspecieStats, MetaStats, Muestras, UsoItem } from './contract';
 import type { Equipo } from './schemas';
 
@@ -58,15 +59,26 @@ export function computeTrend(equipos: Equipo[], ids: string[]): MetaStats['tende
       const k = clave(e.fecha);
       const p = m.get(k) ?? { desde: k, hasta: fin(k), equipos: 0, uso: new Map() };
       p.equipos++;
-      for (const id of new Set(e.pokemon.map((x) => x.especie_id))) inc(p.uso, id);
+      for (const id of new Set(e.pokemon.map((x) => toId(x.especie)))) inc(p.uso, id);
       m.set(k, p);
     }
-    return [...m.values()].filter((p) => p.equipos >= minimo).sort((a, b) => a.desde.localeCompare(b.desde));
+    return [...m.values()]
+      .filter((p) => p.equipos >= minimo)
+      .sort((a, b) => a.desde.localeCompare(b.desde));
   };
-  const meses = agrupar((f) => `${f.slice(0, 7)}-01`, (d) => finDeMes(d.slice(0, 7)));
+  const meses = agrupar(
+    (f) => `${f.slice(0, 7)}-01`,
+    (d) => finDeMes(d.slice(0, 7)),
+  );
   const semanas = meses.length >= 3 ? [] : agrupar(lunes, (d) => masDias(d, 6));
   const [unidad, elegidos]: ['mes' | 'semana', Periodo[]] =
-    meses.length >= 3 ? ['mes', meses] : semanas.length >= 2 ? ['semana', semanas] : meses.length >= 2 ? ['mes', meses] : ['mes', []];
+    meses.length >= 3
+      ? ['mes', meses]
+      : semanas.length >= 2
+        ? ['semana', semanas]
+        : meses.length >= 2
+          ? ['mes', meses]
+          : ['mes', []];
   return {
     unidad,
     puntos: elegidos.map((p) => ({
@@ -79,7 +91,11 @@ export function computeTrend(equipos: Equipo[], ids: string[]): MetaStats['tende
 }
 
 /** Estadísticas de uso de una regulación (se precalculan en el recolector). */
-export function computeMetaStats(regulacion: string, equipos: Equipo[], opts = { topEspecies: 60, topNucleos: 30 }): MetaStats {
+export function computeMetaStats(
+  regulacion: string,
+  equipos: Equipo[],
+  opts = { topEspecies: Infinity, topNucleos: 30 },
+): MetaStats {
   const total = equipos.length;
   const acc = new Map<
     string,
@@ -101,26 +117,24 @@ export function computeMetaStats(regulacion: string, equipos: Equipo[], opts = {
   let pokemon = 0;
 
   for (const e of equipos) {
-    const ids = [...new Set(e.pokemon.map((p) => p.especie_id))].sort();
+    const ids = [...new Set(e.pokemon.map((p) => toId(p.especie)))].sort();
     const vistos = new Set<string>();
     for (const p of e.pokemon) {
       // Una especie cuenta una vez por equipo, aunque una fuente la repita por error.
-      if (vistos.has(p.especie_id)) continue;
-      vistos.add(p.especie_id);
-      const s =
-        acc.get(p.especie_id) ??
-        {
-          especie: p.especie,
-          usos: 0,
-          titulos: 0,
-          objetos: new Map(),
-          habilidades: new Map(),
-          teratipos: new Map(),
-          movimientos: new Map(),
-          companeros: new Map(),
-          formas: new Map(),
-          muestras: { objetos: 0, habilidades: 0, teratipos: 0, movimientos: 0 },
-        };
+      if (vistos.has(toId(p.especie))) continue;
+      vistos.add(toId(p.especie));
+      const s = acc.get(toId(p.especie)) ?? {
+        especie: p.especie,
+        usos: 0,
+        titulos: 0,
+        objetos: new Map(),
+        habilidades: new Map(),
+        teratipos: new Map(),
+        movimientos: new Map(),
+        companeros: new Map(),
+        formas: new Map(),
+        muestras: { objetos: 0, habilidades: 0, teratipos: 0, movimientos: 0 },
+      };
       s.usos++;
       pokemon++;
       if (e.puesto === 1) s.titulos++;
@@ -140,17 +154,19 @@ export function computeMetaStats(regulacion: string, equipos: Equipo[], opts = {
       inc(s.habilidades, p.habilidad);
       inc(s.teratipos, p.teratipo);
       for (const mv of new Set(p.movimientos)) inc(s.movimientos, mv);
-      for (const other of ids) if (other !== p.especie_id) inc(s.companeros, other);
-      acc.set(p.especie_id, s);
+      for (const other of ids) if (other !== toId(p.especie)) inc(s.companeros, other);
+      acc.set(toId(p.especie), s);
     }
     for (let i = 0; i < ids.length; i++)
       for (let j = i + 1; j < ids.length; j++) inc(pares, `${ids[i]}|${ids[j]}`);
   }
 
-  const ordenadas = [...acc.entries()].sort((a, b) => b[1].usos - a[1].usos || a[0].localeCompare(b[0]));
+  const ordenadas = [...acc.entries()].sort(
+    (a, b) => b[1].usos - a[1].usos || a[0].localeCompare(b[0]),
+  );
   const especies: EspecieStats[] = ordenadas.slice(0, opts.topEspecies).map(([id, s]) => ({
     id,
-    // Nombre a mostrar: la forma más usada (p. ej. "Charizard-Mega-Y" si casi siempre lleva su piedra).
+    // La clave de análisis incluye la forma exacta. La huella de identidad sigue siendo independiente.
     especie: top(s.formas, 1)[0]?.n ?? s.especie,
     usos: s.usos,
     pct: total ? round(s.usos / total) : 0,
@@ -194,17 +210,19 @@ export function computeMetaStats(regulacion: string, equipos: Equipo[], opts = {
 }
 
 /** Especies más usadas por un jugador (para su placa de honor). */
-export function topSpecies(equipos: Equipo[], n = 8): { especie: string; especie_id: string; usos: number }[] {
+export function topSpecies(
+  equipos: Equipo[],
+  n = 8,
+): { especie: string; especie_id: string; usos: number }[] {
   const counts = new Map<string, { especie: string; usos: number }>();
   for (const e of equipos)
     for (const p of e.pokemon) {
-      const c = counts.get(p.especie_id) ?? { especie: p.especie, usos: 0 };
+      const c = counts.get(toId(p.especie)) ?? { especie: p.especie, usos: 0 };
       c.usos++;
-      counts.set(p.especie_id, c);
+      counts.set(toId(p.especie), c);
     }
   return [...counts.entries()]
     .sort((a, b) => b[1].usos - a[1].usos || a[0].localeCompare(b[0]))
     .slice(0, n)
     .map(([id, c]) => ({ especie: c.especie, especie_id: id, usos: c.usos }));
 }
-

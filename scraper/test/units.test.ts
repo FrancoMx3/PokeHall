@@ -127,7 +127,7 @@ describe('alertas sin repetir', () => {
 });
 
 describe('geometría de sprites (caja visible y fotogramas)', () => {
-  const sprite = (rel: string) => readFileSync(resolve(__dirname, '..', '..', 'web', 'public', 'sprites', rel));
+  const sprite = (rel: string) => readFileSync(resolve(__dirname, '..', 'fixtures', 'sprites', rel));
   // Valores comprobados contra la decodificación de Chrome (canvas getImageData).
   it('detecta un GIF estático (mega nueva sin animar) y su caja exacta', () => {
     expect(analyzeSprite(sprite('ani/raichu-megay.gif'), 'x.gif')).toEqual({ ancho: 89, alto: 90, caja: [0, 9, 87, 79], fotogramas: 1 });

@@ -1,16 +1,49 @@
 import { describe, expect, it } from 'vitest';
-import { compileAlias, mergeCandidates, normalizeSpecies, type CandidatoEquipo, type PokemonSet } from '@pokehall/shared';
+import {
+  compileAlias,
+  mergeCandidates,
+  normalizeSpecies,
+  type CandidatoEquipo,
+  type PokemonSet,
+} from '@pokehall/shared';
 import { flag, formatDate } from './format';
 import { buildOptions } from './options';
 
-const mon = (especie: string, objeto: string | null = null, movimientos: string[] = []): PokemonSet => {
+const mon = (
+  especie: string,
+  objeto: string | null = null,
+  movimientos: string[] = [],
+): PokemonSet => {
   const n = normalizeSpecies(especie);
-  return { especie: n.display, especie_id: n.id, forma: n.forma, objeto, habilidad: null, teratipo: null, naturaleza: null, evs: null, ivs: null, nivel: null, movimientos };
+  return {
+    especie: n.display,
+    especie_id: n.id,
+    forma: n.forma,
+    objeto,
+    habilidad: null,
+    teratipo: null,
+    naturaleza: null,
+    evs: null,
+    ivs: null,
+    nivel: null,
+    movimientos,
+  };
 };
 
-const cand = (jugador: string, especies: string[], objeto: string | null = null): CandidatoEquipo => ({
+const cand = (
+  jugador: string,
+  especies: string[],
+  objeto: string | null = null,
+): CandidatoEquipo => ({
   fuente: 'test',
-  torneo: { nombre: 'Copa', fecha: '2026-12-01', formato: 'vgc', regulacion: 'm-d', url: null, jugadores: null },
+  torneo: {
+    nombre: 'Copa',
+    fecha: '2026-12-01',
+    formato: 'vgc',
+    regulacion: 'm-d',
+    url: null,
+    jugadores: null,
+  },
   puesto: 1,
   division: 'masters',
   jugador,
@@ -18,7 +51,7 @@ const cand = (jugador: string, especies: string[], objeto: string | null = null)
 });
 
 describe('buildOptions', () => {
-  it('agrupa las Megas con su especie base y ordena por uso', () => {
+  it('separa las Megas de su especie base y ordena por uso', () => {
     const { equipos } = mergeCandidates({
       alias: compileAlias({}),
       prioridad: {},
@@ -29,7 +62,11 @@ describe('buildOptions', () => {
     });
     const o = buildOptions(equipos);
     expect(o.especies[0]).toMatchObject({ value: 'b1', count: 2 });
-    expect(o.especies.find((e) => e.value === 'charizard')).toMatchObject({ label: 'Charizard', count: 2 });
+    expect(o.especies.find((e) => e.value === 'charizard')).toMatchObject({
+      label: 'Charizard',
+      count: 1,
+    });
+    expect(o.especies.find((e) => e.value === 'charizardmegay')?.count).toBe(1);
     expect(o.objetos.map((x) => x.label).sort()).toEqual(['Charcoal', 'Charizardite Y']);
     expect(o.movimientos[0]).toMatchObject({ label: 'Protect', count: 12 });
   });

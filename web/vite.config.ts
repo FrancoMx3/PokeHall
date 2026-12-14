@@ -27,11 +27,25 @@ export default defineConfig({
         icons: [
           { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
           { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
-          { src: '/icons/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+          {
+            src: '/icons/icon-maskable-512.png',
+            sizes: '512x512',
+            type: 'image/png',
+            purpose: 'maskable',
+          },
         ],
         shortcuts: [
-          { name: 'Buscar equipos', short_name: 'Buscar', url: '/buscar', icons: [{ src: '/icons/icon-192.png', sizes: '192x192' }] },
-          { name: 'Torneos', url: '/torneos', icons: [{ src: '/icons/icon-192.png', sizes: '192x192' }] },
+          {
+            name: 'Buscar equipos',
+            short_name: 'Buscar',
+            url: '/buscar',
+            icons: [{ src: '/icons/icon-192.png', sizes: '192x192' }],
+          },
+          {
+            name: 'Torneos',
+            url: '/torneos',
+            icons: [{ src: '/icons/icon-192.png', sizes: '192x192' }],
+          },
           { name: 'Meta', url: '/meta', icons: [{ src: '/icons/icon-192.png', sizes: '192x192' }] },
         ],
       },
@@ -44,11 +58,12 @@ export default defineConfig({
         cleanupOutdatedCaches: true,
         runtimeCaching: [
           {
-            // Datos ya consultados disponibles sin conexión; se refrescan en segundo plano.
+            // Datos ya consultados disponibles sin conexión; primero se intenta obtener la versión vigente.
             urlPattern: ({ url }) => url.pathname.startsWith('/data/'),
-            handler: 'StaleWhileRevalidate',
+            handler: 'NetworkFirst',
             options: {
-              cacheName: 'pokehall-datos',
+              cacheName: 'pokehall-datos-v6',
+              networkTimeoutSeconds: 4,
               expiration: { maxEntries: 400, maxAgeSeconds: 60 * 60 * 24 * 30 },
               cacheableResponse: { statuses: [200] },
             },

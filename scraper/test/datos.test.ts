@@ -1,7 +1,17 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { detectRegulation, parseOfficialEvent, toId, type Equipo, type FormatsConfig, type Torneo } from '@pokehall/shared';
+import {
+  type DexData,
+  type MetaStats,
+  DATA_VERSION,
+  detectRegulation,
+  parseOfficialEvent,
+  toId,
+  type Equipo,
+  type FormatsConfig,
+  type Torneo,
+} from '@pokehall/shared';
 
 /**
  * Invariantes sobre los datos YA publicados (data/db). Si el recolector publicara un resultado
@@ -13,13 +23,22 @@ const torneos = JSON.parse(readFileSync(resolve(db, 'torneos.json'), 'utf8')) as
 /** Regulaciones con su fecha de inicio (config + detectadas), para comprobar que las fechas cuadran. */
 const inicio = new Map<string, string>(
   [
-    ...(JSON.parse(readFileSync(resolve(db, '..', '..', 'config', 'formats.json'), 'utf8')) as { regulaciones: { id: string; desde?: string }[] }).regulaciones,
+    ...(
+      JSON.parse(readFileSync(resolve(db, '..', '..', 'config', 'formats.json'), 'utf8')) as {
+        regulaciones: { id: string; desde?: string }[];
+      }
+    ).regulaciones,
     ...(existsSync(resolve(db, '..', 'regulaciones-detectadas.json'))
-      ? (JSON.parse(readFileSync(resolve(db, '..', 'regulaciones-detectadas.json'), 'utf8')) as { id: string; desde?: string }[])
+      ? (JSON.parse(readFileSync(resolve(db, '..', 'regulaciones-detectadas.json'), 'utf8')) as {
+          id: string;
+          desde?: string;
+        }[])
       : []),
   ].flatMap((r) => (r.desde ? [[r.id, r.desde] as [string, string]] : [])),
 );
-const formats = JSON.parse(readFileSync(resolve(db, '..', '..', 'config', 'formats.json'), 'utf8')) as FormatsConfig;
+const formats = JSON.parse(
+  readFileSync(resolve(db, '..', '..', 'config', 'formats.json'), 'utf8'),
+) as FormatsConfig;
 const dex = JSON.parse(readFileSync(resolve(db, '..', 'cache', 'showdown-dex.json'), 'utf8')) as {
   species: Record<string, unknown>;
 };
@@ -52,10 +71,14 @@ describe('datos publicados', () => {
   it('ningún torneo queda partido en dos (mismo resultado en dos torneos homónimos de fechas cercanas)', () => {
     // Lo contrario de mezclar: si un mismo jugador, con el mismo equipo y puesto, aparece en dos torneos
     // del mismo nombre separados por menos de 4 días, es el mismo torneo que se ha separado por error.
-    const nombreBase = (id: string) => id.replace(/-(\d{4}-\d{2}-\d{2}|\d{4})(-\d+)?$/, '').replace(/-\d$/, '');
+    const nombreBase = (id: string) =>
+      id.replace(/-(\d{4}-\d{2}-\d{2}|\d{4})(-\d+)?$/, '').replace(/-\d$/, '');
     const vistos = new Map<string, Equipo[]>();
     for (const e of equipos) {
-      const huella = e.pokemon.map((p) => p.especie_id.split('-')[0]).sort().join('.');
+      const huella = e.pokemon
+        .map((p) => p.especie_id.split('-')[0])
+        .sort()
+        .join('.');
       const k = [nombreBase(e.torneo_id), e.jugador_id, e.puesto, e.division, huella].join('|');
       vistos.set(k, [...(vistos.get(k) ?? []), e]);
     }
@@ -77,12 +100,16 @@ describe('datos publicados', () => {
       const k = `${e.tipo}|${e.lugarId}|${e.temporada}`;
       unicos.set(k, [...(unicos.get(k) ?? []), t.id]);
     }
-    expect([...unicos].filter(([, ids]) => ids.length > 1).map(([k, ids]) => `${k}: ${ids.join(', ')}`)).toEqual([]);
+    expect(
+      [...unicos].filter(([, ids]) => ids.length > 1).map(([k, ids]) => `${k}: ${ids.join(', ')}`),
+    ).toEqual([]);
   });
 
   it('todos los torneos y equipos tienen identificador', () => {
     expect(torneos.filter((t) => !t.id).map((t) => t.nombre)).toEqual([]);
-    expect(equipos.filter((e) => !e.torneo_id || !e.id).map((e) => `${e.jugador_nombre} ${e.fecha}`)).toEqual([]);
+    expect(
+      equipos.filter((e) => !e.torneo_id || !e.id).map((e) => `${e.jugador_nombre} ${e.fecha}`),
+    ).toEqual([]);
   });
 
   it('si el nombre del torneo dice su regulación, sus equipos están en ella', () => {
@@ -119,13 +146,19 @@ describe('datos publicados', () => {
         const k = `${e.torneo_id}|${f.fuente}`;
         eventos.set(k, (eventos.get(k) ?? new Set()).add(ev));
       }
-    expect([...eventos].filter(([, s]) => s.size > 1).map(([k, s]) => `${k}: ${[...s].join(' / ')}`)).toEqual([]);
+    expect(
+      [...eventos].filter(([, s]) => s.size > 1).map(([k, s]) => `${k}: ${[...s].join(' / ')}`),
+    ).toEqual([]);
   });
 
   it('ningún torneo mezcla un torneo de Limitless con un evento oficial de pokedata', () => {
     const fuentes = new Map<string, Set<string>>();
-    for (const e of equipos) for (const f of e.fuentes) fuentes.set(e.torneo_id, (fuentes.get(e.torneo_id) ?? new Set()).add(f.fuente));
-    expect([...fuentes].filter(([, s]) => s.has('limitless') && s.has('pokedata')).map(([k]) => k)).toEqual([]);
+    for (const e of equipos)
+      for (const f of e.fuentes)
+        fuentes.set(e.torneo_id, (fuentes.get(e.torneo_id) ?? new Set()).add(f.fuente));
+    expect(
+      [...fuentes].filter(([, s]) => s.has('limitless') && s.has('pokedata')).map(([k]) => k),
+    ).toEqual([]);
   });
 
   it('cada torneo tiene como mucho un campeón por división', () => {
@@ -135,7 +168,9 @@ describe('datos publicados', () => {
       const k = `${e.torneo_id}|${e.division}`;
       campeones.set(k, [...(campeones.get(k) ?? []), e.jugador_nombre]);
     }
-    expect([...campeones].filter(([, js]) => js.length > 1).map(([k, js]) => `${k}: ${js.join(' / ')}`)).toEqual([]);
+    expect(
+      [...campeones].filter(([, js]) => js.length > 1).map(([k, js]) => `${k}: ${js.join(' / ')}`),
+    ).toEqual([]);
   });
 
   it('el mismo equipo de la misma persona en la misma fecha se publica una sola vez', () => {
@@ -176,19 +211,32 @@ describe('datos publicados', () => {
     expect(repetidos).toEqual([]);
   });
 
-  it('toda especie publicada existe en la Pokédex (si no, la huella de identidad no casa entre fuentes)', () => {
+  it('solo permite especies nuevas identificadas con evidencia y sin tipos inventados', () => {
+    const publico = leer<DexData>('dex');
     const desconocidas = new Set(
-      equipos.flatMap((e) => e.pokemon.map((p) => p.especie)).filter((n) => !dex.species[toId(n)]),
+      equipos
+        .flatMap((e) => e.pokemon.map((p) => toId(p.especie)))
+        .filter((id) => !dex.species[id]),
     );
-    expect([...desconocidas]).toEqual([]);
+    for (const id of desconocidas) {
+      const apariciones = equipos.filter((e) => e.pokemon.some((p) => toId(p.especie) === id));
+      expect(new Set(apariciones.map((e) => e.torneo_id)).size).toBeGreaterThanOrEqual(2);
+      expect(new Set(apariciones.map((e) => e.jugador_id)).size).toBeGreaterThanOrEqual(2);
+      expect(publico.species[id]).toMatchObject({ p: 1, t: [] });
+    }
   });
 
   it('cada perfil tiene un id válido y un único nombre visible', () => {
     // Antes, los nombres en japonés o chino quedaban con id vacío y caían todos en el mismo perfil.
-    expect(equipos.filter((e) => !/^[a-z0-9]+$/.test(e.jugador_id)).map((e) => e.jugador_nombre)).toEqual([]);
+    expect(
+      equipos.filter((e) => !/^[a-z0-9]+$/.test(e.jugador_id)).map((e) => e.jugador_nombre),
+    ).toEqual([]);
     const nombres = new Map<string, Set<string>>();
-    for (const e of equipos) nombres.set(e.jugador_id, (nombres.get(e.jugador_id) ?? new Set()).add(e.jugador_nombre));
-    expect([...nombres].filter(([, n]) => n.size > 1).map(([id, n]) => `${id}: ${[...n].join(' | ')}`)).toEqual([]);
+    for (const e of equipos)
+      nombres.set(e.jugador_id, (nombres.get(e.jugador_id) ?? new Set()).add(e.jugador_nombre));
+    expect(
+      [...nombres].filter(([, n]) => n.size > 1).map(([id, n]) => `${id}: ${[...n].join(' | ')}`),
+    ).toEqual([]);
   });
 
   it('ids únicos y referencias válidas', () => {
@@ -198,3 +246,59 @@ describe('datos publicados', () => {
     expect(equipos.filter((e) => !ids.has(e.torneo_id)).map((e) => e.id)).toEqual([]);
   });
 });
+
+function leer<T>(archivo: string): T {
+  return JSON.parse(
+    readFileSync(resolve(db, '../../web/public/data', archivo + '.json'), 'utf8'),
+  ) as T;
+}
+it('recuenta cada forma desde los equipos publicados, sin reutilizar el agregador', () => {
+  const manifest = leer<{ version: number; regulaciones: { id: string; equipos: number }[] }>(
+    'manifest',
+  );
+  expect(manifest.version).toBe(DATA_VERSION);
+  expect(manifest.regulaciones.reduce((n, r) => n + r.equipos, 0)).toBe(equipos.length);
+  const pct = (a: number, b: number) => Math.round((a * 1000) / b) / 10;
+  for (const { id, equipos: total } of manifest.regulaciones) {
+    if (!total) continue;
+    const lista = leer<Equipo[]>('equipos/' + id);
+    const m = leer<MetaStats>('meta/' + id);
+    expect(lista.map((e) => e.id).sort()).toEqual(
+      equipos
+        .filter((e) => e.regulacion === id)
+        .map((e) => e.id)
+        .sort(),
+    );
+    expect(m.equipos).toBe(total);
+    expect(m.campeones).toBe(lista.filter((e) => e.puesto === 1).length);
+    expect(m.torneos).toBe(new Set(lista.map((e) => e.torneo_id)).size);
+    const sets = lista.map((e) => new Map(e.pokemon.map((p) => [toId(p.especie), p])));
+    const ids = new Set(sets.flatMap((s) => [...s.keys()]));
+    expect(new Set(m.especies.map((x) => x.id))).toEqual(ids);
+    for (const x of m.especies) {
+      expect(toId(x.especie)).toBe(x.id);
+      const usos = sets.flatMap((s) => s.get(x.id) ?? []);
+      expect(x.usos).toBe(usos.length);
+      expect(x.pct).toBe(pct(usos.length, total));
+      expect(m.uso[x.id]).toBe(x.pct);
+      expect(x.titulos).toBe(lista.filter((e, i) => e.puesto === 1 && sets[i]!.has(x.id)).length);
+      expect(x.muestras).toEqual({
+        objetos: usos.filter((p) => p.objeto).length,
+        habilidades: usos.filter((p) => p.habilidad).length,
+        teratipos: usos.filter((p) => p.teratipo).length,
+        movimientos: usos.filter((p) => p.movimientos.length).length,
+      });
+    }
+    for (const n of m.nucleos) {
+      const count = sets.filter((s) => s.has(n.a) && s.has(n.b)).length;
+      expect(n.usos).toBe(count);
+      expect(n.pct).toBe(pct(count, total));
+    }
+    for (const p of m.tendencia.puntos) {
+      const local = sets.filter((_, i) => lista[i]!.fecha >= p.desde && lista[i]!.fecha <= p.hasta);
+      expect(local.length).toBe(p.equipos);
+      for (const k of ids)
+        expect(p.uso[k]).toBe(pct(local.filter((s) => s.has(k)).length, local.length));
+    }
+  }
+}, 30000);

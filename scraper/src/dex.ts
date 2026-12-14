@@ -30,7 +30,11 @@ export interface DexCache {
   moves: Record<string, ShowdownMove>;
 }
 
-export async function loadDex(http: PoliteHttp, cachePath: string, log: Logger): Promise<DexCache | null> {
+export async function loadDex(
+  http: PoliteHttp,
+  cachePath: string,
+  log: Logger,
+): Promise<DexCache | null> {
   try {
     const [pokedex, moves] = await Promise.all([
       http.json<Record<string, ShowdownSpecies>>(`${SHOWDOWN}/pokedex.json`),
@@ -54,17 +58,39 @@ export async function loadDex(http: PoliteHttp, cachePath: string, log: Logger):
     for (const s of Object.values(pokedex)) {
       for (const cosmetic of s.cosmeticFormes ?? []) {
         const id = toId(cosmetic);
-        species[id] = { ...(species[id] ?? { ...species[toId(s.name)]!, name: cosmetic, forme: cosmetic.split('-').slice(1).join('-') }), cosmeticOf: s.name, baseSpecies: s.name };
+        species[id] = {
+          ...(species[id] ?? {
+            ...species[toId(s.name)]!,
+            name: cosmetic,
+            forme: cosmetic.split('-').slice(1).join('-'),
+          }),
+          cosmeticOf: s.name,
+          baseSpecies: s.name,
+        };
       }
     }
     const mv: DexCache['moves'] = {};
-    for (const [id, m] of Object.entries(moves)) if (m?.name) mv[id] = { name: m.name, type: m.type, category: m.category };
+    for (const [id, m] of Object.entries(moves))
+      if (m?.name) mv[id] = { name: m.name, type: m.type, category: m.category };
+    const anterior = await readJson<DexCache | null>(cachePath, null);
+    if (
+      !Object.keys(species).length ||
+      !Object.keys(mv).length ||
+      (anterior &&
+        (Object.keys(species).length < 0.95 * Object.keys(anterior.species).length ||
+          Object.keys(mv).length < 0.95 * Object.keys(anterior.moves).length))
+    )
+      throw new Error('Respuesta incompleta de Showdown');
     const cache: DexCache = { descargado: new Date().toISOString(), species, moves: mv };
     await writeJson(cachePath, cache);
-    log.info(`Pokédex de Showdown: ${Object.keys(species).length} especies, ${Object.keys(mv).length} movimientos`);
+    log.info(
+      `Pokédex de Showdown: ${Object.keys(species).length} especies, ${Object.keys(mv).length} movimientos`,
+    );
     return cache;
   } catch (err) {
-    log.warn(`No se pudo descargar la Pokédex de Showdown (${(err as Error).message}); se usa la caché`);
+    log.warn(
+      `No se pudo descargar la Pokédex de Showdown (${(err as Error).message}); se usa la caché`,
+    );
     const cached = await readJson<DexCache | null>(cachePath, null);
     if (!cached) log.warn('Sin caché de Pokédex: se normaliza sin datos de formas');
     return cached;
@@ -84,7 +110,8 @@ export function toDexLite(cache: DexCache): DexLite {
       requiredItem: s.requiredItem,
       cosmeticOf: s.cosmeticOf,
     };
-    if (s.requiredItem && /(^|-)(Mega|Primal)/.test(s.forme ?? '')) megaStones[toId(s.requiredItem)] = s.name;
+    if (s.requiredItem && /(^|-)(Mega|Primal)/.test(s.forme ?? ''))
+      megaStones[toId(s.requiredItem)] = s.name;
   }
   return { species, megaStones };
 }
@@ -111,7 +138,13 @@ export function buildDexData(
   const species: DexData['species'] = {};
   for (const name of speciesNames) {
     const s = cache?.species[toId(name)];
-    if (s) species[toId(name)] = { n: s.name, t: s.types, num: s.num, ...(s.baseStats ? { bs: s.baseStats } : {}) };
+    if (s)
+      species[toId(name)] = {
+        n: s.name,
+        t: s.types,
+        num: s.num,
+        ...(s.baseStats ? { bs: s.baseStats } : {}),
+      };
     else if (provisionales.has(toId(name))) {
       // Número de la especie base si es una forma nueva («Raichu-Mega-Z»), para ordenarla junto a ella.
       const base = cache?.species[toId(name.split('-')[0])];

@@ -285,3 +285,9 @@ Para pedir cambios a una IA (Claude u otra), dile que lea primero `CLAUDE.md` y 
 | 2026-12-14 | Primera versión: despliegue desde cero (GitHub, Cloudflare Pages, bot en Workers), recolector cada 3 h con autodescubrimiento, validación antes de publicar y alertas, alias automáticos de jugadores, mantenimiento y solución de problemas. |
 | 2026-12-14 | Tercera versión: la regulación del nombre del torneo se reconoce escrita de cualquier forma y nunca antes de existir; sprites encuadrados y animados; validaciones nuevas. En la web: estadística de uso mensual corregida con comparativa entre regulaciones, fondo con degradado beige en el tema claro y fondo animado con Poké Ball y siluetas del meta. |
 | 2026-12-14 | Segunda versión: pestañas «Featured Teams» de VGCPastes, juegos nuevos detectados solos, fecha de inicio que se ajusta sola, eventos con puntos para el Mundial (Nacionales, Global Challenges) y separación de torneos homónimos, alertas sin repetir, contacto único por Instagram. |
+
+## 2026-12-14 · Publicar la versión 6
+
+Mantén el despliegue de Pages en main y el Worker con la misma URL de datos. Ninguna clave adicional. Publica código e índices juntos. Tras el despliegue, vuelve a abrir la PWA con conexión para llenar la nueva caché. En Meta busca Raichu para ver cada forma por separado. Una ficha con pocos periodos muestra uso total y el motivo de la ausencia de línea. La etiqueta «provisional» identifica especies pendientes de Showdown. El cron las vuelve a comprobar.
+
+Para reconstruir índices sin internet ni alterar la fecha de recolección ejecuta desde la raíz npm run reindex -w scraper y luego npm run check. Para volver al respaldo consulta RESTAURACION.md.
