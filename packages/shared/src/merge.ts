@@ -1,5 +1,5 @@
 import { dedupeKey, teamFingerprint, teamId } from './fingerprint';
-import { cleanTournamentName, normalizePlayer, normalizeCountry, slugify, tournamentId, type AliasConfig } from './normalize';
+import { canonicalTournamentName, cleanTournamentName, normalizePlayer, normalizeCountry, slugify, tournamentId, type AliasConfig } from './normalize';
 import type { CandidatoEquipo, Equipo, FuenteRef, PokemonSet, Revision, Torneo } from './schemas';
 
 /**
@@ -261,10 +261,10 @@ export function mergeCandidates({ candidatos, alias, prioridad, diasMismoTorneo 
     const first = items[0]!;
     torneos.push({
       id,
-      nombre: pick(items, prioridad, 'torneo_nombre', (i) => i.torneo.nombre) ?? first.torneo.nombre,
+      nombre: displayTournamentName(pick(items, prioridad, 'torneo_nombre', (i) => i.torneo.nombre) ?? first.torneo.nombre),
       fecha: pick(items, prioridad, 'fecha', (i) => i.torneo.fecha) ?? first.torneo.fecha,
       formato: first.torneo.formato,
-      regulacion: first.torneo.regulacion,
+      regulacion: mostCommon(items.map((i) => i.torneo.regulacion)),
       fuente_url: pick(items, prioridad, 'torneo_nombre', (i) => i.torneo.url),
       jugadores: pick(items, prioridad, 'jugadores', (i) => i.torneo.jugadores),
       fuentes: dedupeFuentes(
@@ -273,9 +273,9 @@ export function mergeCandidates({ candidatos, alias, prioridad, diasMismoTorneo 
       organizador: pick(items, prioridad, 'torneo_nombre', (i) => i.torneo.organizador),
       online: pick(items, prioridad, 'torneo_nombre', (i) => i.torneo.online),
     });
-    // Todos los equipos de un torneo comparten la fecha fusionada del torneo.
-    const fecha = torneos[torneos.length - 1]!.fecha;
-    for (const e of equipos) if (e.torneo_id === id) e.fecha = fecha;
+    // Todos los equipos de un torneo comparten la fecha y la regulación fusionadas del torneo.
+    const { fecha, regulacion } = torneos[torneos.length - 1]!;
+    for (const e of equipos) if (e.torneo_id === id) Object.assign(e, { fecha, regulacion });
   }
 
   // --- Puestos repetidos dentro de un torneo (p. ej. dos "Champion") ---
@@ -302,6 +302,18 @@ export function mergeCandidates({ candidatos, alias, prioridad, diasMismoTorneo 
     (a, b) => b.fecha.localeCompare(a.fecha) || a.torneo_id.localeCompare(b.torneo_id) || a.puesto - b.puesto || a.id.localeCompare(b.id),
   );
   return { torneos, equipos, revisar };
+}
+
+/** Los eventos oficiales se muestran con su nombre canónico ("LAIC 2027" → "Latin America International 2027"). */
+function displayTournamentName(nombre: string): string {
+  return canonicalTournamentName(nombre) ?? cleanTournamentName(nombre);
+}
+
+/** Valor más repetido (a igualdad, el primero en aparecer). */
+function mostCommon(values: string[]): string {
+  const count = new Map<string, number>();
+  for (const v of values) count.set(v, (count.get(v) ?? 0) + 1);
+  return [...count].sort((a, b) => b[1] - a[1])[0]![0];
 }
 
 function dedupeFuentes(refs: FuenteRef[]): FuenteRef[] {

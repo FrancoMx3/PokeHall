@@ -3,10 +3,12 @@ import { join } from 'node:path';
 import {
   CandidatoEquipoSchema,
   compileAlias,
+  detectRegulation,
   mergeCandidates,
   toId,
   type CandidatoEquipo,
   type Equipo,
+  type FormatsConfig,
   type Jugador,
   type Revision,
   type Status,
@@ -26,6 +28,8 @@ import { loadPlayers } from './adapters/players';
 import { runGoogleSheet } from './adapters/google-sheets-csv';
 import { runLimitless } from './adapters/limitless';
 import { runPokepaste } from './adapters/pokepaste';
+import { runPokedata } from './adapters/pokedata';
+import { runBulbapedia } from './adapters/bulbapedia';
 import type { AdapterContext, AdapterResult } from './adapters/types';
 
 export interface PipelineOptions {
@@ -53,14 +57,25 @@ export interface SourceStore {
 type Runner = (fuente: Fuente, ctx: AdapterContext) => Promise<AdapterResult>;
 
 /** Registro de adaptadores por tipo. Añadir una fuente nueva = añadir aquí su función. */
-export const ADAPTERS: Partial<Record<Fuente['tipo'], Runner>> = {
+export const ADAPTERS: Record<Fuente['tipo'], Runner> = {
   'google-sheets-csv': (f, ctx) => runGoogleSheet(f as Extract<Fuente, { tipo: 'google-sheets-csv' }>, ctx),
   limitless: (f, ctx) => runLimitless(f as Extract<Fuente, { tipo: 'limitless' }>, ctx, ctx.now),
+  pokedata: (f, ctx) => runPokedata(f as Extract<Fuente, { tipo: 'pokedata' }>, ctx),
+  'bulbapedia-worlds': (f, ctx) => runBulbapedia(f as Extract<Fuente, { tipo: 'bulbapedia-worlds' }>, ctx),
   pokepaste: (f, ctx) => runPokepaste(f as Extract<Fuente, { tipo: 'pokepaste' }>, ctx),
 };
 
-/** Orden de ejecución: primero las fuentes primarias, al final los enriquecedores (PokéPaste). */
-const ORDER: Record<Fuente['tipo'], number> = { 'google-sheets-csv': 0, limitless: 1, pokepaste: 2 };
+/**
+ * Orden de ejecución: primero las fuentes primarias; Limitless antes que pokedata y Bulbapedia porque
+ * alimenta el calendario de regulaciones que estas usan; al final los enriquecedores (PokéPaste).
+ */
+const ORDER: Record<Fuente['tipo'], number> = {
+  'google-sheets-csv': 0,
+  limitless: 1,
+  pokedata: 2,
+  'bulbapedia-worlds': 3,
+  pokepaste: 4,
+};
 
 function candidateKey(c: CandidatoEquipo): string {
   return `${c.fuente}::${c.id_externo ?? ''}::${toId(c.torneo.nombre)}::${toId(c.jugador)}::${c.puesto}`;
@@ -186,6 +201,7 @@ export async function runPipeline(opts: PipelineOptions) {
       await writeJson(storePath, store, false);
       const sst = sourceState(state, fuente.id);
       for (const id of result.procesados ?? []) sst.procesados[id] = now.toISOString().slice(0, 10);
+      if (result.cursores) sst.cursores = { ...sst.cursores, ...result.cursores };
       sst.actualizado = now.toISOString();
       flog.info(`${ok.length} equipos válidos (${st.nuevos} nuevos) de ${result.revisados} registros`);
     } catch (err) {
@@ -198,6 +214,8 @@ export async function runPipeline(opts: PipelineOptions) {
 
   // 4) Deduplicación y fusión de todas las fuentes.
   const candidatos = [...stores.values()].flatMap((s) => s.candidatos);
+  const corregidos = applyRegulationFromName(candidatos, config.formats);
+  if (corregidos) log.info(`${corregidos} equipo(s) con la regulación corregida según el nombre del torneo`);
   const merged = mergeCandidates({ candidatos, alias, prioridad: config.prioridad });
   const revisar = [...merged.revisar];
 
@@ -320,4 +338,21 @@ export async function runPipeline(opts: PipelineOptions) {
 export async function loadFixtureRoutes(dir: string): Promise<{ dir: string; routes: FixtureRoute[] }> {
   const routes = JSON.parse(await readFile(join(dir, 'index.json'), 'utf8')) as FixtureRoute[];
   return { dir, routes };
+}
+
+/**
+ * Una regulación explícita en el nombre del torneo ("Sheep Cup [Reg M-D]") manda sobre la que trae
+ * la fuente: hay organizadores que dejan el formato anterior en Limitless. Se aplica también a lo ya
+ * guardado, así que corrige datos antiguos sin volver a descargarlos.
+ */
+export function applyRegulationFromName(candidatos: CandidatoEquipo[], formats: FormatsConfig): number {
+  let n = 0;
+  for (const c of candidatos) {
+    const reg = detectRegulation(c.torneo.nombre, formats);
+    if (reg && reg.id !== c.torneo.regulacion) {
+      c.torneo = { ...c.torneo, regulacion: reg.id, formato: reg.formato };
+      n++;
+    }
+  }
+  return n;
 }

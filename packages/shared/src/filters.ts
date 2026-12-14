@@ -5,10 +5,14 @@ import type { Equipo, PokemonSet } from './schemas';
  * Filtros combinables del buscador. Se serializan en la URL para poder compartir búsquedas,
  * y el bot reutiliza la misma lógica sobre índices pequeños.
  */
+/** Valor de TeamFilters.juego que abarca todos los juegos (sin él, la web usa el juego actual). */
+export const JUEGO_TODOS = 'todos';
+
 export interface TeamFilters {
   /** Ids de regulación (vacío = todas). */
   regulaciones: string[];
-  formato: string | null;
+  /** Id de juego (Pokémon Champions, Escarlata y Púrpura…); limita a sus regulaciones. */
+  juego: string | null;
   torneo: string | null;
   /** Puestos aceptados (1-5); vacío = todos. */
   puestos: number[];
@@ -44,7 +48,7 @@ export const EMPTY_SET_FILTER: SetFilter = {
 
 export const EMPTY_FILTERS: TeamFilters = {
   regulaciones: [],
-  formato: null,
+  juego: null,
   torneo: null,
   puestos: [],
   jugador: null,
@@ -64,7 +68,7 @@ export function isSetFilterActive(s: SetFilter): boolean {
 export function countActiveFilters(f: TeamFilters): number {
   return (
     (f.regulaciones.length ? 1 : 0) +
-    (f.formato ? 1 : 0) +
+    (f.juego && f.juego !== JUEGO_TODOS ? 1 : 0) +
     (f.torneo ? 1 : 0) +
     (f.puestos.length ? 1 : 0) +
     (f.jugador ? 1 : 0) +
@@ -93,9 +97,14 @@ function hasSpecies(e: Equipo, id: string): boolean {
   return e.pokemon.some((p) => p.especie_id === id || toId(p.especie) === id);
 }
 
-export function matchesFilters(e: Equipo, f: TeamFilters): boolean {
+/** Contexto opcional: a qué juego pertenece cada regulación (necesario para filtrar por juego). */
+export interface FilterContext {
+  juegoDe?: (regulacion: string) => string | undefined;
+}
+
+export function matchesFilters(e: Equipo, f: TeamFilters, ctx: FilterContext = {}): boolean {
   if (f.regulaciones.length && !f.regulaciones.includes(e.regulacion)) return false;
-  if (f.formato && e.formato !== f.formato) return false;
+  if (f.juego && f.juego !== JUEGO_TODOS && ctx.juegoDe && ctx.juegoDe(e.regulacion) !== f.juego) return false;
   if (f.torneo && e.torneo_id !== f.torneo) return false;
   if (f.puestos.length && !f.puestos.includes(e.puesto)) return false;
   if (f.division && e.division !== f.division) return false;
@@ -119,9 +128,9 @@ export function sortTeams(list: Equipo[], orden: TeamFilters['orden']): Equipo[]
   return copy;
 }
 
-export function filterTeams(list: Equipo[], f: TeamFilters): Equipo[] {
+export function filterTeams(list: Equipo[], f: TeamFilters, ctx: FilterContext = {}): Equipo[] {
   return sortTeams(
-    list.filter((e) => matchesFilters(e, f)),
+    list.filter((e) => matchesFilters(e, f, ctx)),
     f.orden,
   );
 }
@@ -134,12 +143,12 @@ const csv = (v: string | null) =>
     .map((s) => s.trim())
     .filter(Boolean);
 
-/** Lee los filtros desde los parámetros de la URL (?reg=m-d&pk=incineroar,rillaboom&puesto=1,2). */
+/** Lee los filtros desde los parámetros de la URL (?juego=champions&reg=m-d&pk=incineroar,rillaboom&puesto=1,2). */
 export function filtersFromParams(params: URLSearchParams): TeamFilters {
   const orden = params.get('orden');
   return {
     regulaciones: csv(params.get('reg')),
-    formato: params.get('formato') || null,
+    juego: params.get('juego') || null,
     torneo: params.get('torneo') || null,
     puestos: csv(params.get('puesto'))
       .map(Number)
@@ -168,7 +177,7 @@ export function filtersToParams(f: TeamFilters): URLSearchParams {
     if (v) p.set(k, v);
   };
   set('reg', f.regulaciones.join(','));
-  set('formato', f.formato);
+  set('juego', f.juego);
   set('torneo', f.torneo);
   set('puesto', [...f.puestos].sort().join(','));
   set('jugador', f.jugador);

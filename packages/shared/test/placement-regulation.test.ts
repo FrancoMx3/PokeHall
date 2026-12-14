@@ -27,11 +27,14 @@ describe('parsePlacement', () => {
 });
 
 const cfg: FormatsConfig = {
-  formatos: [{ id: 'vgc', nombre: 'VGC', descripcion: '', estilo: 'dobles' }],
+  juegos: [
+    { id: 'champions', nombre: 'Pokémon Champions', nombre_en: 'Pokémon Champions', corto: 'Champions', generacion: 9, orden: 0 },
+    { id: 'sv', nombre: 'Pokémon Escarlata y Púrpura', nombre_en: 'Pokémon Scarlet & Violet', corto: 'Escarlata/Púrpura', generacion: 9, orden: 1 },
+  ],
   regulaciones: [
-    { id: 'm-c', formato: 'vgc', juego: 'Champions', nombre: 'Regulación M-C', corto: 'M-C', alias: ['M-C', 'Reg M-C', 'regmc'], limitless: 'M-C', desde: '2026-10-01', hasta: '2026-11-30' },
-    { id: 'm-d', formato: 'vgc', juego: 'Champions', nombre: 'Regulación M-D', corto: 'M-D', alias: ['M-D', 'Reg M-D'], limitless: 'M-D', desde: '2026-12-01' },
-    { id: 'sv-i', formato: 'vgc', juego: 'Escarlata/Púrpura', nombre: 'Regulación I', corto: 'Reg I', alias: ['Regulation I', 'Reg I'], limitless: 'SVI' },
+    { id: 'm-c', formato: 'vgc', juego: 'champions', nombre: 'Regulación M-C', nombre_en: 'Regulation M-C', corto: 'M-C', alias: ['M-C', 'Reg M-C', 'regmc'], limitless: 'M-C', desde: '2026-10-01', hasta: '2026-11-30' },
+    { id: 'm-d', formato: 'vgc', juego: 'champions', nombre: 'Regulación M-D', nombre_en: 'Regulation M-D', corto: 'M-D', alias: ['M-D', 'Reg M-D'], limitless: 'M-D', desde: '2026-12-01' },
+    { id: 'sv-i', formato: 'vgc', juego: 'sv', nombre: 'Regulación I', nombre_en: 'Regulation I', corto: 'Reg I', alias: ['Regulation I', 'Reg I'], limitless: 'SVI' },
   ],
 };
 

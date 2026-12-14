@@ -1,0 +1,261 @@
+[
+ {
+  "name": "Shohei Kimura [JP]",
+  "placing": 1,
+  "record": {},
+  "decklist": [
+   {
+    "id": "0",
+    "name": "Flutter Mane",
+    "ability": "Protosynthesis",
+    "item": "Booster Energy",
+    "teratype": "Fairy",
+    "stat_alignment": "Timid",
+    "badges": [
+     "Moonblast",
+     "Shadow Ball",
+     "Dazzling Gleam",
+     "Protect"
+    ]
+   },
+   {
+    "id": "0",
+    "name": "Incineroar",
+    "ability": "Intimidate",
+    "item": "Safety Goggles",
+    "teratype": "Grass",
+    "stat_alignment": "Careful",
+    "badges": [
+     "Fake Out",
+     "Flare Blitz",
+     "Parting Shot",
+     "Knock Off"
+    ]
+   },
+   {
+    "id": "0",
+    "name": "Rillaboom",
+    "ability": "Grassy Surge",
+    "item": "Assault Vest",
+    "teratype": "Fire",
+    "stat_alignment": "Adamant",
+    "badges": [
+     "Fake Out",
+     "Wood Hammer",
+     "Grassy Glide",
+     "U-turn"
+    ]
+   },
+   {
+    "id": "0",
+    "name": "Urshifu [Rapid Strike Style]",
+    "ability": "Unseen Fist",
+    "item": "Focus Sash",
+    "teratype": "Water",
+    "stat_alignment": "Jolly",
+    "badges": [
+     "Surging Strikes",
+     "Close Combat",
+     "Aqua Jet",
+     "Detect"
+    ]
+   },
+   {
+    "id": "0",
+    "name": "Amoonguss",
+    "ability": "Regenerator",
+    "item": "Rocky Helmet",
+    "teratype": "Water",
+    "stat_alignment": "Relaxed",
+    "badges": [
+     "Spore",
+     "Rage Powder",
+     "Pollen Puff",
+     "Protect"
+    ]
+   },
+   {
+    "id": "0",
+    "name": "Landorus [Therian Forme]",
+    "ability": "Intimidate",
+    "item": "Choice Scarf",
+    "teratype": "Flying",
+    "stat_alignment": "Adamant",
+    "badges": [
+     "Earthquake",
+     "Rock Slide",
+     "U-turn",
+     "Protect"
+    ]
+   }
+  ],
+  "drop": -1
+ },
+ {
+  "name": "Michael Kelsch [DE]",
+  "placing": 2,
+  "decklist": [
+   {
+    "id": "0",
+    "name": "Gholdengo",
+    "ability": "Good as Gold",
+    "item": "Choice Specs",
+    "teratype": "Steel",
+    "stat_alignment": "Modest",
+    "badges": [
+     "Make It Rain"
+    ]
+   },
+   {
+    "id": "0",
+    "name": "Amoonguss",
+    "ability": "Regenerator",
+    "item": "Sitrus Berry",
+    "teratype": "Water",
+    "stat_alignment": "Calm",
+    "badges": [
+     "Spore"
+    ]
+   },
+   {
+    "id": "0",
+    "name": "Garchomp",
+    "ability": "Rough Skin",
+    "item": "Clear Amulet",
+    "teratype": "Steel",
+    "stat_alignment": "Jolly",
+    "badges": [
+     "Earthquake"
+    ]
+   },
+   {
+    "id": "0",
+    "name": "Incineroar",
+    "ability": "Intimidate",
+    "item": "Safety Goggles",
+    "teratype": "Ghost",
+    "stat_alignment": "Careful",
+    "badges": [
+     "Fake Out"
+    ]
+   },
+   {
+    "id": "0",
+    "name": "Rillaboom",
+    "ability": "Grassy Surge",
+    "item": "Miracle Seed",
+    "teratype": "Fire",
+    "stat_alignment": "Adamant",
+    "badges": [
+     "Grassy Glide"
+    ]
+   },
+   {
+    "id": "0",
+    "name": "Dragonite",
+    "ability": "Inner Focus",
+    "item": "Choice Band",
+    "teratype": "Normal",
+    "stat_alignment": "Adamant",
+    "badges": [
+     "Extreme Speed"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Sin Lista [US]",
+  "placing": 3,
+  "decklist": []
+ },
+ {
+  "name": "Sexto Jugador [US]",
+  "placing": 6,
+  "decklist": [
+   {
+    "id": "0",
+    "name": "Flutter Mane",
+    "ability": "Protosynthesis",
+    "item": "Booster Energy",
+    "teratype": "Fairy",
+    "stat_alignment": "Timid",
+    "badges": [
+     "Moonblast",
+     "Shadow Ball",
+     "Dazzling Gleam",
+     "Protect"
+    ]
+   },
+   {
+    "id": "0",
+    "name": "Incineroar",
+    "ability": "Intimidate",
+    "item": "Safety Goggles",
+    "teratype": "Grass",
+    "stat_alignment": "Careful",
+    "badges": [
+     "Fake Out",
+     "Flare Blitz",
+     "Parting Shot",
+     "Knock Off"
+    ]
+   },
+   {
+    "id": "0",
+    "name": "Rillaboom",
+    "ability": "Grassy Surge",
+    "item": "Assault Vest",
+    "teratype": "Fire",
+    "stat_alignment": "Adamant",
+    "badges": [
+     "Fake Out",
+     "Wood Hammer",
+     "Grassy Glide",
+     "U-turn"
+    ]
+   },
+   {
+    "id": "0",
+    "name": "Urshifu [Rapid Strike Style]",
+    "ability": "Unseen Fist",
+    "item": "Focus Sash",
+    "teratype": "Water",
+    "stat_alignment": "Jolly",
+    "badges": [
+     "Surging Strikes",
+     "Close Combat",
+     "Aqua Jet",
+     "Detect"
+    ]
+   },
+   {
+    "id": "0",
+    "name": "Amoonguss",
+    "ability": "Regenerator",
+    "item": "Rocky Helmet",
+    "teratype": "Water",
+    "stat_alignment": "Relaxed",
+    "badges": [
+     "Spore",
+     "Rage Powder",
+     "Pollen Puff",
+     "Protect"
+    ]
+   },
+   {
+    "id": "0",
+    "name": "Landorus [Therian Forme]",
+    "ability": "Intimidate",
+    "item": "Choice Scarf",
+    "teratype": "Flying",
+    "stat_alignment": "Adamant",
+    "badges": [
+     "Earthquake",
+     "Rock Slide",
+     "U-turn",
+     "Protect"
+    ]
+   }
+  ]
+ }
+]

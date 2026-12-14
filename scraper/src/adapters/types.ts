@@ -29,6 +29,8 @@ export interface AdapterResult {
   avisos: string[];
   /** Ids de torneo/elemento a marcar como procesados en state.json si todo sale bien. */
   procesados?: string[];
+  /** Marcas de "revisado hasta" por clave (p. ej. formato de Limitless) para listados incrementales. */
+  cursores?: Record<string, string>;
   omitida?: boolean;
 }
 

@@ -14,5 +14,16 @@
   {"url":"https://play.limitlesstcg.com/api/tournaments/lt005/standings","file":"limitless/lt005-standings.json"},
   {"prefix":"https://play.limitlesstcg.com/api/tournaments?","file":"limitless/empty.json"},
   {"url":"https://pokepast.es/fixture0001/raw","file":"pokepaste-fixture0001.txt"},
-  {"url":"https://pokepast.es/fixture0404/raw","file":"none","status":404}
+  {"url":"https://pokepast.es/fixture0404/raw","file":"none","status":404},
+  {"url":"https://www.pokedata.ovh/standings2/","file":"pokedata/standings2.html"},
+  {"url":"https://www.pokedata.ovh/standingsVGC/","file":"pokedata/standingsVGC.html"},
+  {"url":"https://www.pokedata.ovh/standingsVGC/0000089/masters/0000089_Masters.json","file":"pokedata/0000089_Masters.json"},
+  {"url":"https://www.pokedata.ovh/standingsVGC/0000089/juniors/0000089_Juniors.json","file":"pokedata/0000089_Juniors.json"},
+  {"url":"https://www.pokedata.ovh/standingsVGC/0000001/masters/0000001_Masters.json","file":"pokedata/0000001_Masters.json"},
+  {"url":"https://www.pokedata.ovh/standings2/standings/1000090_Masters.json","file":"pokedata/1000090_Masters.json"},
+  {"url":"https://www.pokedata.ovh/standings2/RosterData/1000090.json","file":"pokedata/roster-1000090.json"},
+  {"prefix":"https://www.pokedata.ovh/","file":"none","status":404},
+  {"url":"https://bulbapedia.bulbagarden.net/w/api.php?action=parse&page=World%20Championships&prop=wikitext&format=json&redirects=1","file":"bulbapedia/world-championships.json"},
+  {"url":"https://bulbapedia.bulbagarden.net/w/api.php?action=parse&page=2009%20World%20Championships&prop=wikitext&format=json&redirects=1&section=0","file":"bulbapedia/2009.json"},
+  {"url":"https://bulbapedia.bulbagarden.net/w/api.php?action=parse&page=2023%20Pok%C3%A9mon%20World%20Championships&prop=wikitext&format=json&redirects=1&section=0","file":"bulbapedia/2023.json"}
 ]

@@ -1,5 +1,6 @@
 import { detectRegulation, normalizeCountry, normalizeSpecies, toId, type DexLite, type PokemonSet, type RegulacionDef } from '@pokehall/shared';
 import type { LimitlessFuente, LoadedConfig } from '../config';
+import { loadCalendar, saveCalendar } from '../calendar';
 import { sourceState } from '../state';
 import type { AdapterContext, AdapterResult } from './types';
 
@@ -55,14 +56,19 @@ export interface LimitlessStanding {
 
 /** Días durante los que un torneo sin resultados aún se considera "en curso" y se reintenta. */
 const DIAS_EN_CURSO = 3;
+/** Tamaño mínimo de un torneo para contar en el calendario de regulaciones. */
+const MIN_JUGADORES_CALENDARIO = 32;
 
+/**
+ * Regulación de un torneo de Limitless. Una regulación explícita en el nombre ("[Reg M-D]") manda
+ * sobre el código de formato: hay organizadores que dejan el formato anterior al cambiar de regulación.
+ * Los torneos CUSTOM solo tienen el nombre.
+ */
 export function regulationForTournament(t: Pick<LimitlessTournament, 'format' | 'name'>, config: LoadedConfig): RegulacionDef | null {
-  if (t.format && t.format !== 'CUSTOM') {
-    const byCode = config.formats.regulaciones.find((r) => r.limitless === t.format);
-    if (byCode) return byCode;
-  }
-  // Formato CUSTOM (o desconocido): la regulación suele venir en el nombre ("Reg M-D", "Champions M-D").
-  return detectRegulation(t.name, config.formats);
+  const byName = detectRegulation(t.name, config.formats);
+  if (byName) return byName;
+  if (!t.format || t.format === 'CUSTOM') return null;
+  return config.formats.regulaciones.find((r) => r.limitless === t.format) ?? null;
 }
 
 /** "ninetales-alola" -> "Ninetales-Alola" (solo si no hay Pokédex disponible). */
@@ -149,11 +155,17 @@ export async function runLimitless(fuente: LimitlessFuente, ctx: AdapterContext,
   const base = fuente.baseUrl.replace(/\/+$/, '');
   const hoy = now.toISOString().slice(0, 10);
 
-  // 1) Descubrir torneos pendientes, del más reciente al más antiguo.
+  // 1) Descubrir torneos pendientes, del más reciente al más antiguo. De paso se alimenta el
+  //    calendario de regulaciones con los torneos grandes de formato explícito (ver calendar.ts).
   const formatos = [...fuente.formatos, ...(fuente.incluirCustom ? ['CUSTOM'] : [])];
-  const pendientes = new Map<string, { t: LimitlessTournament; reg: RegulacionDef }>();
+  const pendientes = new Map<string, { t: LimitlessTournament; reg: RegulacionDef; formato: string }>();
+  const calendario = await loadCalendar(ctx.cacheDir);
   let revisados = 0;
   for (const formato of formatos) {
+    // Si en una ejecución anterior no quedó nada pendiente de este formato, basta con revisar lo
+    // publicado desde entonces (con 14 días de margen para torneos que se cierran tarde).
+    const cursor = st.cursores?.[formato];
+    const corte = cursor ? new Date(Date.parse(cursor) - 14 * 86_400_000).toISOString().slice(0, 10) : fuente.desde;
     for (let page = 1; page <= fuente.maxPaginas; page++) {
       const url = `${base}/tournaments?game=${encodeURIComponent(fuente.juego)}&format=${encodeURIComponent(formato)}&limit=${fuente.paginaTam}&page=${page}`;
       const list = await http.json<LimitlessTournament[]>(url, headers);
@@ -161,6 +173,8 @@ export async function runLimitless(fuente: LimitlessFuente, ctx: AdapterContext,
       revisados += list.length;
       for (const t of list) {
         const fecha = t.date.slice(0, 10);
+        const regFormato = formato === 'CUSTOM' ? null : regulationForTournament(t, config);
+        if (regFormato && (t.players ?? 0) >= MIN_JUGADORES_CALENDARIO) calendario.torneos[t.id] = [fecha, regFormato.id, t.players ?? 0];
         if (fecha < fuente.desde || (t.players ?? 0) < fuente.minJugadores || st.procesados[t.id] || pendientes.has(t.id)) continue;
         const reg = regulationForTournament(t, config);
         if (!reg) {
@@ -168,12 +182,13 @@ export async function runLimitless(fuente: LimitlessFuente, ctx: AdapterContext,
           if (formato === 'CUSTOM') st.procesados[t.id] = hoy;
           continue;
         }
-        pendientes.set(t.id, { t, reg });
+        pendientes.set(t.id, { t, reg, formato });
       }
       const oldest = list[list.length - 1]!.date.slice(0, 10);
-      if (oldest < fuente.desde || list.length < fuente.paginaTam) break;
+      if (oldest < corte || list.length < fuente.paginaTam) break;
     }
   }
+  await saveCalendar(ctx.cacheDir, calendario);
 
   // 2) Descargar resultados de los más recientes, hasta el límite por ejecución.
   const cola = [...pendientes.values()].sort((a, b) => b.t.date.localeCompare(a.t.date));
@@ -194,6 +209,11 @@ export async function runLimitless(fuente: LimitlessFuente, ctx: AdapterContext,
       avisos.push(`${t.name}: ${(err as Error).message}`);
     }
   }
+  // Formatos sin nada pendiente: la próxima ejecución solo mira lo publicado desde hoy.
+  const hechos = new Set(procesados);
+  const cursores = Object.fromEntries(
+    formatos.filter((f) => ![...pendientes.values()].some((p) => p.formato === f && !hechos.has(p.t.id))).map((f) => [f, hoy]),
+  );
   log.info(`${lote.length} torneo(s) nuevos de ${pendientes.size} pendientes; ${candidatos.length} equipos`);
-  return { candidatos, modo: 'agregar', revisados, torneosRevisados: lote.length, avisos: avisos.slice(0, 30), procesados };
+  return { candidatos, modo: 'agregar', revisados, torneosRevisados: lote.length, avisos: avisos.slice(0, 30), procesados, cursores };
 }

@@ -1,0 +1,101 @@
+{
+  "$comentario": "Fuentes de PRUEBA de eventos oficiales (pokedata.ovh y Bulbapedia), sin red.",
+  "userAgent": "PokeHall/1.0 (+https://github.com/FrancoMx3/PokeHall)",
+  "pausaMs": 0,
+  "maxPuesto": 5,
+  "excluirTorneos": [
+    "video",
+    "ladder",
+    "season",
+    "-"
+  ],
+  "prioridad": {
+    "default": [
+      "limitless",
+      "pokedata",
+      "pokepaste",
+      "vgcpastes",
+      "sheets",
+      "bulbapedia"
+    ],
+    "sets": [
+      "pokepaste",
+      "pokedata",
+      "limitless",
+      "vgcpastes",
+      "sheets",
+      "bulbapedia"
+    ],
+    "fecha": [
+      "pokedata",
+      "limitless",
+      "bulbapedia",
+      "vgcpastes",
+      "sheets"
+    ],
+    "jugadores": [
+      "pokedata",
+      "limitless"
+    ],
+    "jugador_nombre": [
+      "vgcpastes",
+      "sheets",
+      "pokedata",
+      "limitless",
+      "bulbapedia"
+    ],
+    "pais": [
+      "pokedata",
+      "limitless",
+      "vgcpastes",
+      "sheets"
+    ],
+    "torneo_nombre": [
+      "vgcpastes",
+      "sheets",
+      "pokedata",
+      "limitless",
+      "bulbapedia"
+    ]
+  },
+  "fuentes": [
+    {
+      "id": "pokedata",
+      "grupo": "pokedata",
+      "tipo": "pokedata",
+      "activa": true,
+      "nombre": "pokedata (fixture)",
+      "baseUrl": "https://www.pokedata.ovh",
+      "indices": [
+        "nuevo",
+        "antiguo"
+      ],
+      "divisiones": [
+        "masters",
+        "senior",
+        "junior"
+      ],
+      "desde": "2022-11-01",
+      "maxEventosPorEjecucion": 40
+    },
+    {
+      "id": "bulbapedia",
+      "grupo": "bulbapedia",
+      "tipo": "bulbapedia-worlds",
+      "activa": true,
+      "nombre": "Bulbapedia (fixture)",
+      "apiUrl": "https://bulbapedia.bulbagarden.net/w/api.php",
+      "pagina": "World Championships",
+      "divisiones": [
+        "masters",
+        "senior",
+        "junior"
+      ],
+      "desdeAnio": 2009
+    }
+  ],
+  "jugadores": {
+    "url": null,
+    "archivoLocal": null
+  }
+}

@@ -1,0 +1,193 @@
+[
+ {
+  "Team List": "x",
+  "n": "Ana Campeona",
+  "c": "ES",
+  "d": "M",
+  "#": "1",
+  "t": "Ana",
+  "tl": [
+   [
+    "000",
+    "000",
+    "Modest",
+    "Fire",
+    "Solar Power",
+    "Charizard",
+    "Charizardite Y",
+    [
+     "Heat Wave",
+     "Solar Beam",
+     "Weather Ball",
+     "Protect"
+    ]
+   ],
+   [
+    "000",
+    "000",
+    "Adamant",
+    "Dark",
+    "Defiant",
+    "Kingambit",
+    "Black Glasses",
+    [
+     "Kowtow Cleave",
+     "Sucker Punch",
+     "Protect",
+     "Swords Dance"
+    ]
+   ],
+   [
+    "000",
+    "000",
+    "Jolly",
+    "Steel",
+    "Rough Skin",
+    "Garchomp",
+    "Life Orb",
+    [
+     "Earthquake",
+     "Rock Slide",
+     "Protect",
+     "Dragon Claw"
+    ]
+   ],
+   [
+    "000",
+    "000",
+    "Timid",
+    "Ghost",
+    "Prankster",
+    "Whimsicott",
+    "Focus Sash",
+    [
+     "Tailwind",
+     "Moonblast",
+     "Encore",
+     "Protect"
+    ]
+   ],
+   [
+    "000",
+    "000",
+    "Jolly",
+    "Stellar",
+    "Unburden",
+    "Sneasler",
+    "White Herb",
+    [
+     "Close Combat",
+     "Dire Claw",
+     "Fake Out",
+     "Protect"
+    ]
+   ],
+   [
+    "000",
+    "000",
+    "Adamant",
+    "Water",
+    "Adaptability",
+    "Basculegion [Male]",
+    "Choice Scarf",
+    [
+     "Wave Crash",
+     "Last Respects",
+     "Aqua Jet",
+     "Protect"
+    ]
+   ]
+  ]
+ },
+ {
+  "Team List": "y",
+  "n": "Carla Tercera",
+  "c": "CL",
+  "d": "M",
+  "#": "3",
+  "t": "Carla",
+  "tl": [
+   [
+    "000",
+    "000",
+    "Modest",
+    "Steel",
+    "Commander",
+    "Tatsugiri [Curly Form]",
+    "Tatsugirinite",
+    [
+     "Draco Meteor"
+    ]
+   ],
+   [
+    "000",
+    "000",
+    "Impish",
+    "Grass",
+    "Unaware",
+    "Dondozo",
+    "Leftovers",
+    [
+     "Order Up"
+    ]
+   ],
+   [
+    "000",
+    "000",
+    "Quiet",
+    "Fire",
+    "Drought",
+    "Torkoal",
+    "Charcoal",
+    [
+     "Eruption"
+    ]
+   ],
+   [
+    "000",
+    "000",
+    "Sassy",
+    "Water",
+    "Armor Tail",
+    "Farigiraf",
+    "Sitrus Berry",
+    [
+     "Trick Room"
+    ]
+   ],
+   [
+    "000",
+    "000",
+    "Modest",
+    "Fairy",
+    "Pixilate",
+    "Sylveon",
+    "Fairy Feather",
+    [
+     "Hyper Voice"
+    ]
+   ],
+   [
+    "000",
+    "000",
+    "Adamant",
+    "Normal",
+    "Scrappy",
+    "Kangaskhan",
+    "Kangaskhanite",
+    [
+     "Fake Out"
+    ]
+   ]
+  ]
+ },
+ {
+  "Team List": "z",
+  "n": "Ana Campeona",
+  "c": "ES",
+  "d": "S",
+  "#": "9",
+  "t": "Otra",
+  "tl": []
+ }
+]

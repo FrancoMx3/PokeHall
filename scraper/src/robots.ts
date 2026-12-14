@@ -5,11 +5,13 @@
 export interface RobotsRules {
   allow: string[];
   disallow: string[];
+  /** Segundos mínimos entre peticiones que pide el sitio (Crawl-delay), si los indica. */
+  crawlDelay?: number;
 }
 
 export function parseRobots(text: string, userAgent: string): RobotsRules {
   const ua = userAgent.toLowerCase().split('/')[0]!.trim();
-  const groups: { agents: string[]; allow: string[]; disallow: string[] }[] = [];
+  const groups: { agents: string[]; allow: string[]; disallow: string[]; crawlDelay?: number }[] = [];
   let current: (typeof groups)[number] | null = null;
   let lastWasAgent = false;
   for (const rawLine of text.split(/\r?\n/)) {
@@ -32,12 +34,15 @@ export function parseRobots(text: string, userAgent: string): RobotsRules {
     if (!current) continue;
     if (key === 'allow' && value) current.allow.push(value);
     if (key === 'disallow' && value) current.disallow.push(value);
+    if (key === 'crawl-delay' && Number(value) > 0) current.crawlDelay = Number(value);
   }
   const specific = groups.filter((g) => g.agents.some((a) => a !== '*' && ua.includes(a)));
   const chosen = specific.length ? specific : groups.filter((g) => g.agents.includes('*'));
+  const delays = chosen.map((g) => g.crawlDelay).filter((d): d is number => d !== undefined);
   return {
     allow: chosen.flatMap((g) => g.allow),
     disallow: chosen.flatMap((g) => g.disallow),
+    ...(delays.length ? { crawlDelay: Math.max(...delays) } : {}),
   };
 }
 

@@ -2,7 +2,7 @@ import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { EquipoSchema, StatusSchema, type Equipo, type JugadorDetalle, type Revision, type Status } from '@pokehall/shared';
+import { DATA_VERSION, EquipoSchema, StatusSchema, type Equipo, type JugadorDetalle, type Manifest, type Revision, type Status } from '@pokehall/shared';
 import { loadFixtureRoutes, runPipeline } from '../src/pipeline';
 
 const root = resolve(__dirname, '..', '..');
@@ -37,7 +37,7 @@ afterAll(async () => {
 
 describe('pipeline completo con fixtures', () => {
   it('publica equipos válidos según el esquema', async () => {
-    expect(result.equipos.length).toBe(11);
+    expect(result.equipos.length).toBe(9);
     for (const e of result.equipos) expect(EquipoSchema.safeParse(e).success).toBe(true);
     const mc = await readOut<Equipo[]>('public/data/equipos/m-c.json');
     expect(mc.length).toBe(8);
@@ -64,8 +64,16 @@ describe('pipeline completo con fixtures', () => {
     expect(result.equipos.some((e) => e.jugador_nombre === 'Sin Especies')).toBe(false);
   });
 
-  it('cubre VGC, Smogon OU y National Dex', () => {
-    expect(new Set(result.equipos.map((e) => e.formato))).toEqual(new Set(['vgc', 'ou', 'natdex']));
+  it('agrupa regulaciones actuales e históricas por juego y descarta formatos ajenos al VGC', async () => {
+    const clasico = result.equipos.find((e) => e.jugador_nombre === 'Iris Clasica')!;
+    expect(clasico.regulacion).toBe('vgc18');
+    expect(clasico.pokemon[0]!.especie).toBe('Charizard-Mega-Y');
+    expect(result.equipos.some((e) => e.torneo_id.startsWith('smogon'))).toBe(false);
+    const manifest = await readOut<Manifest>('public/data/manifest.json');
+    expect(manifest.version).toBe(DATA_VERSION);
+    expect(manifest.juegos.map((j) => j.id)).toEqual(['champions', 'usum']);
+    expect(manifest.juegos[0]!.equipos).toBe(8);
+    expect(manifest.regulaciones.find((r) => r.id === 'vgc18')?.juego).toBe('usum');
   });
 
   it('una fuente que falla no detiene a las demás y se reporta en status.json', async () => {
@@ -75,7 +83,7 @@ describe('pipeline completo con fixtures', () => {
     expect(roto.ok).toBe(false);
     expect(roto.errores[0]).toMatch(/HTTP 500/);
     expect(status.fuentes.find((f) => f.fuente === 'vgcpastes-m-c')!.ok).toBe(true);
-    expect(status.totales.equipos).toBe(11);
+    expect(status.totales.equipos).toBe(9);
   });
 
   it('respeta la privacidad: oculto y menores', async () => {
@@ -89,7 +97,7 @@ describe('pipeline completo con fixtures', () => {
     await expect(readOut('public/data/jugador/leojunior.json')).rejects.toThrow();
     const ana = await readOut<JugadorDetalle>('public/data/jugador/anacampeona.json');
     expect(ana.jugador.redes.twitter).toBe('https://x.com/anacampeona');
-    expect(ana.resumen.titulos).toBe(3);
+    expect(ana.resumen.titulos).toBe(2);
   });
 
   it('es idempotente: una segunda ejecución no crea equipos nuevos', async () => {

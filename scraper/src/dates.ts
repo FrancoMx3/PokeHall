@@ -28,3 +28,14 @@ function valid(y: number, mo: number, d: number): string | null {
   if (date.getUTCMonth() !== mo - 1) return null;
   return `${y}-${pad(mo)}-${pad(d)}`;
 }
+
+/**
+ * Primer día de un rango de fechas en inglés, como los publican Play! Pokémon y Bulbapedia:
+ * "October 9-11, 2026" / "August 11–13, 2023" / "May 31 - June 2, 2024" → "2026-10-09"…
+ */
+export function parseEventDate(text: string): string | null {
+  const year = /(\d{4})\s*$/.exec(text.trim())?.[1];
+  const m = /([a-z]{3})[a-z]*\.?\s+(\d{1,2})/i.exec(text);
+  if (!year || !m) return null;
+  return valid(+year, MONTHS[m[1]!.toLowerCase()] ?? 0, +m[2]!);
+}

@@ -1,32 +1,42 @@
 import { toId } from './normalize';
 
-/** Definición de una regulación/formato (config/formats.json). */
+/**
+ * Juego en el que se disputó el VGC oficial (Pokémon Champions, Escarlata y Púrpura, Espada y Escudo…).
+ * Agrupa las regulaciones en los filtros de la web y del bot.
+ */
+export interface JuegoDef {
+  id: string;
+  nombre: string;
+  nombre_en: string;
+  corto: string;
+  generacion: number;
+  /** Orden de presentación (menor = más reciente). */
+  orden: number;
+}
+
+/** Definición de una regulación (config/formats.json). */
 export interface RegulacionDef {
   id: string;
+  /** Categoría del formato; hoy solo "vgc" (dobles oficiales). */
   formato: string;
+  /** Id del juego (JuegoDef.id). */
   juego: string;
   nombre: string;
+  nombre_en: string;
   corto: string;
   alias: string[];
   /** Código de formato en Limitless, si existe. */
   limitless?: string | null;
   /** Id de formato en Pokémon Showdown, si existe. */
   showdown?: string | null;
+  /** Vigencia oficial, solo cuando es única (las regulaciones de SV se repitieron en varias temporadas). */
   desde?: string | null;
   hasta?: string | null;
   actual?: boolean;
 }
 
-export interface FormatoDef {
-  id: string;
-  nombre: string;
-  descripcion: string;
-  /** Dobles (VGC) o individuales (Smogon). */
-  estilo: 'dobles' | 'individuales';
-}
-
 export interface FormatsConfig {
-  formatos: FormatoDef[];
+  juegos: JuegoDef[];
   regulaciones: RegulacionDef[];
 }
 

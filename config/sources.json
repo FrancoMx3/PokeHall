@@ -3,16 +3,67 @@
   "userAgent": "PokeHall/1.0 (+https://github.com/FrancoMx3/PokeHall)",
   "pausaMs": 1100,
   "maxPuesto": 5,
-  "excluirTorneos": ["video", "ladder", "showdown ladder", "season", "draft league", "tryout", "friendlies", "-"],
+  "excluirTorneos": [
+    "video",
+    "ladder",
+    "showdown ladder",
+    "season",
+    "draft league",
+    "tryout",
+    "friendlies",
+    "-",
+    "battle stadium",
+    "ranked"
+  ],
   "prioridad": {
     "$comentario": "Orden de confianza por campo: gana la primera fuente con dato. 'default' aplica a los campos no listados.",
-    "default": ["limitless", "pokepaste", "vgcpastes", "sheets"],
-    "sets": ["pokepaste", "limitless", "vgcpastes", "sheets"],
-    "fecha": ["limitless", "vgcpastes", "sheets"],
-    "jugadores": ["limitless"],
-    "jugador_nombre": ["vgcpastes", "sheets", "limitless"],
-    "pais": ["limitless", "vgcpastes", "sheets"],
-    "torneo_nombre": ["vgcpastes", "sheets", "limitless"]
+    "default": [
+      "limitless",
+      "pokedata",
+      "pokepaste",
+      "vgcpastes",
+      "sheets",
+      "bulbapedia"
+    ],
+    "sets": [
+      "pokepaste",
+      "pokedata",
+      "limitless",
+      "vgcpastes",
+      "sheets",
+      "bulbapedia"
+    ],
+    "fecha": [
+      "pokedata",
+      "limitless",
+      "bulbapedia",
+      "vgcpastes",
+      "sheets"
+    ],
+    "jugadores": [
+      "pokedata",
+      "limitless"
+    ],
+    "jugador_nombre": [
+      "vgcpastes",
+      "sheets",
+      "pokedata",
+      "limitless",
+      "bulbapedia"
+    ],
+    "pais": [
+      "pokedata",
+      "limitless",
+      "vgcpastes",
+      "sheets"
+    ],
+    "torneo_nombre": [
+      "vgcpastes",
+      "sheets",
+      "pokedata",
+      "limitless",
+      "bulbapedia"
+    ]
   },
   "fuentes": [
     {
@@ -60,6 +111,116 @@
       "regulacion": "m-a"
     },
     {
+      "id": "vgcpastes-sv-j",
+      "grupo": "vgcpastes",
+      "tipo": "google-sheets-csv",
+      "activa": true,
+      "nombre": "VGCPastes · Escarlata y Púrpura Reg J",
+      "preset": "vgcpastes",
+      "url": "https://docs.google.com/spreadsheets/d/1nHEcS0r55JFVlC6EBX5zLgjwdnXTC9KOJnxIkduAs6Y/edit?gid=1496644353",
+      "formato": "vgc",
+      "regulacion": "sv-j"
+    },
+    {
+      "id": "vgcpastes-sv-i",
+      "grupo": "vgcpastes",
+      "tipo": "google-sheets-csv",
+      "activa": true,
+      "nombre": "VGCPastes · Escarlata y Púrpura Reg I",
+      "preset": "vgcpastes",
+      "url": "https://docs.google.com/spreadsheets/d/1axlwmzPA49rYkqXh7zHvAtSP-TKbM0ijGYBPRflLSWw/edit?gid=972834435",
+      "formato": "vgc",
+      "regulacion": "sv-i"
+    },
+    {
+      "id": "vgcpastes-sv-h",
+      "grupo": "vgcpastes",
+      "tipo": "google-sheets-csv",
+      "activa": true,
+      "nombre": "VGCPastes · Escarlata y Púrpura Reg H",
+      "preset": "vgcpastes",
+      "url": "https://docs.google.com/spreadsheets/d/1nHEcS0r55JFVlC6EBX5zLgjwdnXTC9KOJnxIkduAs6Y/edit?gid=1619257281",
+      "formato": "vgc",
+      "regulacion": "sv-h"
+    },
+    {
+      "id": "vgcpastes-sv-g",
+      "grupo": "vgcpastes",
+      "tipo": "google-sheets-csv",
+      "activa": true,
+      "nombre": "VGCPastes · Escarlata y Púrpura Reg G",
+      "preset": "vgcpastes",
+      "url": "https://docs.google.com/spreadsheets/d/1nHEcS0r55JFVlC6EBX5zLgjwdnXTC9KOJnxIkduAs6Y/edit?gid=644938324",
+      "formato": "vgc",
+      "regulacion": "sv-g"
+    },
+    {
+      "id": "vgcpastes-sv-f",
+      "grupo": "vgcpastes",
+      "tipo": "google-sheets-csv",
+      "activa": true,
+      "nombre": "VGCPastes · Escarlata y Púrpura Reg F",
+      "preset": "vgcpastes",
+      "url": "https://docs.google.com/spreadsheets/d/1nHEcS0r55JFVlC6EBX5zLgjwdnXTC9KOJnxIkduAs6Y/edit?gid=1377377337",
+      "formato": "vgc",
+      "regulacion": "sv-f"
+    },
+    {
+      "id": "vgcpastes-sv-e",
+      "grupo": "vgcpastes",
+      "tipo": "google-sheets-csv",
+      "activa": true,
+      "nombre": "VGCPastes · Escarlata y Púrpura Reg E",
+      "preset": "vgcpastes",
+      "url": "https://docs.google.com/spreadsheets/d/1nHEcS0r55JFVlC6EBX5zLgjwdnXTC9KOJnxIkduAs6Y/edit?gid=1270979118",
+      "formato": "vgc",
+      "regulacion": "sv-e"
+    },
+    {
+      "id": "vgcpastes-sv-d",
+      "grupo": "vgcpastes",
+      "tipo": "google-sheets-csv",
+      "activa": true,
+      "nombre": "VGCPastes · Escarlata y Púrpura Reg D",
+      "preset": "vgcpastes",
+      "url": "https://docs.google.com/spreadsheets/d/1nHEcS0r55JFVlC6EBX5zLgjwdnXTC9KOJnxIkduAs6Y/edit?gid=1802471595",
+      "formato": "vgc",
+      "regulacion": "sv-d"
+    },
+    {
+      "id": "vgcpastes-sv-c",
+      "grupo": "vgcpastes",
+      "tipo": "google-sheets-csv",
+      "activa": true,
+      "nombre": "VGCPastes · Escarlata y Púrpura Reg C",
+      "preset": "vgcpastes",
+      "url": "https://docs.google.com/spreadsheets/d/1nHEcS0r55JFVlC6EBX5zLgjwdnXTC9KOJnxIkduAs6Y/edit?gid=856407526",
+      "formato": "vgc",
+      "regulacion": "sv-c"
+    },
+    {
+      "id": "vgcpastes-sv-b",
+      "grupo": "vgcpastes",
+      "tipo": "google-sheets-csv",
+      "activa": true,
+      "nombre": "VGCPastes · Escarlata y Púrpura Reg B",
+      "preset": "vgcpastes",
+      "url": "https://docs.google.com/spreadsheets/d/1nHEcS0r55JFVlC6EBX5zLgjwdnXTC9KOJnxIkduAs6Y/edit?gid=2097853963",
+      "formato": "vgc",
+      "regulacion": "sv-b"
+    },
+    {
+      "id": "vgcpastes-sv-a",
+      "grupo": "vgcpastes",
+      "tipo": "google-sheets-csv",
+      "activa": true,
+      "nombre": "VGCPastes · Escarlata y Púrpura Reg A",
+      "preset": "vgcpastes",
+      "url": "https://docs.google.com/spreadsheets/d/1nHEcS0r55JFVlC6EBX5zLgjwdnXTC9KOJnxIkduAs6Y/edit?gid=1572739394",
+      "formato": "vgc",
+      "regulacion": "sv-a"
+    },
+    {
       "id": "limitless",
       "grupo": "limitless",
       "tipo": "limitless",
@@ -67,13 +228,124 @@
       "nombre": "Limitless VGC",
       "baseUrl": "https://play.limitlesstcg.com/api",
       "juego": "VGC",
-      "formatos": ["M-D", "M-C", "M-B", "M-A", "SVI", "SVH", "SVG", "SVF"],
+      "formatos": [
+        "M-D",
+        "M-C",
+        "M-B",
+        "M-A",
+        "SVI",
+        "SVH",
+        "SVG",
+        "SVF",
+        "SVE",
+        "VGC23",
+        "23S3",
+        "23S2",
+        "23S1",
+        "VGC22"
+      ],
       "incluirCustom": true,
       "minJugadores": 64,
-      "desde": "2024-01-01",
+      "desde": "2022-01-01",
       "maxTorneosPorEjecucion": 150,
       "paginaTam": 100,
       "maxPaginas": 30
+    },
+    {
+      "id": "pokedata",
+      "grupo": "pokedata",
+      "tipo": "pokedata",
+      "activa": true,
+      "nombre": "pokedata.ovh · Play! Pokémon",
+      "baseUrl": "https://www.pokedata.ovh",
+      "indices": [
+        "nuevo",
+        "antiguo"
+      ],
+      "divisiones": [
+        "masters",
+        "senior",
+        "junior"
+      ],
+      "desde": "2022-11-01",
+      "maxEventosPorEjecucion": 40
+    },
+    {
+      "id": "bulbapedia",
+      "grupo": "bulbapedia",
+      "tipo": "bulbapedia-worlds",
+      "activa": true,
+      "nombre": "Bulbapedia · Campeones del Mundial",
+      "apiUrl": "https://bulbapedia.bulbagarden.net/w/api.php",
+      "pagina": "World Championships",
+      "divisiones": [
+        "masters",
+        "senior",
+        "junior"
+      ],
+      "desdeAnio": 2009,
+      "mundiales": {
+        "2009": {
+          "fecha": "2009-08-15",
+          "regulacion": "vgc09"
+        },
+        "2010": {
+          "fecha": "2010-08-14",
+          "regulacion": "vgc10"
+        },
+        "2011": {
+          "fecha": "2011-08-13",
+          "regulacion": "vgc11"
+        },
+        "2012": {
+          "fecha": "2012-08-12",
+          "regulacion": "vgc12"
+        },
+        "2013": {
+          "fecha": "2013-08-11",
+          "regulacion": "vgc13"
+        },
+        "2014": {
+          "fecha": "2014-08-17",
+          "regulacion": "vgc14"
+        },
+        "2015": {
+          "fecha": "2015-08-23",
+          "regulacion": "vgc15"
+        },
+        "2016": {
+          "fecha": "2016-08-21",
+          "regulacion": "vgc16"
+        },
+        "2017": {
+          "fecha": "2017-08-20",
+          "regulacion": "vgc17"
+        },
+        "2018": {
+          "fecha": "2018-08-26",
+          "regulacion": "vgc18"
+        },
+        "2019": {
+          "fecha": "2019-08-18",
+          "regulacion": "vgc19"
+        },
+        "2022": {
+          "fecha": "2022-08-21",
+          "regulacion": "vgc22"
+        },
+        "2023": {
+          "fecha": "2023-08-13",
+          "regulacion": "sv-d"
+        },
+        "2024": {
+          "fecha": "2024-08-18",
+          "regulacion": "sv-h"
+        },
+        "2025": {
+          "fecha": "2025-08-17",
+          "regulacion": "sv-i"
+        }
+      }
     },
     {
       "id": "pokepaste",

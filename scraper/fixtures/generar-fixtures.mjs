@@ -52,9 +52,11 @@ out('sheet-vgcpastes-m-c.csv', rows.map(line).join('\n') + '\n');
 // --- Sheet genérico: Smogon OU, National Dex y un duplicado/caso dudoso de VGC ---
 const g = [
   ['torneo', 'fecha', 'regulacion', 'puesto', 'jugador', 'pais', 'pokepaste', 'especie1', 'especie2', 'especie3', 'especie4', 'especie5', 'especie6', 'objeto1', 'objeto2', 'objeto3', 'objeto4', 'objeto5', 'objeto6', 'url', 'jugadores'],
+  // Formato ajeno al VGC (Smogon OU): se descarta por regulación desconocida.
   ['Smogon Fixture Open', '2026-10-20', 'gen9ou', '1', 'Ana Campeona', 'AR', '', 'Great Tusk', 'Kingambit', 'Gholdengo', 'Dragapult', 'Iron Valiant', 'Corviknight', 'Booster Energy', 'Leftovers', 'Choice Scarf', 'Heavy-Duty Boots', 'Booster Energy', 'Leftovers', 'https://www.smogon.com/forums/threads/fixture.1/', '256'],
   ['Smogon Fixture Open', '2026-10-20', 'gen9ou', '2', 'Hugo Singles', 'CL', '', 'Gliscor', 'Kingambit', 'Dragapult', 'Gholdengo', 'Great Tusk', 'Slowking-Galar', 'Toxic Orb', 'Black Glasses', 'Choice Specs', 'Air Balloon', 'Rocky Helmet', 'Heavy-Duty Boots', 'https://www.smogon.com/forums/threads/fixture.1/', '256'],
-  ['NatDex Fixture Cup', '2026-09-30', 'National Dex', 'Champion', 'Iris NatDex', 'MX', '', 'Garchomp', 'Tapu Koko', 'Ferrothorn', 'Toxapex', 'Landorus-Therian', 'Kartana', 'Rocky Helmet', 'Choice Specs', 'Leftovers', 'Black Sludge', 'Leftovers', 'Choice Scarf', '', '128'],
+  // Regulación histórica (VGC 2018, Ultrasol y Ultraluna) para probar el agrupado por juego.
+  ['Fixture Classic 2018', '2018-04-21', 'VGC 2018', 'Champion', 'Iris Clasica', 'MX', '', 'Charizard', 'Tapu Koko', 'Landorus-Therian', 'Kartana', 'Ferrothorn', 'Toxapex', 'Charizardite Y', 'Choice Specs', 'Assault Vest', 'Focus Sash', 'Leftovers', 'Black Sludge', '', '128'],
   // Mismo equipo que MC010 (VGCPastes): debe FUSIONARSE y registrar ambas fuentes.
   ['Fixture Regional 2026', '2026-11-14', 'M-C', 'Champion', 'ana campeona', 'AR', '', 'Charizard', 'Kingambit', 'Garchomp', 'Whimsicott', 'Sneasler', 'Basculegion', 'Charizardite Y', '', '', '', '', '', 'https://example.com/regional', '512'],
   // Mismo torneo y jugador que MC009 con OTRO equipo: caso dudoso -> revisar.json.

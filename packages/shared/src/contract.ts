@@ -1,11 +1,11 @@
-import type { FormatoDef, RegulacionDef } from './regulation';
+import type { JuegoDef, RegulacionDef } from './regulation';
 import type { Division, Equipo, Jugador, Redes } from './schemas';
 
 /**
  * Contrato de los JSON publicados en web/public/data/ (los leen la web y el bot por URL).
  * Cambiar estos tipos es un cambio de contrato: actualiza DATA_VERSION y docs/BITACORA.md.
  */
-export const DATA_VERSION = 1;
+export const DATA_VERSION = 2;
 
 export interface RegResumen extends RegulacionDef {
   equipos: number;
@@ -13,10 +13,16 @@ export interface RegResumen extends RegulacionDef {
   ultima_fecha: string | null;
 }
 
+export interface JuegoResumen extends JuegoDef {
+  equipos: number;
+  torneos: number;
+}
+
 export interface Manifest {
   version: number;
   generado: string;
-  formatos: FormatoDef[];
+  /** Juegos con al menos una regulación con equipos, en orden de presentación. */
+  juegos: JuegoResumen[];
   regulaciones: RegResumen[];
   totales: { torneos: number; equipos: number; jugadores: number; especies: number };
 }
@@ -131,3 +137,8 @@ export function toRef(e: Equipo, torneoNombre: string): EquipoRef {
     e: e.pokemon.map((p) => p.especie),
   };
 }
+
+// ---- Índices compactos (bot/*.json): tuplas para minimizar el tamaño; los usan el bot y el autocompletado de la web ----
+export type IndiceJugador = [id: string, nombre: string, perfil: 0 | 1, titulos: number, top5: number, pais: string | null];
+export type IndiceTorneo = [id: string, nombre: string, fecha: string, regulacion: string, jugadores: number];
+export type IndiceEspecie = [id: string, nombre: string, usos: number];

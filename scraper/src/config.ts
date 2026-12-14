@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { z } from 'zod';
-import { compileAlias, type AliasConfig, type FormatsConfig, type PrioridadCampos } from '@pokehall/shared';
+import { compileAlias, DivisionSchema, type AliasConfig, type FormatsConfig, type PrioridadCampos } from '@pokehall/shared';
 
 const BaseFuente = z.object({
   id: z.string().regex(/^[a-z0-9-]+$/),
@@ -41,7 +41,41 @@ export const PokepasteFuenteSchema = BaseFuente.extend({
 });
 export type PokepasteFuente = z.infer<typeof PokepasteFuenteSchema>;
 
-export const FuenteSchema = z.discriminatedUnion('tipo', [SheetFuenteSchema, LimitlessFuenteSchema, PokepasteFuenteSchema]);
+export const PokedataFuenteSchema = BaseFuente.extend({
+  tipo: z.literal('pokedata'),
+  baseUrl: z.string().url().default('https://www.pokedata.ovh'),
+  /** Índices a recorrer: "nuevo" (/standings2/, desde 2025-09) y "antiguo" (/standingsVGC/). */
+  indices: z.array(z.enum(['nuevo', 'antiguo'])).default(['nuevo', 'antiguo']),
+  divisiones: z.array(DivisionSchema).default(['masters', 'senior', 'junior']),
+  /** Las listas de equipos abiertas empiezan con la temporada 2023 (Escarlata y Púrpura). */
+  desde: z.string().default('2022-11-01'),
+  maxEventosPorEjecucion: z.number().int().min(1).default(40),
+});
+export type PokedataFuente = z.infer<typeof PokedataFuenteSchema>;
+
+export const BulbapediaFuenteSchema = BaseFuente.extend({
+  tipo: z.literal('bulbapedia-worlds'),
+  apiUrl: z.string().url().default('https://bulbapedia.bulbagarden.net/w/api.php'),
+  pagina: z.string().default('World Championships'),
+  divisiones: z.array(DivisionSchema).default(['masters', 'senior', 'junior']),
+  /** Año mínimo: antes de 2009 los equipos no eran de 6 o el formato no era VGC. */
+  desdeAnio: z.number().int().default(2009),
+  /**
+   * Datos históricos fijos de cada Mundial (fecha de la final y, si se conoce, regulación).
+   * Tienen prioridad sobre la ficha de Bulbapedia, que está tras un desafío de Cloudflare
+   * y no siempre responde a clientes automáticos: así solo se pide la tabla de campeones.
+   */
+  mundiales: z.record(z.string().regex(/^\d{4}$/), z.object({ fecha: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), regulacion: z.string().optional() })).default({}),
+});
+export type BulbapediaFuente = z.infer<typeof BulbapediaFuenteSchema>;
+
+export const FuenteSchema = z.discriminatedUnion('tipo', [
+  SheetFuenteSchema,
+  LimitlessFuenteSchema,
+  PokepasteFuenteSchema,
+  PokedataFuenteSchema,
+  BulbapediaFuenteSchema,
+]);
 export type Fuente = z.infer<typeof FuenteSchema>;
 
 export const SourcesSchema = z.object({
@@ -66,8 +100,15 @@ const SiteSchema = z.object({
 export type SiteConfig = z.infer<typeof SiteSchema>;
 
 const FormatsSchema = z.object({
-  formatos: z.array(
-    z.object({ id: z.string(), nombre: z.string(), descripcion: z.string(), estilo: z.enum(['dobles', 'individuales']) }),
+  juegos: z.array(
+    z.object({
+      id: z.string(),
+      nombre: z.string(),
+      nombre_en: z.string(),
+      corto: z.string(),
+      generacion: z.number().int(),
+      orden: z.number().int(),
+    }),
   ),
   regulaciones: z.array(
     z.object({
@@ -75,6 +116,7 @@ const FormatsSchema = z.object({
       formato: z.string(),
       juego: z.string(),
       nombre: z.string(),
+      nombre_en: z.string(),
       corto: z.string(),
       alias: z.array(z.string()),
       limitless: z.string().nullable().optional(),
@@ -84,6 +126,8 @@ const FormatsSchema = z.object({
       actual: z.boolean().optional(),
     }),
   ),
+}).refine((f) => f.regulaciones.every((r) => f.juegos.some((j) => j.id === r.juego)), {
+  message: 'Cada regulación debe pertenecer a un juego definido en "juegos"',
 });
 
 export interface LoadedConfig {

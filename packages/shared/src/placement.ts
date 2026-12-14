@@ -72,3 +72,17 @@ export const PUESTO_LABEL: Record<number, string> = {
   4: '4.º puesto',
   5: '5.º puesto',
 };
+
+/**
+ * Separa la división escrita en el nombre del torneo: "Worlds 2023 Yokohama (Seniors)" →
+ * { nombre: "Worlds 2023 Yokohama", division: "senior" }. Sin marca, division = null.
+ */
+export function splitDivisionFromName(nombre: string): { nombre: string; division: Division | null } {
+  const m = /\s*(?:\(|-|–|·)\s*(juniors?|seniors?|masters?)(?:\s+division)?\s*\)?\s*$/i.exec(nombre);
+  if (!m) return { nombre, division: null };
+  const d = m[1]!.toLowerCase();
+  return {
+    nombre: nombre.slice(0, m.index).trim(),
+    division: d.startsWith('junior') ? 'junior' : d.startsWith('senior') ? 'senior' : 'masters',
+  };
+}

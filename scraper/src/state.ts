@@ -5,7 +5,10 @@ export interface State {
   version: 1;
   ultima_ejecucion: string | null;
   /** Por fuente: ids ya procesados (torneos de Limitless, etc.) y hash del último contenido. */
-  fuentes: Record<string, { procesados: Record<string, string>; hash?: string; actualizado?: string }>;
+  fuentes: Record<
+    string,
+    { procesados: Record<string, string>; hash?: string; actualizado?: string; cursores?: Record<string, string> }
+  >;
   /** Sprites que no existen en Showdown: id -> fecha del último intento (se reintenta cada 7 días). */
   sprites_faltantes: Record<string, string>;
 }

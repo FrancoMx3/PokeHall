@@ -7,6 +7,7 @@ import {
   filterTeams,
   mergeCandidates,
   compileAlias,
+  JUEGO_TODOS,
   type TeamFilters,
 } from '../src';
 import { candidato, mon, SIX } from './helpers';
@@ -36,6 +37,14 @@ describe('filtros', () => {
     expect(filterTeams(equipos, f({ pokemon: ['gholdengo', 'amoonguss'] })).map((e) => e.jugador_nombre)).toEqual(['Carla', 'Beto']);
     expect(filterTeams(equipos, f({ pokemon: ['gholdengo'], regulaciones: ['m-c'], puestos: [2] }))).toHaveLength(1);
     expect(filterTeams(equipos, f({ excluir: ['incineroar'] })).map((e) => e.jugador_nombre)).toEqual(['Beto']);
+  });
+  it('filtra por juego con el mapa regulación → juego', () => {
+    const juegoDe = (reg: string) => (reg.startsWith('m-') ? 'champions' : 'sv');
+    expect(filterTeams(equipos, f({ juego: 'champions' }), { juegoDe })).toHaveLength(3);
+    expect(filterTeams(equipos, f({ juego: 'sv' }), { juegoDe })).toHaveLength(0);
+    expect(filterTeams(equipos, f({ juego: JUEGO_TODOS }), { juegoDe })).toHaveLength(3);
+    expect(countActiveFilters(f({ juego: JUEGO_TODOS }))).toBe(0);
+    expect(filtersFromParams(new URLSearchParams('juego=sv')).juego).toBe('sv');
   });
   it('filtra por jugador parcial e insensible a mayúsculas', () => {
     expect(filterTeams(equipos, f({ jugador: 'car' }))).toHaveLength(1);

@@ -35,7 +35,7 @@ export class HttpError extends Error {
 /**
  * Cliente HTTP "educado":
  * - User-Agent propio identificable.
- * - Pausa mínima entre peticiones al mismo host.
+ * - Pausa mínima entre peticiones al mismo host (o el Crawl-delay del sitio si es mayor).
  * - Consulta y respeta robots.txt (cacheado por host).
  * - Reintentos con espera creciente ante 429/5xx.
  */
@@ -79,9 +79,9 @@ export class PoliteHttp {
     return rules;
   }
 
-  private async throttle(host: string) {
+  private async throttle(host: string, crawlDelaySec = 0) {
     const last = this.lastByHost.get(host) ?? 0;
-    const wait = last + this.opts.pausaMs - Date.now();
+    const wait = last + Math.max(this.opts.pausaMs, crawlDelaySec * 1000) - Date.now();
     if (wait > 0) await sleep(wait);
     this.lastByHost.set(host, Date.now());
   }
@@ -97,7 +97,7 @@ export class PoliteHttp {
     const retries = this.opts.retries ?? 3;
     let lastErr: unknown;
     for (let attempt = 0; attempt <= retries; attempt++) {
-      await this.throttle(u.host);
+      await this.throttle(u.host, rules?.crawlDelay);
       try {
         const res = await fetch(url, {
           headers: { 'User-Agent': this.opts.userAgent, Accept: '*/*', ...init.headers },

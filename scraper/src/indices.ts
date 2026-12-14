@@ -7,6 +7,9 @@ import {
   type DexData,
   type Equipo,
   type FormatsConfig,
+  type IndiceEspecie,
+  type IndiceJugador,
+  type IndiceTorneo,
   type Jugador,
   type JugadorDetalle,
   type JugadorResumen,
@@ -113,21 +116,32 @@ export async function publishIndices(outDir: string, input: PublishInput): Promi
   );
 
   // --- Manifest ---
+  const regulaciones = input.formats.regulaciones
+    .map((r) => {
+      const es = porReg.get(r.id) ?? [];
+      return {
+        ...r,
+        equipos: es.length,
+        torneos: new Set(es.map((e) => e.torneo_id)).size,
+        ultima_fecha: es.reduce<string | null>((max, e) => (!max || e.fecha > max ? e.fecha : max), null),
+      };
+    })
+    .filter((r) => r.equipos > 0 || r.actual);
+  // Juegos con al menos una regulación publicada, con sus totales.
+  const juegos = [...input.formats.juegos]
+    .sort((a, b) => a.orden - b.orden)
+    .map((j) => {
+      const regs = regulaciones.filter((r) => r.juego === j.id);
+      const es = regs.flatMap((r) => porReg.get(r.id) ?? []);
+      return { ...j, regs: regs.length, equipos: es.length, torneos: new Set(es.map((e) => e.torneo_id)).size };
+    })
+    .filter((j) => j.regs > 0)
+    .map(({ regs: _regs, ...j }) => j);
   const manifest: Manifest = {
     version: DATA_VERSION,
     generado: input.generado,
-    formatos: input.formats.formatos,
-    regulaciones: input.formats.regulaciones
-      .map((r) => {
-        const es = porReg.get(r.id) ?? [];
-        return {
-          ...r,
-          equipos: es.length,
-          torneos: new Set(es.map((e) => e.torneo_id)).size,
-          ultima_fecha: es.reduce<string | null>((max, e) => (!max || e.fecha > max ? e.fecha : max), null),
-        };
-      })
-      .filter((r) => r.equipos > 0 || r.actual),
+    juegos,
+    regulaciones,
     totales: {
       torneos: input.torneos.length,
       equipos: equipos.length,
@@ -226,16 +240,16 @@ export async function publishIndices(outDir: string, input: PublishInput): Promi
   // --- Índices compactos para el bot (búsqueda por nombre en pocos ms de CPU) ---
   await w(
     'bot/jugadores.json',
-    resumenesJ.map((j) => [j.id, j.nombre, j.perfil ? 1 : 0, j.titulos, j.top5]),
+    resumenesJ.map((j): IndiceJugador => [j.id, j.nombre, j.perfil ? 1 : 0, j.titulos, j.top5, j.pais]),
   );
   await w(
     'bot/torneos.json',
-    resumenes.map((t) => [t.id, t.nombre, t.fecha, t.regulacion, t.jugadores ?? 0]),
+    resumenes.map((t): IndiceTorneo => [t.id, t.nombre, t.fecha, t.regulacion, t.jugadores ?? 0]),
   );
   await w(
     'bot/especies.json',
     [...porEspecie.entries()]
-      .map(([id, es]) => [id, es[0]!.pokemon.find((p) => p.especie_id === id)!.especie.replace(/-(Mega(-[XYZ])?|Primal)$/, ''), es.length] as const)
+      .map(([id, es]): IndiceEspecie => [id, es[0]!.pokemon.find((p) => p.especie_id === id)!.especie.replace(/-(Mega(-[XYZ])?|Primal)$/, ''), es.length])
       .sort((a, b) => b[2] - a[2]),
   );
   for (const [reg, es] of porReg) {

@@ -2,11 +2,11 @@ import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { EquipoSchema, type Status } from '@pokehall/shared';
+import { EquipoSchema, type CandidatoEquipo, type Status } from '@pokehall/shared';
 import { loadConfig } from '../src/config';
 import { pasteId } from '../src/adapters/pokepaste';
 import { regulationForTournament } from '../src/adapters/limitless';
-import { loadFixtureRoutes, runPipeline } from '../src/pipeline';
+import { applyRegulationFromName, loadFixtureRoutes, runPipeline } from '../src/pipeline';
 import type { State } from '../src/state';
 
 const root = resolve(__dirname, '..', '..');
@@ -92,5 +92,18 @@ describe('utilidades de adaptadores', () => {
     expect(regulationForTournament({ format: 'SVH', name: 'x' }, config)?.id).toBe('sv-h');
     expect(regulationForTournament({ format: 'CUSTOM', name: "King's Gambit #14 | Reg M-D | Shiny" }, config)?.id).toBe('m-d');
     expect(regulationForTournament({ format: 'CUSTOM', name: 'Liga libre' }, config)).toBeNull();
+    // El nombre manda sobre un código de formato desfasado (organizador que dejó M-C al pasar a M-D).
+    expect(regulationForTournament({ format: 'M-C', name: 'Sheep Cup#16[Reg M-D](TWD600 to 1st)' }, config)?.id).toBe('m-d');
+    expect(regulationForTournament({ format: 'M-C', name: 'Alpensee Tour #87' }, config)?.id).toBe('m-c');
+  });
+});
+
+describe('regulación explícita en el nombre del torneo', () => {
+  it('corrige candidatos guardados con una regulación desfasada y respeta los demás', async () => {
+    const config = await loadConfig(join(root, 'config'));
+    const cand = (nombre: string, regulacion: string) => ({ torneo: { nombre, regulacion, formato: 'vgc' } }) as unknown as CandidatoEquipo;
+    const lista = [cand('Sheep Cup#16[Reg M-D](TWD600 to 1st)', 'm-c'), cand('Alpensee Tour #87', 'm-c'), cand('Reg International Cup', 'sv-h')];
+    expect(applyRegulationFromName(lista, config.formats)).toBe(1);
+    expect(lista.map((c) => c.torneo.regulacion)).toEqual(['m-d', 'm-c', 'sv-h']);
   });
 });

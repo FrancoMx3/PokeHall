@@ -5,6 +5,7 @@ import {
   parsePlacement,
   regulationForDate,
   sha1,
+  splitDivisionFromName,
   toId,
   type DexLite,
   type PokemonSet,
@@ -127,8 +128,9 @@ export function parseVgcPastes(
     const teamId = clean(r[need.id]);
     if (!teamId) continue;
     out.filas++;
-    const torneo = clean(r[need.torneo]);
-    if (!torneo || isExcluded(torneo, config)) continue;
+    const torneoRaw = clean(r[need.torneo]);
+    if (!torneoRaw || isExcluded(torneoRaw, config)) continue;
+    const { nombre: torneo, division: divNombre } = splitDivisionFromName(torneoRaw);
     const place = parsePlacement(r[need.rank], config.sources.maxPuesto);
     if (!place) continue;
     out.torneos.add(torneo);
@@ -154,7 +156,7 @@ export function parseVgcPastes(
       torneo: { nombre: torneo, fecha, formato: reg.formato, regulacion: reg.id, url: null, jugadores: null },
       puesto: place.puesto,
       etiqueta_puesto: place.etiqueta,
-      division: place.division,
+      division: divNombre ?? place.division,
       jugador,
       url: cleanUrl(opt.link >= 0 ? r[opt.link] : undefined),
       id_externo: teamId,
@@ -193,10 +195,11 @@ export function parseGeneric(
   };
   const out: SheetParse = { candidatos: [], filas: 0, torneos: new Set(), avisos: [] };
   rows.slice(1).forEach((r, i) => {
-    const torneo = clean(r[need.torneo]);
-    if (!torneo) return;
+    const torneoRaw = clean(r[need.torneo]);
+    if (!torneoRaw) return;
     out.filas++;
-    if (isExcluded(torneo, config)) return;
+    if (isExcluded(torneoRaw, config)) return;
+    const { nombre: torneo, division: divNombre } = splitDivisionFromName(torneoRaw);
     const place = parsePlacement(r[need.puesto], config.sources.maxPuesto);
     if (!place) return;
     out.torneos.add(torneo);
@@ -208,6 +211,11 @@ export function parseGeneric(
       return;
     }
     const regText = o.regulacion >= 0 ? clean(r[o.regulacion]) : null;
+    // Una regulación escrita pero desconocida (p. ej. un formato de Smogon) no se adivina por fecha.
+    if (regText && !detectRegulation(regText, config.formats)) {
+      out.avisos.push(`Fila ${fila}: regulación desconocida (${regText})`);
+      return;
+    }
     const formato = (o.formato >= 0 ? clean(r[o.formato]) : null) ?? fuente.formato;
     const reg =
       (regText ? detectRegulation(regText, config.formats) : null) ??
@@ -219,7 +227,7 @@ export function parseGeneric(
       return;
     }
     const divText = o.division >= 0 ? toId(r[o.division]) : '';
-    const division = divText.startsWith('junior') ? 'junior' : divText.startsWith('senior') ? 'senior' : place.division;
+    const division = divText.startsWith('junior') ? 'junior' : divText.startsWith('senior') ? 'senior' : (divNombre ?? place.division);
     const jugadores = o.jugadores >= 0 ? Number(r[o.jugadores]) : NaN;
     out.candidatos.push({
       fuente: fuente.grupo,

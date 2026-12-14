@@ -101,6 +101,6 @@ describe('assignTournamentIds', () => {
     expect(ids([local('2026-10-01'), local('2026-10-02')])).toEqual(['local-tour']);
     expect(ids([local('2026-10-01'), local('2026-10-20')])).toEqual(['local-tour-2026-10-01', 'local-tour-2026-10-20']);
     const worlds = (fecha: string) => candidato({ torneo: { ...candidato().torneo, nombre: 'Worlds 2026', fecha } });
-    expect(ids([worlds('2026-08-28'), worlds('2026-09-15')])).toEqual(['worlds-2026']);
+    expect(ids([worlds('2026-08-28'), worlds('2026-09-15')])).toEqual(['pokemon-world-championships-2026']);
   });
 });

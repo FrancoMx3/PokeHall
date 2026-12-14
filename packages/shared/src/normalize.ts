@@ -183,9 +183,45 @@ export function cleanTournamentName(raw: string): string {
 }
 
 /** Id estable de torneo: alias.json manda; si no, slug del nombre limpio. */
+const IC_REGION: Record<string, string> = {
+  naic: 'North America',
+  euic: 'Europe',
+  laic: 'Latin America',
+  ocic: 'Oceania',
+};
+const KIND: Record<string, string> = { regional: 'Regional', international: 'International', special: 'Special' };
+
+/**
+ * Nombre canónico de los eventos oficiales de Play! Pokémon, para que todas las fuentes coincidan:
+ * - "2027 Stuttgart Pokémon VGC Regional Championships" / "Stuttgart Regional 2027" → "Stuttgart Regional 2027"
+ * - "Portland Pokémon VGC Regional Championship 2025" → "Portland Regional 2025"
+ * - "LAIC 2027" / "2027 Latin America Pokémon VGC International Championships" → "Latin America International 2027"
+ * - "Worlds 2023 Yokohama" / "2023 Pokémon VGC World Championships" → "Pokémon World Championships 2023"
+ * Devuelve null si el nombre no es de un evento oficial reconocible.
+ */
+export function canonicalTournamentName(raw: string): string | null {
+  const s = cleanTournamentName(raw).replace(/^day\s*\d+\s+/i, '');
+  let m = /^worlds\s+(\d{4})\b/i.exec(s) ?? /\b(\d{4})\s+pok[eé]mon\s+(?:vgc|vg|video game)\s+world championships?\b/i.exec(s);
+  if (m) return `Pokémon World Championships ${m[1]}`;
+  m = /^pok[eé]mon\s+(?:vgc\s+)?world championships?\s+(\d{4})$/i.exec(s);
+  if (m) return `Pokémon World Championships ${m[1]}`;
+  m = /^(naic|euic|laic|ocic)\s*(\d{4})$/i.exec(s);
+  if (m) return `${IC_REGION[m[1]!.toLowerCase()]} International ${m[2]}`;
+  // "2027 Ciudad Pokémon VGC Regional Championships"
+  m = /^(\d{4})\s+(.+?)\s+pok[eé]mon\s+(?:vgc|vg|video game)\s+(regional|international|special)\s+(?:championships?|event)\b/i.exec(s);
+  if (m) return `${m[2]} ${KIND[m[3]!.toLowerCase()]} ${m[1]}`;
+  // "Ciudad Pokémon VGC Regional Championship 2025"
+  m = /^(.+?)\s+pok[eé]mon\s+(?:vgc|vg|video game)\s+(regional|international|special)\s+(?:championships?|event)\s+(\d{4})$/i.exec(s);
+  if (m) return `${m[1]} ${KIND[m[2]!.toLowerCase()]} ${m[3]}`;
+  // Forma corta ya canónica: "Stuttgart Regional 2027", "Europe International 2025".
+  m = /^(.+?)\s+(regional|international|special)s?\s+(\d{4})$/i.exec(s);
+  if (m) return `${m[1]} ${KIND[m[2]!.toLowerCase()]} ${m[3]}`;
+  return null;
+}
+
 export function tournamentId(nombre: string, alias: AliasConfig = EMPTY_ALIAS): string {
   const clean = cleanTournamentName(nombre);
-  const canon = alias.torneos[toId(clean)] ?? alias.torneos[toId(nombre)];
+  const canon = alias.torneos[toId(clean)] ?? alias.torneos[toId(nombre)] ?? canonicalTournamentName(nombre);
   return slugify(canon ?? clean.replace(/#\s*/g, ' '));
 }
 

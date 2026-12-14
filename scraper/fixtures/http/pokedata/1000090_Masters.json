@@ -1,0 +1,65 @@
+{
+ "rk9id": "FX2026",
+ "tournament": {
+  "title": "Fixture Pokémon VGC Regional Championship 2026"
+ },
+ "standings": {
+  "division": "Masters",
+  "players": [
+   {
+    "n": "Ana Campeona",
+    "c": "ES",
+    "s": [
+     9,
+     1,
+     0
+    ]
+   },
+   {
+    "n": "Bruno Plata",
+    "c": "AR",
+    "s": [
+     8,
+     2,
+     0
+    ]
+   },
+   {
+    "n": "Carla Tercera",
+    "c": "CL",
+    "s": [
+     8,
+     1,
+     0
+    ]
+   },
+   {
+    "n": "Dario Cuarto",
+    "c": "MX",
+    "s": [
+     7,
+     2,
+     0
+    ]
+   },
+   {
+    "n": "Eva Quinta",
+    "c": "PE",
+    "s": [
+     7,
+     2,
+     0
+    ]
+   },
+   {
+    "n": "Fede Sexto",
+    "c": "ES",
+    "s": [
+     7,
+     2,
+     0
+    ]
+   }
+  ]
+ }
+}
