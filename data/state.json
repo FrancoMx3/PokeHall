@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "ultima_ejecucion": "2026-12-14T01:42:01.816Z",
+  "fuentes": {
+    "vgcpastes-m-d": {
+      "procesados": {},
+      "hash": "fbbc4555293075036cdb7c1d2c5c58f988ba2c8b",
+      "actualizado": "2026-12-14T01:42:01.816Z"
+    },
+    "vgcpastes-m-c": {
+      "procesados": {},
+      "hash": "732ee044a3a4460bf3264fd86c7e472e2ecdf5bc",
+      "actualizado": "2026-12-14T01:42:01.816Z"
+    },
+    "vgcpastes-m-b": {
+      "procesados": {},
+      "hash": "8310fd0bbf5d26ddb7632a01433cd84733e7c7ea",
+      "actualizado": "2026-12-14T01:42:01.816Z"
+    },
+    "vgcpastes-m-a": {
+      "procesados": {},
+      "hash": "8105d9aad58758632ac66dc8e7a19814f2e50a59",
+      "actualizado": "2026-12-14T01:42:01.816Z"
+    }
+  },
+  "sprites_faltantes": {
+    "gen5/raichu-megay.png": "2026-12-14T01:39:52.302Z",
+    "ani/floette-eternalmega.gif": "2026-12-14T01:39:55.353Z",
+    "gen5/floette-eternalmega.png": "2026-12-14T01:39:55.862Z",
+    "ani/heatran-mega.gif": "2026-12-14T01:39:59.418Z",
+    "ani/garchomp-megaz.gif": "2026-12-14T01:40:14.139Z",
+    "ani/golisopod-mega.gif": "2026-12-14T01:40:14.631Z",
+    "gen5/staraptor-mega.png": "2026-12-14T01:40:23.794Z",
+    "gen5/raichu-megax.png": "2026-12-14T01:40:24.962Z",
+    "ani/baxcalibur-mega.gif": "2026-12-14T01:40:29.918Z",
+    "ani/kommo-o.gif": "2026-12-14T01:40:33.173Z",
+    "ani/kommo.gif": "2026-12-14T01:40:33.438Z",
+    "gen5/kommo-o.png": "2026-12-14T01:40:33.677Z",
+    "gen5/kommo.png": "2026-12-14T01:40:33.925Z",
+    "ani/absol-megaz.gif": "2026-12-14T01:40:44.109Z",
+    "ani/lucario-megaz.gif": "2026-12-14T01:40:45.391Z",
+    "gen5/pyroar-mega.png": "2026-12-14T01:40:53.078Z",
+    "gen5/scrafty-mega.png": "2026-12-14T01:40:55.430Z"
+  }
+}

@@ -1,0 +1,4 @@
+Sprites de Pokémon Showdown (https://play.pokemonshowdown.com/sprites/),
+creados por la comunidad de Smogon / Pokémon Showdown y sus artistas (ver https://www.smogon.com/forums/threads/sprite-project.3647722/ y créditos en Showdown).
+Pokémon y sus nombres son marcas de Nintendo, Creatures Inc. y GAME FREAK inc.
+PokeHall es un proyecto fan no oficial y sin fines de lucro; solo descarga los sprites de las especies presentes en sus datos.

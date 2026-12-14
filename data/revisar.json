@@ -1,0 +1,182 @@
+[
+  {
+    "tipo": "posible_alias",
+    "mensaje": "Mismo equipo y puesto en Local Tour con nombres distintos: \"punihina1334\" y \"Ezequiel Cordero\". Si son la misma persona, añade el alias en config/alias.json.",
+    "torneo_id": "local-tour-2026-09-13",
+    "jugador": "punihina1334",
+    "fuentes": [
+      "vgcpastes"
+    ],
+    "detalle": {
+      "sugerencia": {
+        "punihina1334": "ezequielcordero"
+      }
+    }
+  },
+  {
+    "tipo": "posible_alias",
+    "mensaje": "Mismo equipo y puesto en Local Tour con nombres distintos: \"parrobot7\" y \"gilberto_vgc\". Si son la misma persona, añade el alias en config/alias.json.",
+    "torneo_id": "local-tour-2026-09-13",
+    "jugador": "parrobot7",
+    "fuentes": [
+      "vgcpastes"
+    ],
+    "detalle": {
+      "sugerencia": {
+        "parrobot7": "gilbertovgc"
+      }
+    }
+  },
+  {
+    "tipo": "puesto_duplicado",
+    "mensaje": "Hay 2 equipos con el puesto 2 en local-cup-2026-12-06: Scraftita, Adam Wright.",
+    "torneo_id": "local-cup-2026-12-06",
+    "jugador": null,
+    "fuentes": [
+      "vgcpastes"
+    ],
+    "detalle": {
+      "equipos": [
+        "8c137c36325a",
+        "a7c3b6b721b7"
+      ]
+    }
+  },
+  {
+    "tipo": "puesto_duplicado",
+    "mensaje": "Hay 2 equipos con el puesto 1 en local-cup-2026-12-06: Hmaz77_, VSimont95.",
+    "torneo_id": "local-cup-2026-12-06",
+    "jugador": null,
+    "fuentes": [
+      "vgcpastes"
+    ],
+    "detalle": {
+      "equipos": [
+        "55f2c5df7c12",
+        "c4527da184e4"
+      ]
+    }
+  },
+  {
+    "tipo": "puesto_duplicado",
+    "mensaje": "Hay 2 equipos con el puesto 2 en laic-2027: Emilio Forbes, Jrassicvgc.",
+    "torneo_id": "laic-2027",
+    "jugador": null,
+    "fuentes": [
+      "vgcpastes"
+    ],
+    "detalle": {
+      "equipos": [
+        "592bf9aa7ad0",
+        "8370cd469a2e"
+      ]
+    }
+  },
+  {
+    "tipo": "puesto_duplicado",
+    "mensaje": "Hay 2 equipos con el puesto 2 en taiwan-pbl-2027: Chiu Pai-Sheng, 0516edward.",
+    "torneo_id": "taiwan-pbl-2027",
+    "jugador": null,
+    "fuentes": [
+      "vgcpastes"
+    ],
+    "detalle": {
+      "equipos": [
+        "b844c4fbce79",
+        "0187a9176a34"
+      ]
+    }
+  },
+  {
+    "tipo": "puesto_duplicado",
+    "mensaje": "Hay 2 equipos con el puesto 1 en gdansk-regional-2027: Matteo B., javivarela56.",
+    "torneo_id": "gdansk-regional-2027",
+    "jugador": null,
+    "fuentes": [
+      "vgcpastes"
+    ],
+    "detalle": {
+      "equipos": [
+        "4e734f7f901a",
+        "89b709efefe9"
+      ]
+    }
+  },
+  {
+    "tipo": "puesto_duplicado",
+    "mensaje": "Hay 2 equipos con el puesto 1 en nice-regional-2027: SuperPawmi, Matteo B..",
+    "torneo_id": "nice-regional-2027",
+    "jugador": null,
+    "fuentes": [
+      "vgcpastes"
+    ],
+    "detalle": {
+      "equipos": [
+        "42db4a1e2ace",
+        "9bdfbc8558cb"
+      ]
+    }
+  },
+  {
+    "tipo": "puesto_duplicado",
+    "mensaje": "Hay 4 equipos con el puesto 1 en local-tour-2026-09-13: shynessalex, drhairychic0, gilberto_vgc, Ezequiel Cordero.",
+    "torneo_id": "local-tour-2026-09-13",
+    "jugador": null,
+    "fuentes": [
+      "vgcpastes"
+    ],
+    "detalle": {
+      "equipos": [
+        "c17f40cad47f",
+        "704ee9bb4073",
+        "b35536daa4f7",
+        "90c0160ebeee"
+      ]
+    }
+  },
+  {
+    "tipo": "puesto_duplicado",
+    "mensaje": "Hay 2 equipos con el puesto 2 en ai-off-team-battle: newcon8, Yuta Ishigaki.",
+    "torneo_id": "ai-off-team-battle",
+    "jugador": null,
+    "fuentes": [
+      "vgcpastes"
+    ],
+    "detalle": {
+      "equipos": [
+        "e4f1deec7aa7",
+        "4528ea87ce08"
+      ]
+    }
+  },
+  {
+    "tipo": "puesto_duplicado",
+    "mensaje": "Hay 2 equipos con el puesto 2 en local-tour-2026-06-21: rennyvgc, hugoo_0503.",
+    "torneo_id": "local-tour-2026-06-21",
+    "jugador": null,
+    "fuentes": [
+      "vgcpastes"
+    ],
+    "detalle": {
+      "equipos": [
+        "53ca02a53c49",
+        "1ce6da86aefb"
+      ]
+    }
+  },
+  {
+    "tipo": "puesto_duplicado",
+    "mensaje": "Hay 2 equipos con el puesto 1 en local-tour-2026-06-21: punihina1334, Owen.",
+    "torneo_id": "local-tour-2026-06-21",
+    "jugador": null,
+    "fuentes": [
+      "vgcpastes"
+    ],
+    "detalle": {
+      "equipos": [
+        "32ef2cbc71be",
+        "68c1ff37254e"
+      ]
+    }
+  }
+]
