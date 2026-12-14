@@ -1,0 +1,133 @@
+import type { FormatoDef, RegulacionDef } from './regulation';
+import type { Division, Equipo, Jugador, Redes } from './schemas';
+
+/**
+ * Contrato de los JSON publicados en web/public/data/ (los leen la web y el bot por URL).
+ * Cambiar estos tipos es un cambio de contrato: actualiza DATA_VERSION y docs/BITACORA.md.
+ */
+export const DATA_VERSION = 1;
+
+export interface RegResumen extends RegulacionDef {
+  equipos: number;
+  torneos: number;
+  ultima_fecha: string | null;
+}
+
+export interface Manifest {
+  version: number;
+  generado: string;
+  formatos: FormatoDef[];
+  regulaciones: RegResumen[];
+  totales: { torneos: number; equipos: number; jugadores: number; especies: number };
+}
+
+export interface TorneoResumen {
+  id: string;
+  nombre: string;
+  fecha: string;
+  formato: string;
+  regulacion: string;
+  jugadores: number | null;
+  fuente_url: string | null;
+  fuentes: string[];
+  equipos: number;
+  campeon: { jugador_id: string; jugador_nombre: string; especies: string[] } | null;
+}
+
+export interface JugadorResumen {
+  id: string;
+  nombre: string;
+  pais: string | null;
+  division: Division;
+  /** true solo para Masters no ocultos: tienen placa de honor con detalle y redes. */
+  perfil: boolean;
+  titulos: number;
+  podios: number;
+  top5: number;
+  mejor: number;
+  regulaciones: string[];
+  ultimo: string;
+  especies_top: string[];
+}
+
+export interface JugadorDetalle {
+  jugador: Pick<Jugador, 'id' | 'nombre' | 'alias' | 'pais' | 'division'> & { redes: Redes };
+  resumen: JugadorResumen;
+  equipos: Equipo[];
+  por_regulacion: { regulacion: string; equipos: number; mejor: number; titulos: number }[];
+  pokemon_top: { especie: string; especie_id: string; usos: number }[];
+}
+
+export interface TorneoDetalle {
+  torneo: TorneoResumen & { organizador?: string | null; online?: boolean | null };
+  equipos: Equipo[];
+}
+
+/** Referencia compacta a un equipo para listas largas y para el bot. */
+export interface EquipoRef {
+  id: string;
+  t: string;
+  tn: string;
+  f: string;
+  p: number;
+  r: string;
+  j: string;
+  jid: string;
+  d: Division;
+  e: string[];
+}
+
+export interface Recientes {
+  campeones: EquipoRef[];
+  torneos: TorneoResumen[];
+}
+
+export interface UsoItem {
+  n: string;
+  c: number;
+}
+
+export interface EspecieStats {
+  id: string;
+  especie: string;
+  usos: number;
+  pct: number;
+  titulos: number;
+  objetos: UsoItem[];
+  habilidades: UsoItem[];
+  teratipos: UsoItem[];
+  movimientos: UsoItem[];
+  companeros: UsoItem[];
+}
+
+export interface MetaStats {
+  regulacion: string;
+  equipos: number;
+  torneos: number;
+  especies: EspecieStats[];
+  nucleos: { a: string; b: string; usos: number; pct: number }[];
+  /** Uso mensual (YYYY-MM) de las especies más usadas. */
+  timeline: { mes: string; equipos: number; uso: Record<string, number> }[];
+}
+
+export interface DexData {
+  species: Record<string, { n: string; t: string[]; num: number; bs?: Record<string, number> }>;
+  moves: Record<string, { n: string; t: string; c: 'Physical' | 'Special' | 'Status' }>;
+  /** especie (id) -> ruta relativa de sprite animado y estático dentro de /sprites. */
+  sprites: Record<string, { a?: string; s?: string }>;
+}
+
+export function toRef(e: Equipo, torneoNombre: string): EquipoRef {
+  return {
+    id: e.id,
+    t: e.torneo_id,
+    tn: torneoNombre,
+    f: e.fecha,
+    p: e.puesto,
+    r: e.regulacion,
+    j: e.jugador_nombre,
+    jid: e.jugador_id,
+    d: e.division,
+    e: e.pokemon.map((p) => p.especie),
+  };
+}

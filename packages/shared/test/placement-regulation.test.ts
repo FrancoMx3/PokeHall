@@ -1,0 +1,54 @@
+import { describe, expect, it } from 'vitest';
+import { detectRegulation, parsePlacement, regulationForDate, type FormatsConfig } from '../src';
+
+describe('parsePlacement', () => {
+  it.each([
+    ['Champion', 1],
+    ['Runner Up', 2],
+    ['3rd', 3],
+    ['4th', 4],
+    ['5th', 5],
+    ['1st', 1],
+    ['5º', 5],
+    ['Campeón', 1],
+  ])('%s -> %i', (raw, puesto) => {
+    expect(parsePlacement(raw)?.puesto).toBe(puesto);
+  });
+  it('Top 4 se registra como 3º con etiqueta', () => {
+    expect(parsePlacement('Top 4')).toEqual({ puesto: 3, etiqueta: 'Top 4', division: 'masters' });
+  });
+  it('detecta la división', () => {
+    expect(parsePlacement('Champion (Seniors)')).toEqual({ puesto: 1, etiqueta: null, division: 'senior' });
+    expect(parsePlacement('Runner Up (Juniors)')?.division).toBe('junior');
+  });
+  it.each(['6th', 'Top 8', 'Top 500', 'Peak 1st', '24th & 32nd', '', '-', null])('descarta %s', (raw) => {
+    expect(parsePlacement(raw)).toBeNull();
+  });
+});
+
+const cfg: FormatsConfig = {
+  formatos: [{ id: 'vgc', nombre: 'VGC', descripcion: '', estilo: 'dobles' }],
+  regulaciones: [
+    { id: 'm-c', formato: 'vgc', juego: 'Champions', nombre: 'Regulación M-C', corto: 'M-C', alias: ['M-C', 'Reg M-C', 'regmc'], limitless: 'M-C', desde: '2026-10-01', hasta: '2026-11-30' },
+    { id: 'm-d', formato: 'vgc', juego: 'Champions', nombre: 'Regulación M-D', corto: 'M-D', alias: ['M-D', 'Reg M-D'], limitless: 'M-D', desde: '2026-12-01' },
+    { id: 'sv-i', formato: 'vgc', juego: 'Escarlata/Púrpura', nombre: 'Regulación I', corto: 'Reg I', alias: ['Regulation I', 'Reg I'], limitless: 'SVI' },
+  ],
+};
+
+describe('detectRegulation', () => {
+  it('por código exacto o alias', () => {
+    expect(detectRegulation('M-C', cfg)?.id).toBe('m-c');
+    expect(detectRegulation('SVI', cfg)?.id).toBe('sv-i');
+    expect(detectRegulation('regmc', cfg)?.id).toBe('m-c');
+  });
+  it('dentro de un nombre de torneo', () => {
+    expect(detectRegulation("Maddo's Cup #14 | 100€ | Reg M-D", cfg)?.id).toBe('m-d');
+    expect(detectRegulation('VGCPastes Repository (Champions M-C)', cfg)?.id).toBe('m-c');
+    expect(detectRegulation('Weekly Reg I Cup', cfg)?.id).toBe('sv-i');
+    expect(detectRegulation('Torneo sin pistas', cfg)).toBeNull();
+  });
+  it('por fecha', () => {
+    expect(regulationForDate('2026-12-10', 'vgc', cfg)?.id).toBe('m-d');
+    expect(regulationForDate('2026-10-10', 'vgc', cfg)?.id).toBe('m-c');
+  });
+});

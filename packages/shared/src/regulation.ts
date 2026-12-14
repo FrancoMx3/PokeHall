@@ -1,0 +1,67 @@
+import { toId } from './normalize';
+
+/** Definición de una regulación/formato (config/formats.json). */
+export interface RegulacionDef {
+  id: string;
+  formato: string;
+  juego: string;
+  nombre: string;
+  corto: string;
+  alias: string[];
+  /** Código de formato en Limitless, si existe. */
+  limitless?: string | null;
+  /** Id de formato en Pokémon Showdown, si existe. */
+  showdown?: string | null;
+  desde?: string | null;
+  hasta?: string | null;
+  actual?: boolean;
+}
+
+export interface FormatoDef {
+  id: string;
+  nombre: string;
+  descripcion: string;
+  /** Dobles (VGC) o individuales (Smogon). */
+  estilo: 'dobles' | 'individuales';
+}
+
+export interface FormatsConfig {
+  formatos: FormatoDef[];
+  regulaciones: RegulacionDef[];
+}
+
+/**
+ * Detecta la regulación en un texto libre (nombre de torneo, pestaña de Sheet, código Limitless).
+ * Prueba primero coincidencias exactas de alias y después alias contenidos como palabra.
+ */
+export function detectRegulation(text: string | null | undefined, config: FormatsConfig): RegulacionDef | null {
+  if (!text) return null;
+  const id = toId(text);
+  for (const reg of config.regulaciones) {
+    if (toId(reg.id) === id || toId(reg.limitless) === id || toId(reg.showdown) === id) return reg;
+    if (reg.alias.some((a) => toId(a) === id)) return reg;
+  }
+  // Coincidencia parcial: el alias debe aparecer como "palabra" (rodeado de no-alfanuméricos).
+  const lower = ` ${text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')} `;
+  let best: { reg: RegulacionDef; len: number } | null = null;
+  for (const reg of config.regulaciones) {
+    for (const alias of reg.alias) {
+      const a = alias.toLowerCase();
+      const re = new RegExp(`[^a-z0-9]${a.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}[^a-z0-9]`);
+      if (re.test(lower) && (!best || a.length > best.len)) best = { reg, len: a.length };
+    }
+  }
+  return best?.reg ?? null;
+}
+
+/** Regulación vigente en una fecha según los rangos desde/hasta, para fuentes sin regulación explícita. */
+export function regulationForDate(
+  fecha: string,
+  formato: string,
+  config: FormatsConfig,
+): RegulacionDef | null {
+  const candidates = config.regulaciones.filter(
+    (r) => r.formato === formato && r.desde && fecha >= r.desde && (!r.hasta || fecha <= r.hasta),
+  );
+  return candidates.sort((a, b) => (b.desde ?? '').localeCompare(a.desde ?? ''))[0] ?? null;
+}
