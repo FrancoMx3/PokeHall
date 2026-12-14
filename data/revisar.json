@@ -1,11 +1,44 @@
 [
   {
     "tipo": "posible_alias",
+    "mensaje": "Mismo equipo y puesto en Alpensee Tour (Reg M-D) #87 con nombres distintos: \"MichaelderBeste\" y \"Michael Kelsch\". Si son la misma persona, añade el alias en config/alias.json.",
+    "torneo_id": "alpensee-tour-87",
+    "jugador": "MichaelderBeste",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "limitless"
+    ],
+    "detalle": {
+      "sugerencia": {
+        "MichaelderBeste": "michaelkelsch"
+      }
+    }
+  },
+  {
+    "tipo": "posible_alias",
+    "mensaje": "Mismo equipo y puesto en Alpensee Tour (Reg M-D) #86 con nombres distintos: \"Magic_rana\" y \"Mattia\". Si son la misma persona, añade el alias en config/alias.json.",
+    "torneo_id": "alpensee-tour-86",
+    "jugador": "Magic_rana",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "limitless"
+    ],
+    "detalle": {
+      "sugerencia": {
+        "Magic_rana": "mattia"
+      }
+    }
+  },
+  {
+    "tipo": "posible_alias",
     "mensaje": "Mismo equipo y puesto en Local Tour con nombres distintos: \"punihina1334\" y \"Ezequiel Cordero\". Si son la misma persona, añade el alias en config/alias.json.",
     "torneo_id": "local-tour-2026-09-13",
     "jugador": "punihina1334",
     "fuentes": [
-      "vgcpastes"
+      "vgcpastes",
+      "pokepaste"
     ],
     "detalle": {
       "sugerencia": {
@@ -19,7 +52,8 @@
     "torneo_id": "local-tour-2026-09-13",
     "jugador": "parrobot7",
     "fuentes": [
-      "vgcpastes"
+      "vgcpastes",
+      "pokepaste"
     ],
     "detalle": {
       "sugerencia": {
@@ -33,6 +67,7 @@
     "torneo_id": "local-cup-2026-12-06",
     "jugador": null,
     "fuentes": [
+      "pokepaste",
       "vgcpastes"
     ],
     "detalle": {
@@ -48,6 +83,7 @@
     "torneo_id": "local-cup-2026-12-06",
     "jugador": null,
     "fuentes": [
+      "pokepaste",
       "vgcpastes"
     ],
     "detalle": {
@@ -63,6 +99,7 @@
     "torneo_id": "laic-2027",
     "jugador": null,
     "fuentes": [
+      "pokepaste",
       "vgcpastes"
     ],
     "detalle": {
@@ -78,6 +115,7 @@
     "torneo_id": "taiwan-pbl-2027",
     "jugador": null,
     "fuentes": [
+      "pokepaste",
       "vgcpastes"
     ],
     "detalle": {
@@ -93,6 +131,7 @@
     "torneo_id": "gdansk-regional-2027",
     "jugador": null,
     "fuentes": [
+      "pokepaste",
       "vgcpastes"
     ],
     "detalle": {
@@ -108,6 +147,7 @@
     "torneo_id": "nice-regional-2027",
     "jugador": null,
     "fuentes": [
+      "pokepaste",
       "vgcpastes"
     ],
     "detalle": {
@@ -123,6 +163,7 @@
     "torneo_id": "local-tour-2026-09-13",
     "jugador": null,
     "fuentes": [
+      "pokepaste",
       "vgcpastes"
     ],
     "detalle": {
@@ -140,6 +181,7 @@
     "torneo_id": "ai-off-team-battle",
     "jugador": null,
     "fuentes": [
+      "pokepaste",
       "vgcpastes"
     ],
     "detalle": {
@@ -155,6 +197,7 @@
     "torneo_id": "local-tour-2026-06-21",
     "jugador": null,
     "fuentes": [
+      "pokepaste",
       "vgcpastes"
     ],
     "detalle": {
@@ -170,12 +213,28 @@
     "torneo_id": "local-tour-2026-06-21",
     "jugador": null,
     "fuentes": [
+      "pokepaste",
       "vgcpastes"
     ],
     "detalle": {
       "equipos": [
         "32ef2cbc71be",
         "68c1ff37254e"
+      ]
+    }
+  },
+  {
+    "tipo": "puesto_duplicado",
+    "mensaje": "Hay 2 equipos con el puesto 5 en amyverse-vgc-champions-arena-20-cash-prize: Lorbrun, NickMint.",
+    "torneo_id": "amyverse-vgc-champions-arena-20-cash-prize",
+    "jugador": null,
+    "fuentes": [
+      "limitless"
+    ],
+    "detalle": {
+      "equipos": [
+        "931ec272aa30",
+        "3e12f7c66113"
       ]
     }
   }

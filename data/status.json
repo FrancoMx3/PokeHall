@@ -1,15 +1,15 @@
 {
-  "fecha": "2026-12-14T01:42:01.816Z",
-  "duracion_ms": 7247,
-  "torneos_revisados": 131,
-  "torneos_nuevos": 7,
-  "equipos_nuevos": 24,
+  "fecha": "2026-12-14T02:07:33.964Z",
+  "duracion_ms": 814612,
+  "torneos_revisados": 191,
+  "torneos_nuevos": 58,
+  "equipos_nuevos": 299,
   "totales": {
-    "torneos": 133,
-    "equipos": 349,
-    "jugadores": 274
+    "torneos": 191,
+    "equipos": 648,
+    "jugadores": 522
   },
-  "revisar": 12,
+  "revisar": 15,
   "fuentes": [
     {
       "fuente": "jugadores",
@@ -67,23 +67,24 @@
     {
       "fuente": "limitless",
       "ok": true,
-      "omitida": true,
-      "revisados": 0,
-      "nuevos": 0,
+      "omitida": false,
+      "revisados": 6404,
+      "nuevos": 301,
       "errores": [],
       "avisos": [
-        "Adaptador \"limitless\" no disponible"
+        "Sin LIMITLESS_API_KEY: se usa el acceso público de la API",
+        "768 torneo(s) quedan pendientes para la siguiente ejecución"
       ]
     },
     {
       "fuente": "pokepaste",
       "ok": true,
-      "omitida": true,
-      "revisados": 0,
-      "nuevos": 0,
+      "omitida": false,
+      "revisados": 350,
+      "nuevos": 350,
       "errores": [],
       "avisos": [
-        "Adaptador \"pokepaste\" no disponible"
+        "Paste 3f1172f05dbb7228: no coincide con el equipo de Arsal Puri"
       ]
     }
   ]
