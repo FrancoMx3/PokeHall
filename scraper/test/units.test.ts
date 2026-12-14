@@ -1,9 +1,11 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { compileAlias, type CandidatoEquipo, type DexLite } from '@pokehall/shared';
 import { applySpeciesAliases, closestSpecies } from '../src/pipeline';
 import { sheetCsvUrl } from '../src/config';
 import { parseDateLoose } from '../src/dates';
 import { isAllowed, parseRobots } from '../src/robots';
+import { sendAlert } from '../src/alerts';
+import { createLogger } from '../src/log';
 
 describe('sheetCsvUrl', () => {
   it('convierte URLs de edición a exportación CSV', () => {
@@ -102,5 +104,20 @@ describe('closestSpecies (erratas de las fuentes)', () => {
     expect(closestSpecies('Mex', dex)).toBeNull();
     expect(closestSpecies('Garchomp', dex)).toBeNull();
     expect(closestSpecies('Porygon', dex)).toBeNull(); // a 1 de Porygon2 y de PorygonZ
+  });
+});
+
+describe('alertas sin repetir', () => {
+  const log = createLogger('test', true);
+  const fuente = (errores: string[]) => ({ fuente: 'vgcpastes-sv-f-destacados', ok: !errores.length, omitida: false, revisados: 0, nuevos: 0, errores, avisos: [] });
+  it('avisa de un error nuevo de una fuente pero no lo repite en la siguiente ejecución', async () => {
+    const base = { webhook: undefined, nuevosRevisar: [], totalRevisar: 0, siteUrl: 'https://x.y', repoUrl: 'https://x.y', log };
+    const err = 'No se encontró la fila de cabecera "Team ID"';
+    const warn = vi.spyOn(log, 'warn');
+    await sendAlert({ ...base, fuentes: [fuente([err])], fuentesPrevias: [] });
+    expect(warn).toHaveBeenCalledTimes(1);
+    warn.mockClear();
+    await sendAlert({ ...base, fuentes: [fuente([err])], fuentesPrevias: [fuente([err])] });
+    expect(warn).not.toHaveBeenCalled();
   });
 });

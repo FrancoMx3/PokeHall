@@ -1,20 +1,19 @@
 <!doctype html>
 <!-- Fuente de og.png (1200×630). Se renderiza con Chrome sin interfaz; ver docs/BITACORA.md. -->
 <html><head><meta charset="utf-8"><style>
-@font-face{font-family:Fraunces;src:url(../../../node_modules/@fontsource-variable/fraunces/files/fraunces-latin-full-normal.woff2) format('woff2');font-weight:100 900}
-@font-face{font-family:Fraunces;font-style:italic;src:url(../../../node_modules/@fontsource-variable/fraunces/files/fraunces-latin-full-italic.woff2) format('woff2');font-weight:100 900}
+@font-face{font-family:Sora;src:url(../../../node_modules/@fontsource-variable/sora/files/sora-latin-wght-normal.woff2) format('woff2');font-weight:100 800}
 @font-face{font-family:Instrument;src:url(../../../node_modules/@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2) format('woff2');font-weight:400 700}
 *{margin:0;box-sizing:border-box}
 body{width:1200px;height:630px;overflow:hidden;position:relative;color:#ece3d5;font-family:Instrument,sans-serif;background:radial-gradient(ellipse 80% 90% at 0% 0%,#3a1019 0%,#1a1214 55%,#110c0e 100%)}
-.strip{position:absolute;left:0;right:0;top:0;height:8px;background:linear-gradient(90deg,#ee8130 0 16.6%,#6390f0 16.6% 33.3%,#7ac74c 33.3% 50%,#d685ad 50% 66.6%,#735797 66.6% 83.3%,#b7b7ce 83.3%)}
+.strip{position:absolute;left:0;right:0;top:0;height:8px;background:#82213a}
 .ball{position:absolute;right:-170px;top:50%;transform:translateY(-50%);color:rgb(236 222 200/.12)}
 .wrap{position:absolute;left:96px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;width:760px}
 .brand{display:flex;align-items:center;gap:26px}
-h1{font-family:Fraunces;font-variation-settings:'SOFT' 100,'WONK' 0;font-weight:600;font-size:124px;line-height:1;letter-spacing:-.03em;color:#f6eee2}
+h1{font-family:Sora;font-weight:600;font-size:116px;line-height:1;letter-spacing:-.045em;color:#f6eee2}
 h1 span{color:#d4808f}
 .kick{margin-top:40px;font-size:18px;font-weight:600;letter-spacing:.26em;text-transform:uppercase;color:#d4808f}
-p{margin-top:14px;font-family:Fraunces;font-variation-settings:'SOFT' 100,'WONK' 0;font-weight:400;font-size:44px;line-height:1.15;color:#ddd2c3}
-p em{font-style:italic;font-weight:300;color:#b2a597}
+p{margin-top:16px;font-family:Sora;font-weight:500;font-size:42px;line-height:1.2;letter-spacing:-.02em;color:#ddd2c3}
+p em{font-style:normal;font-weight:400;color:#b2a597}
 </style></head><body>
 <div class="strip"></div>
 <svg class="ball" width="640" height="640" viewBox="0 0 100 100" fill="none" stroke="currentColor"><circle cx="50" cy="50" r="48" stroke-width=".5"/><circle cx="50" cy="50" r="41" stroke-width=".25" stroke-dasharray=".6 1.8"/><path d="M2 50h33M65 50h33" stroke-width=".5"/><circle cx="50" cy="50" r="15" stroke-width=".5"/><circle cx="50" cy="50" r="9" stroke-width=".5"/></svg>

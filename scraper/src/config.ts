@@ -8,6 +8,7 @@ import {
   withDetectedRegulations,
   type AliasConfig,
   type FormatsConfig,
+  type JuegoEntrada,
   type PrioridadCampos,
   type RegulacionEntrada,
 } from '@pokehall/shared';
@@ -27,6 +28,8 @@ export const SheetFuenteSchema = BaseFuente.extend({
   formato: z.string(),
   /** Regulación fija de la pestaña; si falta se detecta por columna o por fecha. */
   regulacion: z.string().nullable().optional(),
+  /** Pestaña de equipos destacados de VGCPastes («Featured Teams»). */
+  destacados: z.boolean().optional(),
 });
 export type SheetFuente = z.infer<typeof SheetFuenteSchema>;
 
@@ -105,8 +108,9 @@ const SiteSchema = z.object({
   nombre: z.string(),
   siteUrl: z.string().url(),
   repoUrl: z.string().url(),
-  solicitarPerfilUrl: z.string().url(),
-  ocultarPerfilUrl: z.string().url(),
+  /** Único canal de contacto: completar u ocultar un perfil y avisar de errores. */
+  contactoUrl: z.string().url(),
+  contactoNombre: z.string(),
   horasDesactualizado: z.number().default(48),
 });
 export type SiteConfig = z.infer<typeof SiteSchema>;
@@ -122,6 +126,7 @@ const FormatsSchema = z.object({
       orden: z.number().int(),
       limitlessIgualCodigo: z.boolean().optional(),
       descubrir: z.object({ limitless: z.string().optional(), pestana: z.string().optional() }).optional(),
+      provisional: z.boolean().optional(),
     }),
   ),
   // Solo "id" y "juego" son obligatorios: el resto lo deduce expandFormats (ver docs/AÑADIR-FORMATOS.md).
@@ -171,6 +176,8 @@ function stripComments<T>(obj: T): T {
 export interface LoadConfigOptions {
   /** Regulaciones registradas por el autodescubrimiento (data/regulaciones-detectadas.json). */
   regulacionesDetectadas?: RegulacionEntrada[];
+  /** Juegos registrados por el autodescubrimiento (data/juegos-detectados.json). */
+  juegosDetectados?: JuegoEntrada[];
   /** Fuentes registradas por el autodescubrimiento (data/fuentes-detectadas.json). */
   fuentesDetectadas?: unknown[];
   /** Fecha de referencia (YYYY-MM-DD) para decidir la regulación actual. */
@@ -193,7 +200,7 @@ export async function loadConfig(
   }
   const formatsRaw = FormatsSchema.parse(stripComments(await json(join(configDir, 'formats.json'))));
   const formats = expandFormats(
-    withDetectedRegulations(formatsRaw, opts.regulacionesDetectadas ?? []),
+    withDetectedRegulations(formatsRaw, opts.regulacionesDetectadas ?? [], opts.juegosDetectados ?? []),
     opts.hoy,
   );
   // Limitless recorre por defecto todos los formatos conocidos (incluidos los detectados).

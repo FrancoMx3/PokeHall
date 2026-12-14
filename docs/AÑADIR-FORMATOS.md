@@ -2,7 +2,12 @@
 
 Guía para mantener PokeHall al día cuando salga una regulación nueva (por ejemplo **M-E** de Pokémon Champions) o un juego nuevo. Está escrita para que la pueda seguir una persona o cualquier IA (otra versión de Claude, otro asistente…) sin conocer el proyecto.
 
-> **Resumen corto:** en la mayoría de los casos **no hay que hacer nada**: el recolector detecta solo las regulaciones nuevas de Champions. Si quieres fijar la fecha exacta de inicio, añade **una línea** a `config/formats.json`. Ningún otro archivo (ni la web, ni el bot) tiene regulaciones escritas a mano.
+> **Resumen corto:** en la mayoría de los casos **no hay que hacer nada**.
+> - **Regulaciones nuevas de Champions** (M-E, M-F… cualquier `M-` + letra): se detectan solas en Limitless y VGCPastes, junto con su pestaña normal y su pestaña **«Featured Teams»**.
+> - **Un juego nuevo** cuyas regulaciones tengan la forma `Letra-Letra` (por ejemplo un hipotético «Wind and Waves F-A»): se crea solo como juego **provisional** y funciona en la web y el bot. Solo conviene escribir después su nombre en español y su generación (apartado 3).
+> - **La fecha de inicio** se ajusta sola al primer torneo que se juegue con esa regulación.
+>
+> Ningún otro archivo (ni la web, ni el bot) tiene regulaciones escritas a mano.
 
 ---
 
@@ -10,16 +15,56 @@ Guía para mantener PokeHall al día cuando salga una regulación nueva (por eje
 
 Cada 3 horas, GitHub Actions ejecuta el recolector (`.github/workflows/collect.yml`). Antes de recolectar equipos, el paso de **autodescubrimiento** (`scraper/src/discovery.ts`) hace esto:
 
-1. **Limitless.** Lee la lista de formatos de VGC de la API (`/api/games`). Si aparece un código que encaja con el patrón del juego (para Champions, `^M-[A-Z]$`) y no existe en `config/formats.json`, registra la regulación nueva.
-2. **VGCPastes.** Lee los nombres de las pestañas de la hoja de cálculo pública. Si aparece una pestaña como `Champions M-E`, crea sola la fuente `vgcpastes-m-e` (copiando la configuración de una pestaña existente) y empieza a leerla.
-3. Guarda lo detectado en dos archivos que **sí se suben al repositorio**:
-   - `data/regulaciones-detectadas.json`: las regulaciones nuevas, con `desde` = el día en que se detectaron.
+1. **Limitless.** Lee la lista de formatos de VGC de la API (`/api/games`). Si aparece un código que encaja con el patrón de un juego (para Champions, `^M-[A-Z]# Añadir regulaciones, juegos y fuentes
+
+Guía para mantener PokeHall al día cuando salga una regulación nueva (por ejemplo **M-E** de Pokémon Champions) o un juego nuevo. Está escrita para que la pueda seguir una persona o cualquier IA (otra versión de Claude, otro asistente…) sin conocer el proyecto.
+
+> **Resumen corto:** en la mayoría de los casos **no hay que hacer nada**.
+> - **Regulaciones nuevas de Champions** (M-E, M-F… cualquier `M-` + letra): se detectan solas en Limitless y VGCPastes, junto con su pestaña normal y su pestaña **«Featured Teams»**.
+> - **Un juego nuevo** cuyas regulaciones tengan la forma `Letra-Letra` (por ejemplo un hipotético «Wind and Waves F-A»): se crea solo como juego **provisional** y funciona en la web y el bot. Solo conviene escribir después su nombre en español y su generación (apartado 3).
+> - **La fecha de inicio** se ajusta sola al primer torneo que se juegue con esa regulación.
+>
+> Ningún otro archivo (ni la web, ni el bot) tiene regulaciones escritas a mano.
+
+---
+
+## 1. Qué hace el sistema solo (autodescubrimiento)
+
+Cada 3 horas, GitHub Actions ejecuta el recolector (`.github/workflows/collect.yml`). Antes de recolectar equipos, el paso de **autodescubrimiento** (`scraper/src/discovery.ts`) hace esto:
+
+) y no existe en `config/formats.json`, registra la regulación nueva.
+2. **Juego nuevo.** Si el código tiene forma de regulación (`F-A`: letra, guion, letra) pero **ningún** juego lo reconoce, es un juego nuevo: se crea uno provisional con el nombre que dé Limitless (`Wind and Waves - Regulation F-A`) o, si Limitless solo dice «Regulation Set F-A», como «Juego nuevo (F-)» hasta que aparezca su pestaña de VGCPastes («Wind and Waves F-A»), de la que toma el nombre. Su patrón (`^F-[A-Z]# Añadir regulaciones, juegos y fuentes
+
+Guía para mantener PokeHall al día cuando salga una regulación nueva (por ejemplo **M-E** de Pokémon Champions) o un juego nuevo. Está escrita para que la pueda seguir una persona o cualquier IA (otra versión de Claude, otro asistente…) sin conocer el proyecto.
+
+> **Resumen corto:** en la mayoría de los casos **no hay que hacer nada**.
+> - **Regulaciones nuevas de Champions** (M-E, M-F… cualquier `M-` + letra): se detectan solas en Limitless y VGCPastes, junto con su pestaña normal y su pestaña **«Featured Teams»**.
+> - **Un juego nuevo** cuyas regulaciones tengan la forma `Letra-Letra` (por ejemplo un hipotético «Wind and Waves F-A»): se crea solo como juego **provisional** y funciona en la web y el bot. Solo conviene escribir después su nombre en español y su generación (apartado 3).
+> - **La fecha de inicio** se ajusta sola al primer torneo que se juegue con esa regulación.
+>
+> Ningún otro archivo (ni la web, ni el bot) tiene regulaciones escritas a mano.
+
+---
+
+## 1. Qué hace el sistema solo (autodescubrimiento)
+
+Cada 3 horas, GitHub Actions ejecuta el recolector (`.github/workflows/collect.yml`). Antes de recolectar equipos, el paso de **autodescubrimiento** (`scraper/src/discovery.ts`) hace esto:
+
+) queda guardado, así que **F-B, F-C… se reconocen solas**. En VGCPastes, un juego nuevo solo se crea a partir de su regulación **A** (para no confundir pestañas como «Team X-Y»).
+3. **VGCPastes.** Lee los nombres de las pestañas de las hojas públicas. Por cada regulación crea dos fuentes:
+   - la pestaña normal (`Champions M-E` → fuente `vgcpastes-m-e`);
+   - la de equipos destacados (`Champions M-E Featured Teams` → `vgcpastes-m-e-destacados`). Esa pestaña trae además la **categoría** del torneo: «In Person Event» (presencial), «Special Online Tour», «Online Tour» o «Global/Grand Challenge» (online) y «Ladder», que se descarta porque no es un torneo.
+
+   Antes de añadir una pestaña comprueba que ya tiene la tabla de equipos (cabecera «Team ID»). Una pestaña recién creada o rota (`#REF!`) se vuelve a mirar en la siguiente ejecución.
+4. Guarda lo detectado en archivos que **sí se suben al repositorio**:
+   - `data/regulaciones-detectadas.json`: las regulaciones nuevas. `desde` empieza siendo el día en que se detectaron y **se adelanta sola** al primer torneo que Limitless o VGCPastes publiquen con esa regulación.
+   - `data/juegos-detectados.json`: los juegos nuevos (provisionales).
    - `data/fuentes-detectadas.json`: las pestañas nuevas de VGCPastes.
-4. Deja un aviso de tipo `regulacion_nueva` en `data/revisar.json` y, si configuraste `ALERT_WEBHOOK_URL`, te llega un mensaje a Discord.
+5. Deja un aviso de tipo `regulacion_nueva` en `data/revisar.json` y, si configuraste `ALERT_WEBHOOK_URL`, te llega un mensaje a Discord (🆕, el primero de la lista).
 
 A partir de ese momento la regulación aparece en la web (filtros, meta, jugadores…) y en el bot sin tocar código.
 
-**Lo único que el sistema no puede saber** es la fecha oficial de inicio: usa el día en que la vio por primera vez. Si quieres que sea exacta, sigue el apartado 2.
+**Lo que el sistema no puede saber** es la fecha oficial exacta (la aproxima con el primer torneo conocido) ni el nombre en español de un juego nuevo. Si quieres fijarlos, sigue los apartados 2 y 3.
 
 Para desactivar el autodescubrimiento: `"descubrimiento": false` en `config/sources.json`.
 
@@ -89,7 +134,9 @@ No hay que tocar nada: la lista de formatos que se piden a Limitless se calcula 
 
 ## 3. Añadir un juego nuevo
 
-Cuando salga un juego nuevo con VGC oficial (por ejemplo, la siguiente generación):
+**Normalmente se añade solo** (apartado 1, punto 2) como juego provisional. Lo que conviene hacer cuando lo veas en el aviso es **pasarlo a `config/formats.json`** copiando su entrada de `data/juegos-detectados.json`, corrigiendo `nombre` (en español), `nombre_en`, `corto` y `generacion`, y quitando `"provisional": true`. Mantén el mismo `id` para no romper enlaces.
+
+Si el juego nuevo usa códigos con otra forma (no `Letra-Letra`), añádelo a mano:
 
 1. Añade una entrada a `"juegos"` en `config/formats.json`:
 
@@ -131,7 +178,7 @@ La web agrupa los filtros por juego, la portada lo muestra con su Pokémon más 
 | Tipos de juego/regulación | `packages/shared/src/regulation.ts` |
 | Autodescubrimiento | `scraper/src/discovery.ts` (tests en `scraper/test/discovery.test.ts`) |
 | Validación de la configuración | `scraper/src/config.ts` |
-| Regulaciones y fuentes detectadas solas | `data/regulaciones-detectadas.json`, `data/fuentes-detectadas.json` |
+| Regulaciones, juegos y fuentes detectados solos | `data/regulaciones-detectadas.json`, `data/juegos-detectados.json`, `data/fuentes-detectadas.json` |
 | Casos que revisar | `data/revisar.json` |
 
 ## 5. Instrucciones para una IA
@@ -139,7 +186,7 @@ La web agrupa los filtros por juego, la portada lo muestra con su Pokémon más 
 Si eres una IA a la que le han pedido añadir un formato:
 
 1. Lee `CLAUDE.md` y `docs/BITACORA.md` (reglas del proyecto y contrato de datos).
-2. Para una regulación nueva, **solo** añade la línea del apartado 2 a `config/formats.json`. No toques la web ni el bot: todo lee el manifest.
+2. Para una regulación nueva, **solo** añade la línea del apartado 2 a `config/formats.json`. No toques la web ni el bot: todo lee el manifest. Para un juego que ya se detectó solo, copia su entrada de `data/juegos-detectados.json` a `formats.json` con el mismo `id` y corrige los nombres (apartado 3).
 3. No subas `DATA_VERSION` (`packages/shared/src/contract.ts`): añadir regulaciones no cambia el formato de los JSON publicados.
 4. Ejecuta `npm run check`. Hay un test (`scraper/test/discovery.test.ts`) que comprueba que una regulación nueva cierra la anterior y pasa a ser la actual.
 5. Añade una fila a la tabla de decisiones de `docs/BITACORA.md` (fecha, decisión, motivo).

@@ -8,6 +8,8 @@ export interface Option {
   label: string;
   hint?: string;
   icon?: ReactNode;
+  /** Texto extra por el que también se encuentra la opción (otro idioma, código…). */
+  buscar?: string;
 }
 
 /**
@@ -47,7 +49,7 @@ export function Combobox({
     const pool = options.filter((o) => !values.includes(o.value));
     const list = q
       ? pool
-          .filter((o) => toId(o.label).includes(q) || o.value.includes(q))
+          .filter((o) => toId(o.label).includes(q) || toId(o.value).includes(q) || (o.buscar ? toId(o.buscar).includes(q) : false))
           .sort((a, b) => Number(!toId(a.label).startsWith(q)) - Number(!toId(b.label).startsWith(q)))
       : pool;
     return list.slice(0, max);

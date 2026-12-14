@@ -6,6 +6,8 @@ import { EquipoSchema, type CandidatoEquipo, type Status } from '@pokehall/share
 import { loadConfig } from '../src/config';
 import { pasteId } from '../src/adapters/pokepaste';
 import { regulationForTournament } from '../src/adapters/limitless';
+import { parseVgcPastes, vgcPastesCategory } from '../src/adapters/google-sheets-csv';
+import { parseCsv } from '@pokehall/shared';
 import { applyRegulationFromName, loadFixtureRoutes, runPipeline } from '../src/pipeline';
 import type { State } from '../src/state';
 
@@ -105,5 +107,30 @@ describe('regulación explícita en el nombre del torneo', () => {
     const lista = [cand('Sheep Cup#16[Reg M-D](TWD600 to 1st)', 'm-c'), cand('Alpensee Tour #87', 'm-c'), cand('Reg International Cup', 'sv-h')];
     expect(applyRegulationFromName(lista, config.formats)).toBe(1);
     expect(lista.map((c) => c.torneo.regulacion)).toEqual(['m-d', 'm-c', 'sv-h']);
+  });
+});
+
+describe('VGCPastes · pestañas de equipos destacados («Featured Teams»)', () => {
+  it('lee puestos y divisiones, marca la modalidad y descarta la ladder', async () => {
+    const config = await loadConfig(join(root, 'config'));
+    const csv = await readFile(join(root, 'scraper', 'fixtures', 'http', 'sheet-vgcpastes-m-a-destacados.csv'), 'utf8');
+    const fuente = { id: 'vgcpastes-m-a-destacados', grupo: 'vgcpastes', tipo: 'google-sheets-csv' as const, activa: true, nombre: 'x', preset: 'vgcpastes' as const, url: 'https://x.y', formato: 'vgc', regulacion: 'm-a', destacados: true };
+    const r = parseVgcPastes(parseCsv(csv), fuente, config, null);
+    expect(r.filas).toBe(5);
+    expect((r.candidatos as CandidatoEquipo[]).map((c) => [c.jugador, c.puesto, c.division, c.torneo.nombre, c.torneo.online ?? null, c.codigo_alquiler])).toEqual([
+      ['Hiroshi Onishi', 1, 'masters', 'PJCS 2026', false, '42TTHSSH9V'],
+      ['Ryu', 1, 'senior', 'PJCS 2026', false, null],
+      ['David Gidov', 2, 'masters', 'VR June Challenge', true, null],
+    ]);
+  });
+
+  it('interpreta la columna «Category»', () => {
+    expect(vgcPastesCategory('In Person Event')).toBe('presencial');
+    expect(vgcPastesCategory('Special Online Tour')).toBe('online');
+    expect(vgcPastesCategory('Online Tour (200+)')).toBe('online');
+    expect(vgcPastesCategory('Global/Grand Challenge')).toBe('online');
+    expect(vgcPastesCategory('Ladder')).toBe('ladder');
+    expect(vgcPastesCategory('Local Tour')).toBeNull();
+    expect(vgcPastesCategory(undefined)).toBeNull();
   });
 });

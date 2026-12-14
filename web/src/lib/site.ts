@@ -5,8 +5,7 @@ export const SITE = {
   lema: site.lema,
   url: site.siteUrl,
   repo: site.repoUrl,
-  solicitarPerfil: site.solicitarPerfilUrl,
-  ocultarPerfil: site.ocultarPerfilUrl,
-  reportarError: site.reportarErrorUrl,
+  contacto: site.contactoUrl,
+  contactoNombre: site.contactoNombre,
   horasDesactualizado: site.horasDesactualizado,
 };

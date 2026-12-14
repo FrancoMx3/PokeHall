@@ -15,6 +15,11 @@ export interface JuegoDef {
   /** En Limitless el código de formato de sus regulaciones es su código visible ("M-E"). */
   limitlessIgualCodigo?: boolean;
   /**
+   * Juego creado por el autodescubrimiento a partir del nombre que publica Limitless: funciona, pero su
+   * nombre en español y su generación son provisionales hasta que alguien lo escriba en formats.json.
+   */
+  provisional?: boolean;
+  /**
    * Patrones para que el recolector registre solo las regulaciones nuevas de este juego:
    * `limitless` se compara con los códigos de formato de Limitless ("^M-[A-Z]$") y `pestana` con los
    * nombres de pestaña de las hojas de VGCPastes; su primer grupo es el código ("^Champions\\s+(M-[A-Z])$").

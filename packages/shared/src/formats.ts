@@ -98,10 +98,18 @@ export function expandFormats(entrada: FormatsEntrada, hoy = new Date().toISOStr
 }
 
 /**
- * Une las regulaciones de config/formats.json con las detectadas automáticamente. Las de la config
- * mandan: si alguien escribe a mano una regulación detectada, se usa su versión.
+ * Une config/formats.json con las regulaciones y los juegos detectados automáticamente. La config
+ * manda: si alguien escribe a mano una regulación o un juego detectado, se usa su versión.
  */
-export function withDetectedRegulations(entrada: FormatsEntrada, detectadas: RegulacionEntrada[]): FormatsEntrada {
+export function withDetectedRegulations(
+  entrada: FormatsEntrada,
+  detectadas: RegulacionEntrada[],
+  juegosDetectados: JuegoEntrada[] = [],
+): FormatsEntrada {
   const ids = new Set(entrada.regulaciones.map((r) => r.id));
-  return { ...entrada, regulaciones: [...entrada.regulaciones, ...detectadas.filter((r) => !ids.has(r.id))] };
+  const juegos = new Set(entrada.juegos.map((j) => j.id));
+  return {
+    juegos: [...entrada.juegos, ...juegosDetectados.filter((j) => !juegos.has(j.id))],
+    regulaciones: [...entrada.regulaciones, ...detectadas.filter((r) => !ids.has(r.id))],
+  };
 }

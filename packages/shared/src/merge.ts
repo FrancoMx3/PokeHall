@@ -1,4 +1,4 @@
-import { resolveEvents, provenDistinct } from './events';
+import { parseOfficialEvent, resolveEvents, provenDistinct } from './events';
 import { dedupeKey, identityFingerprint, teamId } from './fingerprint';
 import {
   canonicalTournamentName,
@@ -252,20 +252,33 @@ export function assignTournamentIds(
 }
 
 /**
- * Separa en torneos distintos los candidatos de un mismo nombre y fecha que una misma fuente demuestra
- * que son eventos diferentes: dos identificadores externos distintos, o dos personas distintas con el
- * mismo puesto de campeón o subcampeón en la misma división. Reparto voraz por orden de fecha: cada
- * candidato va al primer grupo con el que no choca.
+ * Separa en torneos distintos los candidatos de un mismo nombre y fechas cercanas que no pueden ser el
+ * mismo evento. Reparto voraz por orden de fecha: cada candidato va al primer grupo con el que no choca.
+ *
+ * - Misma fuente con dos identificadores externos distintos (Limitless o pokedata nunca repiten evento).
+ * - Uno online y otro presencial, según sus fuentes.
+ * - Campeón o subcampeón distinto en la misma división: misma persona no puede ser; si además el equipo es
+ *   otro, son dos torneos (dos «Local Tour» o dos Premier Challenge de ciudades distintas el mismo día).
+ *   Con el mismo equipo y distinto nombre, en cambio, es una persona con dos grafías y no se separa.
+ *   Entre fuentes distintas esto solo vale para torneos NO oficiales: un Regional, un Internacional o
+ *   el Mundial se identifican por lugar y temporada, y si dos fuentes discrepan (una pone a un junior
+ *   como senior) lo resuelve la fiabilidad de las fuentes, no partiendo el evento en dos.
  */
 function splitConflicting(idxs: number[], candidatos: CandidatoEquipo[], alias: AliasConfig): number[][] {
   const subs: number[][] = [];
   const jugador = new Map(idxs.map((i) => [i, normalizePlayer(candidatos[i]!.jugador, alias)]));
+  const huella = new Map(idxs.map((i) => [i, identityFingerprint(candidatos[i]!.pokemon)]));
+  const primero = candidatos[idxs[0]!]!.torneo;
+  const oficial = parseOfficialEvent(primero.nombre, primero.fecha) !== null;
   const choca = (i: number, j: number) => {
     const a = candidatos[i]!;
     const b = candidatos[j]!;
-    if (a.fuente !== b.fuente) return false;
-    if (a.torneo.id_externo && b.torneo.id_externo && a.torneo.id_externo !== b.torneo.id_externo) return true;
-    return a.puesto <= 2 && a.puesto === b.puesto && a.division === b.division && jugador.get(i) !== jugador.get(j);
+    const misma = a.fuente === b.fuente;
+    if (misma && a.torneo.id_externo && b.torneo.id_externo && a.torneo.id_externo !== b.torneo.id_externo) return true;
+    if (typeof a.torneo.online === 'boolean' && typeof b.torneo.online === 'boolean' && a.torneo.online !== b.torneo.online)
+      return true;
+    if (a.puesto > 2 || a.puesto !== b.puesto || a.division !== b.division || jugador.get(i) === jugador.get(j)) return false;
+    return misma || (!oficial && huella.get(i) !== huella.get(j));
   };
   for (const i of idxs) {
     const sub = subs.find((s) => s.every((j) => !choca(i, j)));
@@ -444,6 +457,17 @@ export function mergeCandidates({
   // con el mismo nombre). Gana la lista de la fuente más fiable para resultados; las que solo aparecen
   // en grupos que contradicen al campeón ganador se descartan en esa división.
   const lista = (i: CandidatoEquipo) => `${i.fuente}|${i.torneo.id_externo ?? ''}`;
+  const quitarListas = (torneoId: string, division: string, malas: Set<string>) => {
+    for (const g of grupos.values()) {
+      if (descartados.has(g.key) || g.torneoId !== torneoId || divisionOf(g) !== division) continue;
+      const quedan = g.items.filter((i) => !malas.has(lista(i)));
+      if (quedan.length === g.items.length) continue;
+      if (quedan.length) g.items = quedan;
+      else descartados.add(g.key);
+    }
+  };
+
+
   const campeones = new Map<string, Grupo[]>();
   for (const g of grupos.values()) {
     if (descartados.has(g.key) || Math.min(...g.items.map((i) => i.puesto)) !== 1) continue;
@@ -458,13 +482,7 @@ export function mergeCandidates({
     const malas = new Set(gs.flatMap((g) => (g === ganador ? [] : g.items.map(lista))).filter((l) => !buenas.has(l)));
     if (!malas.size) continue;
     const [torneoId, division] = k.split('::') as [string, string];
-    for (const g of grupos.values()) {
-      if (descartados.has(g.key) || g.torneoId !== torneoId || divisionOf(g) !== division) continue;
-      const quedan = g.items.filter((i) => !malas.has(lista(i)));
-      if (quedan.length === g.items.length) continue;
-      if (quedan.length) g.items = quedan;
-      else descartados.add(g.key);
-    }
+    quitarListas(torneoId, division, malas);
     revisar.push({
       tipo: 'clasificacion_contradictoria',
       mensaje: `Dos clasificaciones distintas de ${nombreTorneo(ganador)} (${division}): campeón «${ganador.items[0]!.jugador}» según ${[...new Set(ganador.items.map((i) => i.fuente))].join(', ')}. Se descartó la lista de ${[...malas].map((l) => l.replace(/\|$/, '').replace('|', ' ')).join(', ')}.`,
@@ -475,6 +493,43 @@ export function mergeCandidates({
     });
   }
 
+  // Después de descartar las listas que contradicen a la fuente más fiable:
+  // una fuente aporta UNA lista por torneo y división. Si aporta dos (pokedata publica a veces dos
+  // listas con el mismo nombre), se queda la que más resultados comparte con las demás fuentes.
+  const porDivision = new Map<string, Grupo[]>();
+  for (const g of grupos.values()) {
+    if (descartados.has(g.key)) continue;
+    const k = `${g.torneoId}::${divisionOf(g)}`;
+    porDivision.set(k, [...(porDivision.get(k) ?? []), g]);
+  }
+  for (const [k, gs] of porDivision) {
+    const listasPorFuente = new Map<string, Set<string>>();
+    for (const g of gs)
+      for (const i of g.items)
+        if (i.torneo.id_externo) listasPorFuente.set(i.fuente, (listasPorFuente.get(i.fuente) ?? new Set()).add(lista(i)));
+    for (const [fuente, listas] of listasPorFuente) {
+      if (listas.size < 2) continue;
+      const puntos = (l: string) => {
+        const suyos = gs.filter((g) => g.items.some((i) => lista(i) === l));
+        return [suyos.filter((g) => g.items.some((i) => i.fuente !== fuente)).length, suyos.length] as const;
+      };
+      const [mejor, ...resto] = [...listas].sort((a, b) => {
+        const [pa, na] = puntos(a);
+        const [pb, nb] = puntos(b);
+        return pb - pa || nb - na || a.localeCompare(b);
+      });
+      const [torneoId, division] = k.split('::') as [string, string];
+      quitarListas(torneoId, division, new Set(resto));
+      revisar.push({
+        tipo: 'clasificacion_contradictoria',
+        mensaje: `${fuente} publica ${listas.size} listas distintas para ${nombreTorneo(gs[0]!)} (${division}). Se publicó ${mejor!.split('|')[1]} (la que más coincide con las demás fuentes) y se descartó ${resto.map((l) => l.split('|')[1]).join(', ')}.`,
+        torneo_id: torneoId,
+        jugador: null,
+        fuentes: [fuente],
+        detalle: { publicada: mejor, descartadas: resto },
+      });
+    }
+  }
   // --- Fusión de cada grupo superviviente ---
   const equipos: Equipo[] = [];
   const torneoParts = new Map<string, CandidatoEquipo[]>();

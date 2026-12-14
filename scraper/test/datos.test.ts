@@ -39,6 +39,62 @@ describe('datos publicados', () => {
     expect(repetidos).toEqual([]);
   });
 
+  it('ningún torneo queda partido en dos (mismo resultado en dos torneos homónimos de fechas cercanas)', () => {
+    // Lo contrario de mezclar: si un mismo jugador, con el mismo equipo y puesto, aparece en dos torneos
+    // del mismo nombre separados por menos de 4 días, es el mismo torneo que se ha separado por error.
+    const nombreBase = (id: string) => id.replace(/-(\d{4}-\d{2}-\d{2}|\d{4})(-\d+)?$/, '').replace(/-\d$/, '');
+    const vistos = new Map<string, Equipo[]>();
+    for (const e of equipos) {
+      const huella = e.pokemon.map((p) => p.especie_id.split('-')[0]).sort().join('.');
+      const k = [nombreBase(e.torneo_id), e.jugador_id, e.puesto, e.division, huella].join('|');
+      vistos.set(k, [...(vistos.get(k) ?? []), e]);
+    }
+    const partidos = [...vistos.values()].filter((v) => {
+      if (new Set(v.map((e) => e.torneo_id)).size < 2) return false;
+      const f = v.map((e) => Date.parse(e.fecha)).sort((x, y) => x - y);
+      return f[f.length - 1]! - f[0]! <= 3 * 86_400_000;
+    });
+    expect(partidos.map((v) => [...new Set(v.map((e) => e.torneo_id))].join(' / '))).toEqual([]);
+  });
+
+  it('cada evento oficial único de una temporada (Mundial, Internacional, Nacionales, Global Challenge) es un solo torneo', () => {
+    const unicos = new Map<string, string[]>();
+    for (const t of torneos) {
+      const ev = t.online === true ? null : parseOfficialEvent(t.nombre, t.fecha);
+      const g = parseOfficialEvent(t.nombre, t.fecha);
+      const e = ev ?? (g?.tipo === 'global' ? g : null);
+      if (!e || !['worlds', 'international', 'nationals', 'global'].includes(e.tipo)) continue;
+      const k = `${e.tipo}|${e.lugarId}|${e.temporada}`;
+      unicos.set(k, [...(unicos.get(k) ?? []), t.id]);
+    }
+    expect([...unicos].filter(([, ids]) => ids.length > 1).map(([k, ids]) => `${k}: ${ids.join(', ')}`)).toEqual([]);
+  });
+
+  it('ningún torneo mezcla dos eventos de una misma fuente', () => {
+    // Limitless y pokedata nunca publican un evento dos veces: dos ids suyos = dos torneos distintos.
+    const eventoDe = (f: Equipo['fuentes'][number]) =>
+      f.fuente === 'pokedata'
+        ? f.id_externo?.split(':').slice(0, 2).join(':')
+        : f.fuente === 'limitless'
+          ? /\/tournament\/([^/]+)/.exec(f.url ?? '')?.[1]
+          : undefined;
+    const eventos = new Map<string, Set<string>>();
+    for (const e of equipos)
+      for (const f of e.fuentes) {
+        const ev = eventoDe(f);
+        if (!ev) continue;
+        const k = `${e.torneo_id}|${f.fuente}`;
+        eventos.set(k, (eventos.get(k) ?? new Set()).add(ev));
+      }
+    expect([...eventos].filter(([, s]) => s.size > 1).map(([k, s]) => `${k}: ${[...s].join(' / ')}`)).toEqual([]);
+  });
+
+  it('ningún torneo mezcla un torneo de Limitless con un evento oficial de pokedata', () => {
+    const fuentes = new Map<string, Set<string>>();
+    for (const e of equipos) for (const f of e.fuentes) fuentes.set(e.torneo_id, (fuentes.get(e.torneo_id) ?? new Set()).add(f.fuente));
+    expect([...fuentes].filter(([, s]) => s.has('limitless') && s.has('pokedata')).map(([k]) => k)).toEqual([]);
+  });
+
   it('cada torneo tiene como mucho un campeón por división', () => {
     // Dos campeones delatan dos torneos distintos fusionados o dos clasificaciones contradictorias.
     const campeones = new Map<string, string[]>();

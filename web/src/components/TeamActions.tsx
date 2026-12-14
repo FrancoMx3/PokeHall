@@ -58,12 +58,12 @@ export function TeamActions({ equipo, torneo }: { equipo: Equipo; torneo?: Torne
   );
 }
 
-/** Tarjeta 1200×630 con la estética del Hall: carbón cálido, banda vino y tipografía serif (sprites estáticos). */
+/** Tarjeta 1200×630 con la estética del Hall: carbón cálido, banda vino y la tipografía de títulos (sprites estáticos). */
 const ShareCard = forwardRef<HTMLDivElement, { equipo: Equipo; torneoNombre: string }>(function ShareCard({ equipo: e, torneoNombre }, ref) {
   const { t, lang } = useI18n();
   const tone = rankTone(e.puesto);
   const puesto = e.etiqueta_puesto ?? t(`puesto.${e.puesto}` as 'puesto.1');
-  const serif = "'Fraunces Variable', 'Fraunces', Georgia, serif";
+  const display = "'Sora Variable', 'Sora', sans-serif";
   const ellipsis = { whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' } as const;
   return (
     <div
@@ -83,15 +83,15 @@ const ShareCard = forwardRef<HTMLDivElement, { equipo: Equipo; torneoNombre: str
       <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', paddingTop: 46 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
           <LogoMark size={34} />
-          <span style={{ fontFamily: serif, fontSize: 30, fontWeight: 600 }}>
-            Poke<span style={{ fontStyle: 'italic', fontWeight: 500, color: '#d4808f' }}>Hall</span>
+          <span style={{ fontFamily: display, fontSize: 30, fontWeight: 600 }}>
+            Poke<span style={{ color: '#d4808f' }}>Hall</span>
           </span>
         </div>
         <div style={{ marginTop: 26, display: 'flex', alignItems: 'center', gap: 20 }}>
           <Medal puesto={e.puesto} etiqueta={e.etiqueta_puesto} size={66} />
           <div>
             <div style={{ fontSize: 17, color: tone.color, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.2em' }}>{puesto}</div>
-            <div style={{ fontFamily: serif, fontWeight: 600, fontSize: 68, lineHeight: 1, color: '#f6eee2', maxWidth: 880, ...ellipsis }}>{e.jugador_nombre}</div>
+            <div style={{ fontFamily: display, fontWeight: 600, fontSize: 68, lineHeight: 1, color: '#f6eee2', maxWidth: 880, ...ellipsis }}>{e.jugador_nombre}</div>
           </div>
         </div>
         <div style={{ marginTop: 14, fontSize: 21, color: '#b2a597', maxWidth: 1000, ...ellipsis }}>

@@ -26,8 +26,14 @@ import {
 import type { CandidatoEquipo } from './schemas';
 
 const DAY_MS = 86_400_000;
+/** Margen entre fuentes para un mismo Regional o Special Event (fecha del evento frente a fecha en que se compartió el equipo). */
+const DIAS_OFICIAL = 45;
 
-export type TipoEventoOficial = 'worlds' | 'international' | 'regional' | 'special';
+/**
+ * Eventos que dan Championship Points: Mundial, Internacionales, Nacionales (hasta 2019 y en Asia),
+ * Regionales, Special Events y Global Challenges (online, pero oficiales).
+ */
+export type TipoEventoOficial = 'worlds' | 'international' | 'nationals' | 'regional' | 'special' | 'global';
 
 export interface EventoOficial {
   tipo: TipoEventoOficial;
@@ -61,7 +67,7 @@ const REGIONES: Record<string, string> = {
 
 /** Palabras que delatan un evento comunitario aunque el nombre mencione "Regional" o "Worlds". */
 const NO_OFICIAL =
-  /\b(prep|practice|road to|warm ?up|mock|side ?event|lcq|last chance|league|grassroots|cup|tour|weekly|online|qualifier|invitational|ladder|report|celebration|watch|party|after|post|pre|challenge|series|arena|club|showdown|bo3|bo1|swiss)\b/;
+  /\b(prep|practice|road to|warm ?up|mock|side ?event|lcq|last chance|league|grassroots|cup|tour|weekly|online|qualifiers?|qualification|invitational|ladder|report|celebration|watch|party|after|post|pre|challenge|series|arena|club|showdown|bo3|bo1|swiss)\b/;
 
 /** El nombre declara un evento comunitario (prep, liga, tour, LCQ…). */
 export const isCommunityName = (nombre: string) =>
@@ -102,7 +108,18 @@ const RELLENO = new Set([
   'ocic',
   'and',
   'y',
+  'national',
+  'nationals',
+  'nats',
+  'pjcs',
+  'main',
+  'stage',
+  'final',
+  'finals',
 ]);
+
+const ROMANOS: Record<string, number> = { i: 1, ii: 2, iii: 3, iv: 4, v: 5, vi: 6, vii: 7, viii: 8 };
+const aRomano = (n: number) => Object.entries(ROMANOS).find(([, v]) => v === n)?.[0].toUpperCase() ?? String(n);
 
 /**
  * Reconoce un evento oficial de Play! Pokémon a partir de su nombre y fecha.
@@ -111,11 +128,23 @@ const RELLENO = new Set([
 export function parseOfficialEvent(nombre: string, fecha: string): EventoOficial | null {
   const limpio = cleanTournamentName(nombre);
   const bajo = stripAccents(limpio).toLowerCase();
+
+  // Global Challenge: online por naturaleza, así que va antes del filtro de nombres comunitarios
+  // («challenge», «online»). Se identifica por su número dentro de la temporada.
+  const gc = /\bglobal\s+challenge\b\s*(?:#\s*(\d+)|\b(\d+)\b(?!\d)|\b(i{1,3}|iv|v|vi{0,3})\b)?/.exec(bajo);
+  if (gc && !/\b(prep|practice|mock|road to|warm ?up|lcq|last chance)\b/.test(bajo)) {
+    const anios = [...bajo.matchAll(/\b(19|20)\d{2}\b/g)].map((m) => Number(m[0]));
+    if (anios.some((a) => a !== seasonOf(fecha) && a !== Number(fecha.slice(0, 4)))) return null;
+    const num = gc[1] ?? (gc[2] && !/^(19|20)\d{2}$/.test(gc[2]) ? gc[2] : undefined);
+    const n = num ? Number(num) : gc[3] ? ROMANOS[gc[3]]! : 0;
+    return { tipo: 'global', lugar: n ? aRomano(n) : '', lugarId: String(n), temporada: seasonOf(fecha) };
+  }
   if (NO_OFICIAL.test(bajo)) return null;
 
   let tipo: TipoEventoOficial | null = null;
   if (/\bworld\s*championships?\b|\bworlds\b/.test(bajo)) tipo = 'worlds';
   else if (/\b(naic|euic|laic|ocic)\b|\binternationals?\b/.test(bajo)) tipo = 'international';
+  else if (/\bnationals?\b|\bnational\s+championships?\b|\bnats\b|\bpjcs\b|\bjapan\s+championships?\b/.test(bajo)) tipo = 'nationals';
   else if (/\bregionals?\b/.test(bajo)) tipo = 'regional';
   else if (/\bspecial\s+(?:events?|championships?)\b|\bspe\b|\bspecial\s*(?:\d{4})?\s*$/.test(bajo))
     tipo = 'special';
@@ -149,6 +178,8 @@ export function parseOfficialEvent(nombre: string, fecha: string): EventoOficial
     const region = REGIONES[codigo ?? toId(palabras.join(' '))];
     return region ? { tipo, lugar: region, lugarId: toId(region), temporada } : null;
   }
+  // «PJCS» y «Japan Championships» son los Nacionales de Japón.
+  if (tipo === 'nationals' && /\bpjcs\b/.test(bajo) && !palabras.length) return { tipo, lugar: 'Japan', lugarId: 'japan', temporada };
   if (palabras.length === 0 || palabras.length > 4) return null;
   const lugar = palabras
     .map((w, i) =>
@@ -174,6 +205,10 @@ export function officialEventName(ev: Pick<EventoOficial, 'tipo' | 'lugar' | 'te
       return `Pokémon World Championships ${ev.temporada}`;
     case 'international':
       return `${ev.lugar} International ${ev.temporada}`;
+    case 'nationals':
+      return `${ev.lugar} Nationals ${ev.temporada}`;
+    case 'global':
+      return `Global Challenge${ev.lugar ? ` ${ev.lugar}` : ''} ${ev.temporada}`;
     case 'regional':
       return `${ev.lugar} Regional ${ev.temporada}`;
     case 'special':
@@ -197,9 +232,13 @@ export function editDistance(a: string, b: string): number {
   return prev[b.length]!;
 }
 
-/** Dos lugares son el mismo si coinciden o difieren en una errata (1 letra; 2 si el nombre es largo). */
+/**
+ * Dos lugares son el mismo si coinciden o difieren en una errata (1 letra; 2 si el nombre es largo).
+ * Los nombres cortos («US»/«UK», «Lima»/«Lyon», números de Global Challenge) deben coincidir exactos.
+ */
 export function samePlace(a: string, b: string): boolean {
   if (a === b) return true;
+  if (Math.min(a.length, b.length) < 5) return false;
   const max = Math.min(a.length, b.length) >= 8 ? 2 : 1;
   return Math.abs(a.length - b.length) <= max && editDistance(a, b) <= max;
 }
@@ -333,13 +372,12 @@ export function resolveEvents(
   // --- 1) Eventos oficiales: tipo + lugar (con erratas) + temporada + cercanía de fechas ---
   // Un torneo marcado como online nunca es un evento oficial presencial, aunque se llame
   // «VGC 2024: Pittsburgh Regionals!» (simulacros y torneos de práctica con el nombre del Regional).
-  const oficiales = candidatos.map((c) =>
-    c.torneo.online === true ||
-    opts.alias.torneos[toId(cleanTournamentName(c.torneo.nombre))] ||
-    opts.alias.torneos[toId(c.torneo.nombre)]
-      ? null
-      : parseOfficialEvent(c.torneo.nombre, c.torneo.fecha),
-  );
+  // Los Global Challenges sí son oficiales y online.
+  const oficiales = candidatos.map((c) => {
+    if (opts.alias.torneos[toId(cleanTournamentName(c.torneo.nombre))] || opts.alias.torneos[toId(c.torneo.nombre)]) return null;
+    const ev = parseOfficialEvent(c.torneo.nombre, c.torneo.fecha);
+    return ev && (c.torneo.online !== true || ev.tipo === 'global') ? ev : null;
+  });
   const porTipo = new Map<string, number[]>();
   oficiales.forEach((ev, i) => {
     if (!ev) return;
@@ -349,21 +387,38 @@ export function resolveEvents(
   const usados = new Set<string>();
   for (const idxs of porTipo.values()) {
     const tipo = oficiales[idxs[0]!]!.tipo;
-    // Agrupamiento por enlace simple: mismo lugar (o errata) y fechas a ≤ 7 días.
-    // En los Mundiales hay uno por temporada: ni el lugar ni la fecha cuentan.
+    // Agrupamiento por enlace simple. Hay UN Mundial por temporada (ni lugar ni fecha cuentan) y un
+    // Internacional por región, unos Nacionales por país y un Global Challenge por número (la fecha no
+    // cuenta: VGCPastes fecha los equipos el día que se comparten, a veces semanas después). Regionales y
+    // Special Events: misma ciudad (o errata) y fechas a ≤ 45 días; dos eventos de la misma ciudad que
+    // una fuente publica con ids distintos nunca se unen.
+    const porTemporada = tipo === 'international' || tipo === 'nationals' || tipo === 'global';
     const clusters: number[][] = [];
     for (const i of [...idxs].sort((a, b) =>
       candidatos[a]!.torneo.fecha.localeCompare(candidatos[b]!.torneo.fecha),
     )) {
       const ev = oficiales[i]!;
       const t = Date.parse(candidatos[i]!.torneo.fecha);
-      const hit = clusters.find((cl) =>
-        cl.some(
-          (j) =>
-            tipo === 'worlds' ||
-            (samePlace(oficiales[j]!.lugarId, ev.lugarId) &&
-              Math.abs(Date.parse(candidatos[j]!.torneo.fecha) - t) <= 7 * DAY_MS),
-        ),
+      const c = candidatos[i]!;
+      // Una misma fuente nunca publica un evento dos veces: dos ids externos suyos son dos eventos
+      // distintos (dos Regionales o Special Events del mismo fin de semana en la misma ciudad, un torneo
+      // online y uno presencial…). En los Mundiales, uno por temporada, lo resuelve la fusión de listas.
+      const distinto = (j: number) =>
+        tipo !== 'worlds' &&
+        candidatos[j]!.fuente === c.fuente &&
+        !!c.torneo.id_externo &&
+        !!candidatos[j]!.torneo.id_externo &&
+        candidatos[j]!.torneo.id_externo !== c.torneo.id_externo;
+      const hit = clusters.find(
+        (cl) =>
+          !cl.some(distinto) &&
+          cl.some(
+            (j) =>
+              tipo === 'worlds' ||
+              (porTemporada
+                ? samePlace(oficiales[j]!.lugarId, ev.lugarId)
+                : samePlace(oficiales[j]!.lugarId, ev.lugarId) && Math.abs(Date.parse(candidatos[j]!.torneo.fecha) - t) <= DIAS_OFICIAL * DAY_MS),
+          ),
       );
       if (hit) hit.push(i);
       else clusters.push([i]);

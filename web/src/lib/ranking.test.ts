@@ -31,7 +31,7 @@ const jugadores = [
   j('extranjero', 'IT', { 'm-b': [9, 9, 9] }),
   j('senior', 'ES', { 'm-c': [9, 9, 9] }, 'senior'),
 ];
-const base: FiltroJugadores = { regs: [], pais: '', division: 'masters', q: '', orden: 'titulos' };
+const base: FiltroJugadores = { regs: [], paises: [], division: 'masters', q: '', orden: 'titulos' };
 
 describe('ranking de jugadores', () => {
   it('por defecto ordena por títulos en todo el archivo', () => {
@@ -39,7 +39,7 @@ describe('ranking de jugadores', () => {
   });
 
   it('español con más regulaciones ganadas de M-B a M-D', () => {
-    const r = rankPlayers(jugadores, { ...base, pais: 'ES', regs: ['m-b', 'm-c', 'm-d'], orden: 'regs' });
+    const r = rankPlayers(jugadores, { ...base, paises: ['ES'], regs: ['m-b', 'm-c', 'm-d'], orden: 'regs' });
     expect(r[0]?.j.id).toBe('versatil');
     expect(r[0]?.ganadas).toEqual(['m-b', 'm-c', 'm-d']);
     // Solo cuenta lo conseguido en esas regulaciones.
@@ -47,7 +47,7 @@ describe('ranking de jugadores', () => {
   });
 
   it('por títulos dentro de las regulaciones elegidas', () => {
-    const r = rankPlayers(jugadores, { ...base, pais: 'ES', regs: ['m-b', 'm-c', 'm-d'] });
+    const r = rankPlayers(jugadores, { ...base, paises: ['ES'], regs: ['m-b', 'm-c', 'm-d'] });
     expect(r.map((f) => f.j.id)).toEqual(['especialista', 'versatil', 'veterano']);
   });
 

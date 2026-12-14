@@ -1,6 +1,7 @@
 import type { JugadorResumen, Manifest } from '@pokehall/shared';
 import { useMemo, useState, type ReactNode } from 'react';
 import { Link, useSearchParams } from 'react-router';
+import { Combobox } from '../components/Combobox';
 import { Crown, IconSearch } from '../components/Icons';
 import { RegMultiPicker } from '../components/RegMultiPicker';
 import { Sprite } from '../components/Sprite';
@@ -22,7 +23,7 @@ export default function PlayersPage() {
 
   // Los filtros viven en la URL: se pueden compartir y sobreviven a recargar la página.
   const division = params.get('div') ?? 'masters';
-  const pais = params.get('pais') ?? '';
+  const paisesSel = (params.get('pais') ?? '').split(',').filter(Boolean);
   const q = params.get('q') ?? '';
   const regs = (params.get('regs') ?? '').split(',').filter(Boolean);
   const ordenParam = params.get('orden');
@@ -41,18 +42,25 @@ export default function PlayersPage() {
   const div = division === 'todas' ? '' : division;
 
   const corto = useMemo(() => new Map(manifest?.regulaciones.map((r) => [r.id, r.corto])), [manifest]);
-  const lista = useMemo(() => rankPlayers(data ?? [], { regs, pais, division: div, q, orden }), [data, regs.join(), pais, div, q, orden]); // eslint-disable-line react-hooks/exhaustive-deps
+  const lista = useMemo(() => rankPlayers(data ?? [], { regs, paises: paisesSel, division: div, q, orden }), [data, regs.join(), paisesSel.join(), div, q, orden]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Países con jugadores en la división elegida, con su número de jugadores.
   const paises = useMemo(() => {
     const n = new Map<string, number>();
     for (const j of data ?? []) if (j.pais && (!div || j.division === div)) n.set(j.pais, (n.get(j.pais) ?? 0) + 1);
-    return [...n].map(([cc, c]) => ({ cc, c, nombre: countryName(cc, lang) })).sort((a, b) => a.nombre.localeCompare(b.nombre, lang));
+    const otro = lang === 'es' ? 'en' : 'es';
+    return [...n]
+      .map(([cc, c]) => ({ cc, c, nombre: countryName(cc, lang), otro: countryName(cc, otro) }))
+      .sort((a, b) => a.nombre.localeCompare(b.nombre, lang));
   }, [data, div, lang]);
+  const opcionesPais = useMemo(
+    () => paises.map((p) => ({ value: p.cc, label: p.nombre, hint: String(p.c), icon: <span aria-hidden>{flag(p.cc)}</span>, buscar: `${p.otro} ${p.cc}` })),
+    [paises],
+  );
 
   if (loading) return <Loading />;
   if (error) return <ErrorState error={error} />;
-  const hayFiltros = Boolean(pais || regs.length || q || division !== 'masters' || orden !== 'titulos');
+  const hayFiltros = Boolean(paisesSel.length || regs.length || q || division !== 'masters' || orden !== 'titulos');
 
   return (
     <div>
@@ -72,16 +80,14 @@ export default function PlayersPage() {
               />
             </div>
           </Campo>
-          <Campo titulo={t('jugadores.pais')} htmlFor="filtro-pais">
-            <select id="filtro-pais" className="input cursor-pointer" value={pais} onChange={(e) => set({ pais: e.target.value })}>
-              <option value="">{t('jugadores.todosPaises')}</option>
-              {paises.map((p) => (
-                <option key={p.cc} value={p.cc}>
-                  {flag(p.cc)} {p.nombre} ({p.c})
-                </option>
-              ))}
-            </select>
-          </Campo>
+          <Combobox
+            label={t('jugadores.pais')}
+            placeholder={paisesSel.length ? t('jugadores.otroPais') : t('jugadores.escribePais')}
+            options={opcionesPais}
+            values={paisesSel}
+            onChange={(v) => set({ pais: v.join(',') })}
+            max={300}
+          />
           <Campo titulo={t('buscar.division')}>
             <div className="flex flex-wrap gap-1.5">
               {DIVISIONES.map((d) => (
@@ -106,10 +112,10 @@ export default function PlayersPage() {
           <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
             <p className="text-sm text-[var(--text-muted)]">
               <span className="font-semibold text-[var(--text-strong)]">{t('jugadores.resultado', { n: formatNumber(lista.length, lang) })}</span>
-              {pais && (
+              {paisesSel.length > 0 && (
                 <>
                   {' · '}
-                  {flag(pais)} {countryName(pais, lang)}
+                  {paisesSel.map((cc) => `${flag(cc)} ${countryName(cc, lang)}`).join(', ')}
                 </>
               )}
             </p>

@@ -2,27 +2,33 @@ import type { Revision, StatusFuente } from '@pokehall/shared';
 import type { Logger } from './log';
 
 /**
- * Envía un resumen al webhook de Discord de ALERT_WEBHOOK_URL cuando hay errores de fuentes
- * o casos NUEVOS en revisar.json (para no repetir el aviso cada 6 horas).
+ * Envía un resumen al webhook de Discord de ALERT_WEBHOOK_URL cuando hay errores NUEVOS de fuentes
+ * o casos NUEVOS en revisar.json. Un error que ya estaba en la ejecución anterior (una pestaña rota
+ * que su autor no ha arreglado) no se repite cada 3 horas: sigue visible en data/status.json.
  * Sin webhook configurado solo se registra en el log.
  */
 export async function sendAlert(opts: {
   webhook: string | undefined;
   fuentes: StatusFuente[];
+  /** Estado de la ejecución anterior (data/status.json), para no repetir errores ya avisados. */
+  fuentesPrevias?: StatusFuente[];
   nuevosRevisar: Revision[];
   totalRevisar: number;
   siteUrl: string;
   repoUrl: string;
   log: Logger;
 }): Promise<boolean> {
-  const errores = opts.fuentes.filter((f) => f.errores.length > 0);
+  const previos = new Map((opts.fuentesPrevias ?? []).map((f) => [f.fuente, new Set(f.errores)]));
+  const errores = opts.fuentes.filter((f) => f.errores.some((e) => !previos.get(f.fuente)?.has(e)));
   if (!errores.length && !opts.nuevosRevisar.length) return false;
 
   const lines: string[] = [];
   for (const f of errores) lines.push(`❌ **${f.fuente}**: ${f.errores.slice(0, 3).join(' · ').slice(0, 300)}`);
   if (opts.nuevosRevisar.length) {
     lines.push(`🔍 ${opts.nuevosRevisar.length} caso(s) nuevo(s) para revisar (total ${opts.totalRevisar}):`);
-    for (const r of opts.nuevosRevisar.slice(0, 5)) lines.push(`• ${r.mensaje.slice(0, 180)}`);
+    // Las novedades de formato (regulación o juego nuevo) van primero: son las que piden una revisión.
+    const orden = [...opts.nuevosRevisar].sort((a, b) => Number(b.tipo === 'regulacion_nueva') - Number(a.tipo === 'regulacion_nueva'));
+    for (const r of orden.slice(0, 6)) lines.push(`${r.tipo === 'regulacion_nueva' ? '🆕' : '•'} ${r.mensaje.slice(0, 220)}`);
   }
   const description = lines.join('\n').slice(0, 3900);
   opts.log.warn(`Alerta:\n${description}`);

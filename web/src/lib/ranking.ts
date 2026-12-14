@@ -7,7 +7,8 @@ export interface FiltroJugadores {
   /** Regulaciones elegidas; vacío = todas. */
   regs: string[];
   /** Código ISO del país; vacío = todos. */
-  pais: string;
+  /** Códigos ISO de país; vacío = todos. */
+  paises: string[];
   /** División; vacío = todas. */
   division: string;
   q: string;
@@ -33,7 +34,7 @@ export function rankPlayers(jugadores: JugadorResumen[], f: FiltroJugadores): Fi
   const filas: Fila[] = [];
   for (const j of jugadores) {
     if (f.division && j.division !== f.division) continue;
-    if (f.pais && j.pais !== f.pais) continue;
+    if (f.paises.length && (!j.pais || !f.paises.includes(j.pais))) continue;
     if (query && !toId(j.nombre).includes(query) && !j.id.includes(query)) continue;
     // Datos anteriores a la v3 (p. ej. en la caché de la PWA) no traen por_reg: se usa el total.
     const porReg = j.por_reg ?? (f.regs.length ? {} : { todas: [j.titulos, j.podios, j.top5] as [number, number, number] });

@@ -91,15 +91,14 @@ export default function AboutPage() {
             ? 'Los perfiles se generan automáticamente a partir de resultados públicos. Solo se muestran perfiles detallados y redes sociales de jugadores de la división Masters; de los jugadores Junior y Senior (menores de edad) solo aparece el resultado, sin perfil ni redes.'
             : 'Profiles are generated automatically from public results. Detailed profiles and social links are shown only for Masters division players; for Junior and Senior players (minors) only the result appears, without a profile or social links.'}
         </p>
-        <div className="flex flex-wrap gap-3">
-          <a className="btn btn-primary" href={SITE.solicitarPerfil} target="_blank" rel="noreferrer">
-            {es ? 'Solicitar o completar mi perfil' : 'Request or complete my profile'} <IconExternal size={14} />
-          </a>
-          <a className="btn btn-ghost" href={SITE.ocultarPerfil} target="_blank" rel="noreferrer">
-            {es ? 'Pedir que oculten mi perfil' : 'Ask to hide my profile'} <IconExternal size={14} />
-          </a>
-          <a className="btn btn-ghost" href={SITE.reportarError} target="_blank" rel="noreferrer">
-            {es ? 'Reportar un error' : 'Report an error'} <IconExternal size={14} />
+        <p>
+          {es
+            ? 'Para completar u ocultar tu perfil, o para avisar de un error en los datos, escríbeme por Instagram:'
+            : 'To complete or hide your profile, or to report a data error, message me on Instagram:'}
+        </p>
+        <div>
+          <a className="btn btn-primary" href={SITE.contacto} target="_blank" rel="noreferrer">
+            {SITE.contactoNombre} <IconExternal size={14} />
           </a>
         </div>
         <p className="text-sm text-[var(--text-muted)]">

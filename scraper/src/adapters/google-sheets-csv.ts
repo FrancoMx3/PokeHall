@@ -92,6 +92,25 @@ const clean = (v: string | undefined) => {
   return t && t !== '-' ? t : null;
 };
 
+/**
+ * Columna «Category» de las pestañas «Featured Teams» de VGCPastes. Sirve para no mezclar un torneo
+ * online con uno presencial del mismo nombre y para no tomar la ladder como un torneo.
+ */
+export function vgcPastesCategory(valor: string | undefined): 'online' | 'presencial' | 'ladder' | null {
+  const t = toId(valor ?? '');
+  if (!t) return null;
+  if (t.includes('ladder')) return 'ladder';
+  if (t.includes('online') || t.includes('global') || t.includes('grandchallenge')) return 'online';
+  if (t.includes('inperson')) return 'presencial';
+  // «Local Tour» no dice si fue presencial u online: mejor no afirmar nada.
+  return null;
+}
+
+const rentalCode = (v: string | undefined) => {
+  const t = clean(v);
+  return t && /^[A-Z0-9]{6,12}$/i.test(t) && !/^(none|n\/?a|null)$/i.test(t) ? t.toUpperCase() : null;
+};
+
 export function parseVgcPastes(
   rows: string[][],
   fuente: SheetFuente,
@@ -118,7 +137,10 @@ export function parseVgcPastes(
     link: col('Link to Source'),
     reporte: col('Report / Video'),
     owner: col('Owner'),
-    replica: col('Replica Code'),
+    // «Replica Code» en las pestañas normales, «Rental Code» en las de equipos destacados.
+    replica: Math.max(col('Replica Code'), col('Rental Code')),
+    // Solo en las pestañas «Featured Teams»: In Person Event, Special Online Tour, Ladder…
+    categoria: col('Category'),
   };
   // Objetos: bajo las cabeceras "1".."6"; la celda con texto está en esa columna o en las dos siguientes.
   const itemCols = [1, 2, 3, 4, 5, 6].map((n) => h.indexOf(String(n)));
@@ -130,6 +152,9 @@ export function parseVgcPastes(
     out.filas++;
     const torneoRaw = clean(r[need.torneo]);
     if (!torneoRaw || isExcluded(torneoRaw, config)) continue;
+    const categoria = opt.categoria >= 0 ? vgcPastesCategory(r[opt.categoria]) : null;
+    // La ladder no es un torneo: «Top 300» o «Peak 4th» no son puestos de un top 5.
+    if (categoria === 'ladder') continue;
     const { nombre: torneo, division: divNombre } = splitDivisionFromName(torneoRaw);
     const place = parsePlacement(r[need.rank], config.sources.maxPuesto);
     if (!place) continue;
@@ -153,7 +178,15 @@ export function parseVgcPastes(
     if (!jugador) continue;
     out.candidatos.push({
       fuente: fuente.grupo,
-      torneo: { nombre: torneo, fecha, formato: reg.formato, regulacion: reg.id, url: null, jugadores: null },
+      torneo: {
+        nombre: torneo,
+        fecha,
+        formato: reg.formato,
+        regulacion: reg.id,
+        url: null,
+        jugadores: null,
+        ...(categoria === 'online' || categoria === 'presencial' ? { online: categoria === 'online' } : {}),
+      },
       puesto: place.puesto,
       etiqueta_puesto: place.etiqueta,
       division: divNombre ?? place.division,
@@ -163,7 +196,8 @@ export function parseVgcPastes(
       pokepaste_url: cleanUrl(r[need.pokepaste]),
       descripcion: clean(opt.descripcion >= 0 ? r[opt.descripcion] : undefined),
       reporte_url: cleanUrl(opt.reporte >= 0 ? r[opt.reporte] : undefined),
-      codigo_alquiler: clean(opt.replica >= 0 ? r[opt.replica] : undefined),
+      // «None», «N/A» o «X» significan que no hay código.
+      codigo_alquiler: rentalCode(opt.replica >= 0 ? r[opt.replica] : undefined),
       pokemon: especies.map((e, i) => makeSet(e!, items[i] ?? null, dex, config)),
     });
   }

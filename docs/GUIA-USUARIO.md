@@ -131,14 +131,20 @@ La lista completa, con explicaciones, está también en [`.env.example`](../.env
 
 Cada 3 horas (en el minuto 17), GitHub ejecuta **Recolectar datos**:
 
-1. **Descubre novedades**: regulaciones nuevas en Limitless (por ejemplo M-E) y pestañas nuevas en el Sheet de VGCPastes. Las añade solas (ver [AÑADIR-FORMATOS.md](AÑADIR-FORMATOS.md)).
+1. **Descubre novedades** y las añade solas (ver [AÑADIR-FORMATOS.md](AÑADIR-FORMATOS.md)):
+   - regulaciones nuevas de Champions (cualquier `M-` + letra: M-E, M-F…) en Limitless y en VGCPastes;
+   - **juegos nuevos** cuyas regulaciones tengan la forma `Letra-Letra` (por ejemplo un «Wind and Waves F-A»): se crean como provisionales y sus regulaciones siguientes (F-B, F-C…) se reconocen solas;
+   - las pestañas nuevas de VGCPastes, **tanto la normal como la «Featured Teams»** de cada regulación (si una pestaña está vacía o rota, la reintenta en cada ejecución);
+   - la fecha de inicio de cada regulación detectada se adelanta sola al primer torneo jugado con ella.
 2. **Descarga** torneos y equipos nuevos de todas las fuentes, respetando sus límites y su `robots.txt`.
 3. **Fusiona y limpia**:
    - un mismo equipo de la misma persona en el mismo torneo sale **una sola vez**, aunque venga de varias fuentes;
    - los nombres de una misma persona en distintas fuentes (por ejemplo `yvarvgc` y `Yvar Vlieger`) se unen en **un solo perfil** cuando hay pruebas (mismo torneo, mismo equipo y mismo puesto);
    - los nombres de pila sueltos que comparten varias personas (como `Luca`) no se unen nunca a ciegas;
-   - un torneo nunca puede tener dos campeones en la misma división: torneos locales distintos con el mismo nombre genérico («Local Tour») se separan, un torneo online nunca se confunde con el Regional presencial del mismo nombre y, si dos fuentes dan campeones distintos, manda la más fiable.
-4. **Valida** los datos con tests (ninguna persona dos veces en un torneo, ningún equipo repetido, especies válidas, un solo nombre por perfil…). **Si algo no cuadra, no publica** y te avisa: la web sigue mostrando los últimos datos buenos.
+   - **eventos que dan puntos para el Mundial** (Mundial, Internacionales, Nacionales, Regionales, Special Events y Global Challenges, que son online): se reconocen por tipo, lugar y temporada aunque cada fuente los escriba distinto («2024 Japan Nationals» = «2024 Japan National Championships»; «EUIC 2026» = «Europe International 2026» aunque VGCPastes feche los equipos semanas después);
+   - torneos distintos que coinciden en nombre y día se **separan**: torneos locales con el mismo nombre genérico («Local Tour», «Premier Challenge») con campeones y equipos distintos, un torneo online y uno presencial, o dos eventos que una misma fuente publica con identificadores distintos;
+   - un torneo nunca puede tener dos campeones en la misma división: si dos fuentes dan campeones distintos, manda la más fiable, y si una fuente publica dos listas para el mismo evento, se queda la que coincide con las demás.
+4. **Valida** los datos con tests (ninguna persona dos veces en un torneo, ningún equipo repetido, especies válidas, un solo nombre por perfil, un solo campeón por división, ningún torneo mezclado con otro ni partido en dos, un solo Mundial/Internacional/Nacional/Global Challenge por temporada…). **Si algo no cuadra, no publica** y te avisa: la web sigue mostrando los últimos datos buenos. Una errata de una fuente en un Pokémon no bloquea la publicación: se corrige sola o se aparta solo ese equipo.
 5. **Publica**: hace un commit con los datos nuevos y Cloudflare actualiza la web.
 
 ### 5.2 Lanzarlo a mano
@@ -153,7 +159,7 @@ También se lanza solo cuando haces push de un cambio en `config/`.
 2. Ponle un nombre (por ejemplo «PokeHall alertas»), elige el canal y pulsa **Copiar URL del webhook**.
 3. En GitHub, crea el secret `ALERT_WEBHOOK_URL` y pega ahí la URL (apartado 4.1). **No la pegues en ningún otro sitio.**
 
-Recibirás un mensaje si una fuente falla, si hay casos nuevos que revisar, si se detecta una regulación nueva o si la validación impide publicar.
+Recibirás un mensaje si una fuente falla, si hay casos nuevos que revisar, si se detecta una regulación, un juego o una pestaña nueva (🆕, siempre arriba) o si la validación impide publicar. Un mismo error no se repite cada 3 horas: solo se avisa cuando es nuevo (el estado de cada fuente sigue visible en `data/status.json`).
 
 ---
 
@@ -208,9 +214,13 @@ Funciona sin conexión con lo último que hayas visto y se actualiza sola.
 
 ## 8. Mantenimiento
 
-### 8.1 Cuando salga una regulación nueva (por ejemplo M-E)
+### 8.1 Cuando salga una regulación o un juego nuevo
 
-Normalmente **nada**: el recolector la detecta sola y te avisa. Para fijar la fecha oficial de inicio, añade una línea a `config/formats.json`. Todo está explicado en **[docs/AÑADIR-FORMATOS.md](AÑADIR-FORMATOS.md)** (también vale para pasárselo a otra IA).
+- **Regulación de Champions (M-E, M-F… cualquier `M-` + letra):** **nada**. El recolector la detecta sola, añade sus pestañas de VGCPastes (normal y Featured) y te avisa. Si quieres la fecha oficial exacta, una línea en `config/formats.json`.
+- **Juego nuevo con regulaciones `Letra-Letra`** (como un «Wind and Waves F-A»): se añade solo como **provisional** y ya funciona en la web y el bot. Cuando te llegue el aviso, conviene escribir su nombre en español y su generación en `config/formats.json` (5 minutos).
+- **Juego nuevo con otro tipo de códigos** (como los `SVI` de Escarlata y Púrpura en Limitless): el recolector te avisará en el registro de que hay un formato que no reconoce; hay que añadirlo a mano.
+
+ Todo está explicado en **[docs/AÑADIR-FORMATOS.md](AÑADIR-FORMATOS.md)** (también vale para pasárselo a otra IA).
 
 ### 8.2 Revisar casos dudosos
 
@@ -222,14 +232,14 @@ Abre `data/revisar.json` en GitHub. Tipos de aviso:
 | `posible_alias` | Mismo equipo y puesto con dos nombres, pero el nombre es ambiguo (como `Luca`). | Si sabes quién es, añade `"luca": "vgcluca"` (nombre → id del perfil) en `config/alias.json → jugadores`. |
 | `clasificacion_contradictoria` | Dos fuentes dan campeones distintos para el mismo torneo. Se publicó la lista de la fuente más fiable y se descartó la otra. | Nada, salvo que la descartada fuera la buena: en ese caso cambia el orden de `prioridad.resultado` en `config/sources.json`. |
 | `especie_desconocida` | Un equipo trae una especie que no existe en la Pokédex y no se pudo corregir sola (las erratas evidentes como «Pellipper» se corrigen automáticamente). Ese equipo no se publica; el resto sí. | Añade la equivalencia en `config/alias.json → pokemon` (por ejemplo `"Nombre raro": "Nombre-Showdown"`) y se publicará en la siguiente ejecución. |
-| `regulacion_nueva` | Se detectó una regulación o una pestaña nueva. | Opcional: fija su fecha de inicio (apartado 8.1). |
+| `regulacion_nueva` | Se detectó una regulación, un juego o una pestaña nueva. | Opcional: fija su fecha de inicio o, si es un juego, su nombre en español (apartado 8.1). |
 | Otros | Datos que no se pudieron interpretar. | Corrígelos en la fuente o añade un alias. |
 
 Para editar un archivo desde la web de GitHub: ábrelo → icono del lápiz → cambia → **Commit changes**. El recolector se lanza solo al guardar un cambio en `config/`.
 
 ### 8.3 Perfiles de jugador
 
-- Las personas pueden pedir completar o esconder su perfil con los formularios de **Issues** (*Solicitar perfil*, *Ocultar perfil*, *Reportar error*).
+- La web tiene **un único enlace de contacto**: tu Instagram ([@franco_triplem](https://www.instagram.com/franco_triplem/)), en «Acerca de» y al pie de cada perfil. Para cambiarlo, edita `contactoUrl` y `contactoNombre` en `config/site.json`.
 - Para completar uno, añade una fila a `config/jugadores.csv` (`id,nombre,alias,pais,division,twitter,youtube,twitch,bluesky,oculto`). Para esconderlo, pon `TRUE` en `oculto`.
 - De los jugadores **Junior** y **Senior** (menores) nunca se muestra perfil ni redes, solo el resultado.
 
@@ -271,3 +281,4 @@ Para pedir cambios a una IA (Claude u otra), dile que lea primero `CLAUDE.md` y 
 | Fecha | Cambio |
 |---|---|
 | 2026-12-14 | Primera versión: despliegue desde cero (GitHub, Cloudflare Pages, bot en Workers), recolector cada 3 h con autodescubrimiento, validación antes de publicar y alertas, alias automáticos de jugadores, mantenimiento y solución de problemas. |
+| 2026-12-14 | Segunda versión: pestañas «Featured Teams» de VGCPastes, juegos nuevos detectados solos, fecha de inicio que se ajusta sola, eventos con puntos para el Mundial (Nacionales, Global Challenges) y separación de torneos homónimos, alertas sin repetir, contacto único por Instagram. |

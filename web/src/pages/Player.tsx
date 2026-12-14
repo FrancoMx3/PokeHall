@@ -9,7 +9,7 @@ import { EASE } from '../lib/motion';
 import { regName } from '../lib/regs';
 import { Sprite } from '../components/Sprite';
 import { EmptyState, Loading, NotFound } from '../components/States';
-import { fromEquipo, teamPath, useTypeStrip } from '../components/TeamCard';
+import { fromEquipo, teamPath } from '../components/TeamCard';
 import { BallOutline } from '../components/Logo';
 import { useI18n } from '../i18n';
 import { useData } from '../lib/data';
@@ -47,7 +47,6 @@ function Plaque({ d }: { d: JugadorDetalle }) {
   const redes = (['twitter', 'youtube', 'twitch', 'bluesky'] as const).filter((k) => j.redes[k]);
   const maxUso = Math.max(1, ...d.pokemon_top.map((p) => p.usos));
   const favoritos = d.pokemon_top.slice(0, 3).map((p) => p.especie);
-  const strip = useTypeStrip(d.pokemon_top.slice(0, 6).map((p) => p.especie));
 
   useEffect(() => {
     document.title = `${j.nombre} · ${t('jugador.placa')} · PokeHall`;
@@ -71,7 +70,6 @@ function Plaque({ d }: { d: JugadorDetalle }) {
         transition={{ duration: 0.7, ease: EASE }}
         className="panel relative isolate overflow-hidden rounded-[2rem]"
       >
-        <span aria-hidden className="absolute inset-x-0 top-0 h-1.5" style={{ background: strip }} />
         <BallOutline size={420} className="pointer-events-none absolute -right-28 -top-24 -z-10 text-[var(--border)]" />
         <div className="grid items-center gap-8 px-6 py-9 sm:px-10 md:grid-cols-[minmax(0,1fr)_auto]">
           <div className="min-w-0">
@@ -219,11 +217,8 @@ function Plaque({ d }: { d: JugadorDetalle }) {
 
       <footer className="flex flex-wrap items-center justify-center gap-3 text-sm text-[var(--text-muted)]">
         <span>{t('jugador.automatico')}</span>
-        <a className="inline-flex items-center gap-1 text-[var(--accent)] hover:underline" href={SITE.solicitarPerfil} target="_blank" rel="noreferrer">
+        <a className="inline-flex items-center gap-1 text-[var(--accent)] hover:underline" href={SITE.contacto} target="_blank" rel="noreferrer">
           {t('jugador.reclamar')} <IconExternal size={14} />
-        </a>
-        <a className="inline-flex items-center gap-1 hover:underline" href={SITE.ocultarPerfil} target="_blank" rel="noreferrer">
-          {t('jugador.ocultar')} <IconExternal size={14} />
         </a>
       </footer>
     </article>

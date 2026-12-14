@@ -5,6 +5,7 @@ import {
   mergeCandidates,
   namesCompatible,
   parseOfficialEvent,
+  samePlace,
   seasonOf,
   type CandidatoEquipo,
   type PrioridadCampos,
@@ -440,5 +441,120 @@ describe('clasificaciones imposibles (dos campeones en un mismo torneo)', () => 
     });
     expect(equipos.map((e) => `${e.puesto}:${e.jugador_nombre}`).sort()).toEqual(['1:Shohei Kimura', '2:Michael Kelsch']);
     expect(revisar.some((r) => r.tipo === 'clasificacion_contradictoria')).toBe(true);
+  });
+});
+
+describe('eventos que dan puntos para el Mundial', () => {
+  const A = LUCA;
+  const B = OTRO;
+  const C = ['Amoonguss', 'Iron Hands', 'Flutter Mane', 'Chien-Pao', 'Landorus-Therian', 'Urshifu-Rapid-Strike'];
+
+  it('separa dos eventos oficiales de la misma ciudad y fin de semana que una fuente publica por separado', () => {
+    const { torneos } = merge([
+      res('pokedata', 'Sydney Pokémon VGC Special Event 2026', '2026-05-02', 'Ana', A, { id_externo: 'nuevo:1' }),
+      res('pokedata', 'Sydney Pokémon VGC Special Event 2026', '2026-05-03', 'Bea', B, { id_externo: 'nuevo:2' }),
+    ]);
+    expect(torneos).toHaveLength(2);
+  });
+
+  it('une la misma Regional aunque cada fuente la nombre distinto', () => {
+    const { torneos } = merge([
+      res('pokedata', 'Stuttgart Pokémon VGC Regional Championships 2026', '2026-03-14', 'Ana', A, { id_externo: 'nuevo:7' }),
+      res('vgcpastes', 'Stuttgart Regional', '2026-03-15', 'Ana', A),
+    ]);
+    expect(torneos).toHaveLength(1);
+  });
+
+  it('separa torneos homónimos del mismo día con campeones y equipos distintos, aunque vengan de fuentes distintas', () => {
+    const { torneos } = merge([
+      res('vgcpastes', 'Premier Challenge', '2026-02-07', 'Ana', A),
+      res('limitless', 'Premier Challenge', '2026-02-07', 'Bea', B, { online: true }),
+      res('sheets', 'Premier Challenge', '2026-02-07', 'Carla', C),
+    ]);
+    expect(torneos).toHaveLength(3);
+  });
+
+  it('no separa a una misma persona escrita de dos formas con el mismo equipo', () => {
+    const { torneos, equipos } = merge([
+      res('vgcpastes', 'Premier Challenge', '2026-02-07', 'javivarela56', A),
+      res('sheets', 'Premier Challenge', '2026-02-07', 'Javier Varela', A),
+    ]);
+    expect(torneos).toHaveLength(1);
+    expect(equipos).toHaveLength(1);
+  });
+
+  it('un torneo online y uno presencial con el mismo nombre son dos torneos', () => {
+    const { torneos } = merge([
+      res('limitless', 'Crown Fight Tour', '2026-02-07', 'Ana', A, { online: true, id_externo: 'abc' }, 3),
+      res('vgcpastes', 'Crown Fight Tour', '2026-02-07', 'Bea', B, { online: false }, 3),
+    ]);
+    expect(torneos).toHaveLength(2);
+  });
+
+  it('si una fuente publica dos listas del mismo Mundial, se queda la que coincide con las demás', () => {
+    const { equipos } = merge([
+      res('vgcpastes', 'Worlds 2023', '2023-08-11', 'Shohei Kimura', A),
+      res('pokedata', '2023 Pokémon VGC World Championships', '2023-08-11', 'Shohei Kimura', A, { id_externo: 'antiguo:0000083' }),
+      res('pokedata', '2023 Pokémon VGC World Championships', '2023-08-11', 'Otra Persona', B, { id_externo: 'antiguo:0000083' }, 2),
+      // Lista paralela (fase suiza): no comparte ningún resultado con las demás fuentes.
+      res('pokedata', '2023 Pokémon VGC World Championships', '2023-08-11', 'Emilio Forbes', C, { id_externo: 'antiguo:0000089' }, 3),
+    ]);
+    expect(equipos.map((e) => e.jugador_nombre).sort()).toEqual(['Otra Persona', 'Shohei Kimura']);
+  });
+});
+
+describe('discrepancias de división entre fuentes en eventos oficiales', () => {
+  it('no parte el Mundial en dos si una fuente pone a un junior como senior', () => {
+    const { torneos } = merge([
+      { ...res('pokedata', 'Pokémon World Championships 2026', '2026-08-28', 'Carlos V.', LUCA, { id_externo: 'nuevo:1000035' }, 2), division: 'senior' },
+      { ...res('pokedata', 'Pokémon World Championships 2026', '2026-08-28', 'KAZUTAKA H.', OTRO, { id_externo: 'nuevo:1000035' }, 2), division: 'junior' },
+      { ...res('vgcpastes', 'Worlds 2026', '2026-09-03', 'kazutaka_poke', OTRO, {}, 2), division: 'senior' },
+    ]);
+    expect(torneos).toHaveLength(1);
+  });
+});
+
+describe('eventos oficiales con puntos para el Mundial (Nacionales, Global Challenge, Internacionales)', () => {
+  it('reconoce Nacionales y Global Challenges', () => {
+    expect(parseOfficialEvent('2024 Japan National Championships', '2024-06-02')).toMatchObject({ tipo: 'nationals', lugar: 'Japan', temporada: 2024 });
+    expect(parseOfficialEvent('2024 Japan Nationals', '2024-06-02')).toMatchObject({ tipo: 'nationals', lugarId: 'japan' });
+    expect(parseOfficialEvent('PJCS 2026', '2026-06-08')).toMatchObject({ tipo: 'nationals', lugar: 'Japan' });
+    expect(parseOfficialEvent('PJCS 2024 Main Stage', '2024-04-24')).toMatchObject({ tipo: 'nationals', lugar: 'Japan' });
+    expect(parseOfficialEvent('PJCS Qualifiers', '2026-05-11')).toBeNull();
+    expect(parseOfficialEvent('US Nationals LCQ', '2016-07-01')).toBeNull();
+    expect(parseOfficialEvent('2027 Global Challenge II', '2026-11-02')).toMatchObject({ tipo: 'global', lugar: 'II', temporada: 2027 });
+    expect(parseOfficialEvent('Global Challenge #4 2025', '2025-04-28')).toMatchObject({ tipo: 'global', lugarId: '4' });
+    expect(parseOfficialEvent('Global Challenge Prep #3', '2025-04-20')).toBeNull();
+  });
+
+  it('no confunde lugares cortos parecidos', () => {
+    expect(samePlace('us', 'uk')).toBe(false);
+    expect(samePlace('1', '2')).toBe(false);
+    expect(samePlace('monterry', 'monterrey')).toBe(true);
+  });
+
+  it('une los Nacionales de un país aunque las fuentes los nombren distinto', () => {
+    const { torneos } = merge([
+      res('vgcpastes', '2024 Japan National Championships', '2024-06-02', 'Ana', LUCA),
+      res('pokepaste', '2024 Japan Nationals', '2024-06-02', 'Bea', OTRO, {}, 2),
+    ]);
+    expect(torneos.map((t) => t.nombre)).toEqual(['Japan Nationals 2024']);
+  });
+
+  it('une un Internacional aunque VGCPastes feche los equipos semanas después', () => {
+    const { torneos } = merge([
+      res('pokedata', 'Europe International 2026', '2026-02-13', 'Ana', LUCA, { id_externo: 'nuevo:9' }),
+      res('vgcpastes', 'EUIC 2026', '2026-03-19', 'Bea', OTRO, {}, 3),
+    ]);
+    expect(torneos).toHaveLength(1);
+  });
+
+  it('un Global Challenge es oficial aunque sea online, y el I y el II son distintos', () => {
+    const { torneos } = merge([
+      res('vgcpastes', '2027 Global Challenge I', '2026-09-29', 'Ana', LUCA, { online: true }),
+      res('pokepaste', 'Global Challenge #1 2027', '2026-09-30', 'Ana', LUCA),
+      res('vgcpastes', '2027 Global Challenge II', '2026-11-02', 'Bea', OTRO, { online: true }),
+    ]);
+    expect(torneos.map((t) => t.nombre).sort()).toEqual(['Global Challenge I 2027', 'Global Challenge II 2027']);
   });
 });

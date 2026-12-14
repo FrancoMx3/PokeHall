@@ -34,7 +34,7 @@ export function SetPanel({ set, onClose }: { set: PokemonSet; onClose?: () => vo
       className="panel relative mx-auto max-w-4xl overflow-hidden rounded-3xl"
       aria-labelledby="set-titulo"
     >
-      <div aria-hidden className="absolute inset-x-0 top-0 h-1" style={{ background: `linear-gradient(90deg, ${accent}, var(--accent), ${typeColor(types[1] ?? types[0])})` }} />
+      <div aria-hidden className="absolute inset-y-0 left-0 w-1" style={{ background: `linear-gradient(180deg, ${accent}, ${typeColor(types[1] ?? types[0])})` }} />
       {onClose && (
         <button type="button" onClick={onClose} className="btn btn-ghost absolute right-3 top-3 !p-2" aria-label={t('set.cerrar')}>
           <IconClose size={16} />

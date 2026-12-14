@@ -3,12 +3,11 @@ import { motion } from 'framer-motion';
 import type { CSSProperties, ReactNode } from 'react';
 import { Link } from 'react-router';
 import { IconChevron } from '../components/Icons';
-import { BallOutline } from '../components/Logo';
 import { Medal } from '../components/Medal';
 import { OmniSearch } from '../components/OmniSearch';
 import { RegChip } from '../components/RegChip';
 import { Sprite } from '../components/Sprite';
-import { TeamCard, TeamCardSkeleton, fromRef, teamPath, useTypeStrip } from '../components/TeamCard';
+import { TeamCard, TeamCardSkeleton, fromRef, teamPath } from '../components/TeamCard';
 import { TournamentRow } from '../components/TournamentRow';
 import { TypeBadge } from '../components/TypeBadge';
 import { useI18n } from '../i18n';
@@ -89,8 +88,6 @@ function Hero({ manifest, destacado }: { manifest: Manifest | null; destacado: E
     : [];
   return (
     <section className="relative isolate grid grid-cols-1 items-center gap-12 pt-2 lg:grid-cols-[1.05fr_0.95fr] lg:pt-8" aria-labelledby="titulo-portada">
-      {/* Silueta de Poké Ball en línea fina, detrás de todo el contenido */}
-      <BallOutline size={760} className="pointer-events-none absolute -left-[22rem] -top-72 -z-10 hidden text-[var(--border)] opacity-60 md:block" />
       <div>
         <motion.p
           initial={{ opacity: 0, y: 8 }}
@@ -105,10 +102,9 @@ function Hero({ manifest, destacado }: { manifest: Manifest | null; destacado: E
           initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, delay: 0.05, ease: EASE }}
-          className="mt-4 text-[2.6rem] leading-[1.04] font-semibold tracking-[-0.03em] text-balance sm:text-6xl xl:text-[4.2rem]"
+          className="mt-5 text-[2.35rem] leading-[1.06] font-semibold tracking-[-0.035em] text-balance sm:text-[3.4rem] xl:text-[3.9rem]"
         >
-          {t('home.titulo.a')}
-          <span className="block font-light italic text-[var(--accent)]">{t('home.titulo.b')}</span>
+          {t('home.titulo.a')} <span className="text-[var(--accent)]">{t('home.titulo.top')}</span> {t('home.titulo.b')}
         </motion.h1>
         <motion.p
           initial={{ opacity: 0 }}
@@ -153,11 +149,9 @@ function Hero({ manifest, destacado }: { manifest: Manifest | null; destacado: E
 function Party({ c }: { c: EquipoRef }) {
   const { t, lang } = useI18n();
   const dex = useDex();
-  const strip = useTypeStrip(c.e);
   return (
     <motion.div initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.15, ease: EASE }}>
       <Link to={teamPath(c.r, c.id)} className="panel lift group relative block overflow-hidden rounded-[28px] p-5 sm:p-6">
-        <span aria-hidden className="absolute inset-x-0 top-0 h-1" style={{ background: strip }} />
         <div className="flex items-center justify-between gap-3">
           <p className="eyebrow text-[var(--text-faint)]">{t('home.destacado')}</p>
           <RegChip id={c.r} />
@@ -229,7 +223,7 @@ function MetaActual({ reg, corto }: { reg: string; corto: string }) {
                     className="panel lift group relative block overflow-hidden rounded-2xl p-4"
                     title={t('meta.usos', { usos: e.usos, total: meta.equipos })}
                   >
-                    <span aria-hidden className="absolute inset-x-0 top-0 h-[3px]" style={{ background: typeColor(tipos[0]) }} />
+                    <span aria-hidden className="absolute inset-y-0 left-0 w-[3px]" style={{ background: typeColor(tipos[0]) }} />
                     <div className="flex items-start justify-between">
                       <span className="dex-no text-xs font-semibold">#{String(i + 1).padStart(2, '0')}</span>
                       <span className="num font-display text-xl font-semibold leading-none text-[var(--text-strong)]">

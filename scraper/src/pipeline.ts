@@ -10,6 +10,7 @@ import {
   toId,
   type AliasConfig,
   type CandidatoEquipo,
+  type JuegoEntrada,
   type RegulacionEntrada,
   type DexLite,
   type Equipo,
@@ -125,11 +126,14 @@ export async function runPipeline(opts: PipelineOptions) {
   const detectadasPath = {
     regulaciones: join(opts.dataDir, 'regulaciones-detectadas.json'),
     fuentes: join(opts.dataDir, 'fuentes-detectadas.json'),
+    juegos: join(opts.dataDir, 'juegos-detectados.json'),
   };
   const regulacionesDetectadas = await readJson<RegulacionEntrada[]>(detectadasPath.regulaciones, []);
   const fuentesDetectadas = await readJson<SheetFuente[]>(detectadasPath.fuentes, []);
+  const juegosDetectados = await readJson<JuegoEntrada[]>(detectadasPath.juegos, []);
   let config = await loadConfig(opts.configDir, opts.sourcesFile, {
     regulacionesDetectadas,
+    juegosDetectados,
     fuentesDetectadas,
     hoy,
   });
@@ -144,6 +148,7 @@ export async function runPipeline(opts: PipelineOptions) {
   const prevTorneos = await readJson<Torneo[]>(join(paths.db, 'torneos.json'), []);
   const prevEquipos = await readJson<Equipo[]>(join(paths.db, 'equipos.json'), []);
   const prevRevisar = await readJson<Revision[]>(paths.revisar, []);
+  const prevStatus = await readJson<{ fuentes?: StatusFuente[] }>(join(opts.dataDir, 'status.json'), {});
 
   const http = new PoliteHttp({
     userAgent: config.sources.userAgent,
@@ -164,12 +169,14 @@ export async function runPipeline(opts: PipelineOptions) {
 
   // 1b) Autodescubrimiento: regulaciones nuevas en Limitless y pestañas nuevas en VGCPastes.
   const avisosDescubrimiento: string[] = [];
+  let regsDetectadas = regulacionesDetectadas;
   if (config.sources.descubrimiento) {
     const d = await discover({
       http,
       formats: config.formats,
       fuentes: config.sources.fuentes,
       regulacionesPrevias: regulacionesDetectadas,
+      juegosPrevios: juegosDetectados,
       fuentesPrevias: fuentesDetectadas,
       hoy,
       log: log.child('descubrimiento'),
@@ -179,8 +186,11 @@ export async function runPipeline(opts: PipelineOptions) {
       avisosDescubrimiento.push(...d.avisos);
       await writeJson(detectadasPath.regulaciones, d.regulaciones, true);
       await writeJson(detectadasPath.fuentes, d.fuentes, true);
+      if (d.juegos.length) await writeJson(detectadasPath.juegos, d.juegos, true);
+      regsDetectadas = d.regulaciones;
       config = await loadConfig(opts.configDir, opts.sourcesFile, {
         regulacionesDetectadas: d.regulaciones,
+        juegosDetectados: d.juegos,
         fuentesDetectadas: d.fuentes,
         hoy,
       });
@@ -325,6 +335,14 @@ export async function runPipeline(opts: PipelineOptions) {
   const especiesCorregidas = dex ? applySpeciesAliases(candidatos, alias, dex) : 0;
   if (especiesCorregidas)
     log.info(`${especiesCorregidas} Pokémon renombrado(s) con alias de config/alias.json`);
+  // Una regulación detectada «empieza» el día en que se detectó; si las fuentes que la declaran
+  // explícitamente (Limitless, pestañas de VGCPastes) tienen torneos anteriores, se adelanta a esa fecha
+  // para que los eventos oficiales (que se asignan por fecha) caigan en ella desde la próxima ejecución.
+  const adelantadas = adjustDetectedStart(regsDetectadas, candidatos, config.sources.fuentes);
+  if (adelantadas.length) {
+    for (const a of adelantadas) log.info(a);
+    await writeJson(detectadasPath.regulaciones, regsDetectadas, true);
+  }
   // Fusión con alias de jugador detectados automáticamente (mismo resultado con dos nombres).
   const merged = mergeWithAutoAlias({ candidatos, alias, prioridad: config.prioridad });
   if (merged.aliasDetectados.length)
@@ -457,6 +475,7 @@ export async function runPipeline(opts: PipelineOptions) {
   await sendAlert({
     webhook: env.ALERT_WEBHOOK_URL,
     fuentes: statusFuentes,
+    fuentesPrevias: prevStatus.fuentes ?? [],
     nuevosRevisar: revisar.filter((r) => !prevKeys.has(r.mensaje)),
     totalRevisar: revisar.length,
     siteUrl: config.site.siteUrl,
@@ -518,6 +537,29 @@ export function applySpeciesAliases(
  * Especie de la Pokédex más parecida a un nombre con errata: distancia de edición ≤ 1 (≤ 2 si el
  * nombre tiene 7 letras o más) y sin empate, para no adivinar entre dos candidatas.
  */
+/**
+ * Adelanta el inicio de las regulaciones detectadas a su primer torneo en una fuente que declara la
+ * regulación explícitamente. Modifica la lista y devuelve los avisos.
+ */
+export function adjustDetectedStart(regs: RegulacionEntrada[], candidatos: CandidatoEquipo[], fuentes: Fuente[]): string[] {
+  const explicitas = new Set(
+    fuentes.flatMap((f) => (f.tipo === 'limitless' || (f.tipo === 'google-sheets-csv' && f.regulacion) ? [f.grupo] : [])),
+  );
+  const avisos: string[] = [];
+  for (const r of regs) {
+    const fechas = candidatos
+      .filter((c) => c.torneo.regulacion === r.id && explicitas.has(c.fuente))
+      .map((c) => c.torneo.fecha)
+      .sort();
+    const primera = fechas[0];
+    if (primera && (!r.desde || primera < r.desde)) {
+      avisos.push(`${r.id.toUpperCase()}: inicio adelantado de ${r.desde ?? '?'} a ${primera} (primer torneo conocido)`);
+      r.desde = primera;
+    }
+  }
+  return avisos;
+}
+
 export function closestSpecies(nombre: string, dex: DexLite): string | null {
   const id = toId(nombre);
   if (id.length < 4) return null;
