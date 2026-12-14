@@ -18,7 +18,14 @@ export const COMMANDS = [
     description_localizations: { 'en-US': 'Search Hall of Fame teams (max 5 results)', 'en-GB': 'Search Hall of Fame teams (max 5 results)' },
     options: [
       { type: STRING, name: 'pokemon', description: 'Pokémon que debe estar en el equipo', autocomplete: true },
-      { type: STRING, name: 'regulacion', name_localizations: { 'en-US': 'regulation' }, description: 'Regulación o formato', autocomplete: true },
+      {
+        type: STRING,
+        name: 'regulacion',
+        name_localizations: { 'en-US': 'regulation' },
+        description: 'Regulación o juego entero (M-D, Reg H, VGC 2014…)',
+        description_localizations: { 'en-US': 'Regulation or whole game (M-D, Reg H, VGC 2014…)' },
+        autocomplete: true,
+      },
       { type: STRING, name: 'jugador', name_localizations: { 'en-US': 'player' }, description: 'Nombre (o parte) del jugador' },
       { type: INTEGER, name: 'puesto', name_localizations: { 'en-US': 'placement' }, description: 'Puesto en el torneo', choices: puestoChoices },
     ],

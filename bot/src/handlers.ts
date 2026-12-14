@@ -1,6 +1,9 @@
 import type {
   Equipo,
   EquipoRef,
+  IndiceEspecie,
+  IndiceJugador,
+  IndiceTorneo,
   JugadorDetalle,
   Manifest,
   MetaStats,
@@ -12,7 +15,8 @@ import { toId } from '@pokehall/shared';
 import { DataNotFound, type Loader } from './data';
 
 /** Lenguaje visual del Hall: dorado, título "PokeHall" y pie fijo. */
-export const GOLD = 0xd4a62a;
+/** Color de la casa (vino) para la barra lateral de los embeds. */
+export const COLOR = 0x82213a;
 export const FOOTER = { text: 'PokeHall · Hall de la Fama' };
 const MAX = 5;
 const MEDAL = ['🥇', '🥈', '🥉', '4️⃣', '5️⃣'];
@@ -108,7 +112,7 @@ function linkButton(label: string, url: string) {
 }
 
 function embed(e: Embed): Embed {
-  return { color: GOLD, footer: FOOTER, ...e, title: e.title ? `PokeHall · ${e.title}` : 'PokeHall' };
+  return { color: COLOR, footer: FOOTER, ...e, title: e.title ? `PokeHall · ${e.title}` : 'PokeHall' };
 }
 
 function message(ctx: Ctx, embeds: Embed[], url?: string): MessageData {
@@ -124,6 +128,16 @@ const fmtDate = (iso: string, lang: Lang) =>
 
 const teamUrl = (ctx: Ctx, r: string, id: string) => `${ctx.siteUrl}/equipo/${r}/${id}`;
 
+/** Prefijo de los valores de autocompletado que representan un juego entero ("juego:sv"). */
+const JUEGO_PREFIX = 'juego:';
+
+/** Etiquetas cortas de regulación ("M-D", "Reg H", "VGC 2014") según el manifest. */
+async function regLabeler(ctx: Ctx): Promise<(id: string) => string> {
+  const m = await ctx.load<Manifest>('manifest.json').catch(() => null);
+  const map = new Map(m?.regulaciones.map((r) => [r.id, r.corto]));
+  return (id) => map.get(id) ?? id.toUpperCase();
+}
+
 // ------------------------------------------------------------------ /buscar
 export async function buscar(ctx: Ctx, options: Option[] = []): Promise<MessageData> {
   const t = T[ctx.lang];
@@ -132,16 +146,20 @@ export async function buscar(ctx: Ctx, options: Option[] = []): Promise<MessageD
   const jugador = opt(options, 'jugador') ? toId(String(opt(options, 'jugador'))) : null;
   const puesto = opt(options, 'puesto') ? Number(opt(options, 'puesto')) : null;
 
+  // "regulacion" admite una regulación ("m-d") o un juego entero ("juego:sv").
+  const juego = reg?.startsWith(JUEGO_PREFIX) ? reg.slice(JUEGO_PREFIX.length) : null;
+  const manifest = await ctx.load<Manifest>('manifest.json');
+  const regsJuego = new Set(manifest.regulaciones.filter((r) => r.juego === juego).map((r) => r.id));
+  const label = await regLabeler(ctx);
+
   // Elegimos el índice más pequeño que sirva para la búsqueda.
   let refs: EquipoRef[];
   try {
     if (pokemon) refs = await ctx.load<EquipoRef[]>(`pokemon/${pokemon}.json`);
-    else if (reg) refs = await ctx.load<EquipoRef[]>(`bot/reg/${reg}.json`);
-    else if (jugador) {
-      const manifest = await ctx.load<Manifest>('manifest.json');
-      const lists = await Promise.all(
-        manifest.regulaciones.filter((r) => r.equipos > 0).map((r) => ctx.load<EquipoRef[]>(`bot/reg/${r.id}.json`).catch(() => [])),
-      );
+    else if (reg && !juego) refs = await ctx.load<EquipoRef[]>(`bot/reg/${reg}.json`);
+    else if (jugador || juego) {
+      const regs = manifest.regulaciones.filter((r) => r.equipos > 0 && (!juego || regsJuego.has(r.id)));
+      const lists = await Promise.all(regs.map((r) => ctx.load<EquipoRef[]>(`bot/reg/${r.id}.json`).catch(() => [])));
       refs = lists.flat();
     } else refs = (await ctx.load<Recientes>('recientes.json')).campeones;
   } catch (err) {
@@ -150,13 +168,14 @@ export async function buscar(ctx: Ctx, options: Option[] = []): Promise<MessageD
   }
 
   const matches = refs
-    .filter((r) => (!reg || r.r === reg) && (!puesto || r.p === puesto) && (!jugador || toId(r.j).includes(jugador) || r.jid.includes(jugador)))
+    .filter((r) => (!reg || (juego ? regsJuego.has(r.r) : r.r === reg)) && (!puesto || r.p === puesto) && (!jugador || toId(r.j).includes(jugador) || r.jid.includes(jugador)))
     .sort((a, b) => b.f.localeCompare(a.f) || a.p - b.p);
   if (!matches.length) return notice(ctx, t.sinResultados);
 
   const shown = matches.slice(0, MAX);
   const params = new URLSearchParams();
-  if (reg) params.set('reg', reg);
+  if (juego) params.set('juego', juego);
+  else if (reg) params.set('reg', reg);
   if (pokemon) params.set('pk', pokemon);
   if (jugador) params.set('jugador', String(opt(options, 'jugador')));
   if (puesto) params.set('puesto', String(puesto));
@@ -170,7 +189,7 @@ export async function buscar(ctx: Ctx, options: Option[] = []): Promise<MessageD
         description: t.resultados(shown.length, matches.length),
         fields: shown.map((r) => ({
           name: `${MEDAL[r.p - 1]} ${r.j} — ${r.tn}`.slice(0, 256),
-          value: `${r.e.join(' · ')}\n${fmtDate(r.f, ctx.lang)} · ${r.r.toUpperCase()} · [${t.verWeb}](${teamUrl(ctx, r.r, r.id)})`.slice(0, 1024),
+          value: `${r.e.join(' · ')}\n${fmtDate(r.f, ctx.lang)} · ${label(r.r)} · [${t.verWeb}](${teamUrl(ctx, r.r, r.id)})`.slice(0, 1024),
         })),
       }),
     ],
@@ -189,6 +208,7 @@ export async function equipo(ctx: Ctx, options: Option[] = []): Promise<MessageD
   const t = T[ctx.lang];
   const torneoId = String(opt(options, 'torneo') ?? '');
   const puesto = Number(opt(options, 'puesto') ?? 1);
+  const label = await regLabeler(ctx);
   let detalle: TorneoDetalle;
   try {
     detalle = await ctx.load<TorneoDetalle>(`torneo/${toIdSlug(torneoId)}.json`);
@@ -205,7 +225,7 @@ export async function equipo(ctx: Ctx, options: Option[] = []): Promise<MessageD
       embed({
         title: `${MEDAL[e.puesto - 1]} ${t.puesto[e.puesto - 1]} · ${e.jugador_nombre}`,
         url,
-        author: { name: `${detalle.torneo.nombre} · ${fmtDate(e.fecha, ctx.lang)} · ${e.regulacion.toUpperCase()}` },
+        author: { name: `${detalle.torneo.nombre} · ${fmtDate(e.fecha, ctx.lang)} · ${label(e.regulacion)}` },
         fields: e.pokemon.map((p) => ({ name: `${p.especie}${p.objeto ? ` @ ${p.objeto}` : ''}`.slice(0, 256), value: setLine(p), inline: true })),
       }),
     ],
@@ -224,12 +244,12 @@ function toIdSlug(value: string): string {
 }
 
 // ------------------------------------------------------------------ /jugador
-type BotJugador = [id: string, nombre: string, perfil: 0 | 1, titulos: number, top5: number];
 
 export async function jugador(ctx: Ctx, options: Option[] = []): Promise<MessageData> {
   const t = T[ctx.lang];
   const q = String(opt(options, 'nombre') ?? '');
-  const list = await ctx.load<BotJugador[]>('bot/jugadores.json');
+  const label = await regLabeler(ctx);
+  const list = await ctx.load<IndiceJugador[]>('bot/jugadores.json');
   const qid = toId(q);
   const found = list.find((j) => j[0] === q || j[0] === qid) ?? list.find((j) => toId(j[1]) === qid) ?? list.find((j) => toId(j[1]).includes(qid));
   if (!found || !qid) return notice(ctx, t.jugadorNoEncontrado);
@@ -248,7 +268,7 @@ export async function jugador(ctx: Ctx, options: Option[] = []): Promise<Message
       name: t.mejores,
       value: d.equipos
         .slice(0, MAX)
-        .map((e) => `${MEDAL[e.puesto - 1]} [${fmtDate(e.fecha, ctx.lang)} · ${e.regulacion.toUpperCase()}](${teamUrl(ctx, e.regulacion, e.id)})`)
+        .map((e) => `${MEDAL[e.puesto - 1]} [${fmtDate(e.fecha, ctx.lang)} · ${label(e.regulacion)}](${teamUrl(ctx, e.regulacion, e.id)})`)
         .join('\n')
         .slice(0, 1024),
     },
@@ -272,7 +292,8 @@ export async function meta(ctx: Ctx, options: Option[] = []): Promise<MessageDat
     if (err instanceof DataNotFound) return notice(ctx, t.sinResultados);
     throw err;
   }
-  const nombre = manifest.regulaciones.find((r) => r.id === reg)?.nombre ?? reg;
+  const info = manifest.regulaciones.find((r) => r.id === reg);
+  const nombre = info ? (ctx.lang === 'en' ? info.nombre_en : info.nombre) : reg;
   const url = `${ctx.siteUrl}/meta/${reg}`;
   const lines = stats.especies.slice(0, 12).map((s, i) => {
     const bar = '█'.repeat(Math.max(1, Math.round(s.pct / 10))).padEnd(10, '░');
@@ -302,8 +323,6 @@ export async function estado(ctx: Ctx): Promise<MessageData> {
 }
 
 // ------------------------------------------------------------------ Autocompletado
-type BotTorneo = [id: string, nombre: string, fecha: string, reg: string, jugadores: number];
-type BotEspecie = [id: string, nombre: string, usos: number];
 
 function rankMatches<T>(items: T[], label: (x: T) => string, q: string): T[] {
   const id = toId(q);
@@ -325,24 +344,35 @@ export async function autocomplete(ctx: Ctx, command: string, options: Option[] 
   const q = String(focused.value ?? '');
   switch (focused.name) {
     case 'pokemon': {
-      const list = await ctx.load<BotEspecie[]>('bot/especies.json');
+      const list = await ctx.load<IndiceEspecie[]>('bot/especies.json');
       return rankMatches(list, (x) => x[1], q).map((x) => ({ name: `${x[1]} (${x[2]})`, value: x[0] }));
     }
     case 'regulacion': {
       const m = await ctx.load<Manifest>('manifest.json');
-      return rankMatches(
-        m.regulaciones.filter((r) => r.equipos > 0),
-        (r) => `${r.nombre} ${r.corto} ${r.id}`,
-        q,
-      ).map((r) => ({ name: `${r.nombre} · ${r.juego}`.slice(0, 100), value: r.id }));
+      const en = ctx.lang === 'en';
+      const juegos = new Map(m.juegos.map((j) => [j.id, en ? j.nombre_en : j.nombre]));
+      // Regulaciones etiquetadas con su juego; en /buscar también se ofrece el juego entero.
+      const items = [
+        ...(command === 'buscar'
+          ? m.juegos.map((j) => ({ label: `${juegos.get(j.id)} (${en ? 'all' : 'todas'})`, search: `${j.nombre} ${j.nombre_en} ${j.corto}`, value: `${JUEGO_PREFIX}${j.id}` }))
+          : []),
+        ...m.regulaciones
+          .filter((r) => r.equipos > 0)
+          .map((r) => ({
+            label: `${en ? r.nombre_en : r.nombre} · ${juegos.get(r.juego) ?? r.juego}`,
+            search: `${r.nombre} ${r.nombre_en} ${r.corto} ${r.id} ${juegos.get(r.juego) ?? ''}`,
+            value: r.id,
+          })),
+      ];
+      return rankMatches(items, (x) => x.search, q).map((x) => ({ name: x.label.slice(0, 100), value: x.value }));
     }
     case 'torneo': {
-      const list = await ctx.load<BotTorneo[]>('bot/torneos.json');
+      const list = await ctx.load<IndiceTorneo[]>('bot/torneos.json');
       return rankMatches(list, (x) => x[1], q).map((x) => ({ name: `${x[1]} · ${x[2]}`.slice(0, 100), value: x[0] }));
     }
     case 'nombre':
     case 'jugador': {
-      const list = await ctx.load<BotJugador[]>('bot/jugadores.json');
+      const list = await ctx.load<IndiceJugador[]>('bot/jugadores.json');
       return rankMatches(list, (x) => x[1], q).map((x) => ({ name: x[1].slice(0, 100), value: command === 'jugador' ? x[0] : x[1] }));
     }
     default:

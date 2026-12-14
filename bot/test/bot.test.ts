@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { EquipoRef, Manifest, TorneoDetalle } from '@pokehall/shared';
 import { COMMANDS } from '../src/commands';
 import { createLoader, clearMemoryCache, DataNotFound } from '../src/data';
-import { autocomplete, buscar, equipo, estado, GOLD, jugador, langFromLocale, type Ctx } from '../src/handlers';
+import { autocomplete, buscar, equipo, estado, COLOR, jugador, langFromLocale, type Ctx } from '../src/handlers';
 import worker, { siteFromData } from '../src/index';
 import { verifyDiscordRequest } from '../src/verify';
 
@@ -21,12 +21,22 @@ const ref = (over: Partial<EquipoRef>): EquipoRef => ({
 });
 
 const DATA: Record<string, unknown> = {
-  'manifest.json': { regulaciones: [{ id: 'm-c', nombre: 'Regulación M-C', corto: 'M-C', juego: 'Champions', equipos: 3, actual: true }] } as unknown as Manifest,
+  'manifest.json': {
+    juegos: [
+      { id: 'champions', nombre: 'Pokémon Champions', nombre_en: 'Pokémon Champions', corto: 'Champions', equipos: 3 },
+      { id: 'sv', nombre: 'Pokémon Escarlata y Púrpura', nombre_en: 'Pokémon Scarlet & Violet', corto: 'Escarlata y Púrpura', equipos: 1 },
+    ],
+    regulaciones: [
+      { id: 'm-c', nombre: 'Regulación M-C', nombre_en: 'Regulation M-C', corto: 'M-C', juego: 'champions', equipos: 3, actual: true },
+      { id: 'sv-h', nombre: 'Regulación H', nombre_en: 'Regulation H', corto: 'Reg H', juego: 'sv', equipos: 1 },
+    ],
+  } as unknown as Manifest,
+  'bot/reg/sv-h.json': [ref({ id: 'h1', r: 'sv-h', j: 'Dana Hache', jid: 'danahache', f: '2024-05-01' })],
   'bot/reg/m-c.json': [ref({ id: 'a1' }), ref({ id: 'a2', p: 2, j: 'Bruno', jid: 'bruno', f: '2026-11-02' }), ref({ id: 'a3', p: 1, j: 'Carla', jid: 'carla', f: '2026-10-01', e: ['Gholdengo'] })],
   'pokemon/incineroar.json': [ref({ id: 'a1' }), ref({ id: 'a2', p: 2, j: 'Bruno', jid: 'bruno', f: '2026-11-02' })],
   'recientes.json': { campeones: [ref({ id: 'a1' })], torneos: [] },
   'bot/especies.json': [['incineroar', 'Incineroar', 20], ['rillaboom', 'Rillaboom', 15], ['gholdengo', 'Gholdengo', 3]],
-  'bot/jugadores.json': [['anacampeona', 'Ana Campeona', 1, 3, 5], ['leojunior', 'Leo Junior', 0, 1, 1]],
+  'bot/jugadores.json': [['anacampeona', 'Ana Campeona', 1, 3, 5, 'AR'], ['leojunior', 'Leo Junior', 0, 1, 1, null]],
   'bot/torneos.json': [['regional', 'Regional', '2026-11-01', 'm-c', 512]],
   'torneo/regional.json': {
     torneo: { nombre: 'Regional' },
@@ -84,7 +94,7 @@ describe('comandos', () => {
     const r = await buscar(ctx, [{ name: 'pokemon', value: 'Incineroar' }, { name: 'puesto', value: 2 }]);
     expect(r.embeds[0]!.fields).toHaveLength(1);
     expect(r.embeds[0]!.fields![0]!.name).toContain('Bruno');
-    expect(r.embeds[0]!.color).toBe(GOLD);
+    expect(r.embeds[0]!.color).toBe(COLOR);
     expect(r.embeds[0]!.title).toMatch(/^PokeHall/);
     expect(r.embeds[0]!.footer!.text).toBe('PokeHall · Hall de la Fama');
     expect(JSON.stringify(r.components)).toContain('https://pokehall.pages.dev/buscar?pk=incineroar&puesto=2');
@@ -141,5 +151,22 @@ describe('cargador de datos', () => {
     await l('ok.json');
     expect(fetchMock).toHaveBeenCalledTimes(1);
     await expect(l('falta.json')).rejects.toBeInstanceOf(DataNotFound);
+  });
+});
+
+describe('juegos y regulaciones', () => {
+  it('el autocompletado etiqueta cada regulación con su juego y ofrece juegos enteros en /buscar', async () => {
+    const opts = (q: string) => [{ name: 'regulacion', value: q, focused: true }];
+    const enBuscar = await autocomplete(ctx, 'buscar', opts('escarlata'));
+    expect(enBuscar[0]).toEqual({ name: 'Pokémon Escarlata y Púrpura (todas)', value: 'juego:sv' });
+    expect(enBuscar.map((c) => c.value)).toContain('sv-h');
+    const enMeta = await autocomplete({ ...ctx, lang: 'en' }, 'meta', opts('reg h'));
+    expect(enMeta).toEqual([{ name: 'Regulation H · Pokémon Scarlet & Violet', value: 'sv-h' }]);
+  });
+  it('/buscar con un juego entero junta todas sus regulaciones', async () => {
+    const r = await buscar(ctx, [{ name: 'regulacion', value: 'juego:sv' }]);
+    expect(r.embeds![0]!.fields!.map((f) => f.name)).toEqual([expect.stringContaining('Dana Hache')]);
+    expect(r.embeds![0]!.fields![0]!.value).toContain('Reg H');
+    expect(r.embeds![0]!.url).toContain('juego=sv');
   });
 });
