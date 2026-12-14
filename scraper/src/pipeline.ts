@@ -24,6 +24,8 @@ import { syncSprites, SPRITES_CREDITS } from './sprites';
 import { sendAlert } from './alerts';
 import { loadPlayers } from './adapters/players';
 import { runGoogleSheet } from './adapters/google-sheets-csv';
+import { runLimitless } from './adapters/limitless';
+import { runPokepaste } from './adapters/pokepaste';
 import type { AdapterContext, AdapterResult } from './adapters/types';
 
 export interface PipelineOptions {
@@ -53,6 +55,8 @@ type Runner = (fuente: Fuente, ctx: AdapterContext) => Promise<AdapterResult>;
 /** Registro de adaptadores por tipo. Añadir una fuente nueva = añadir aquí su función. */
 export const ADAPTERS: Partial<Record<Fuente['tipo'], Runner>> = {
   'google-sheets-csv': (f, ctx) => runGoogleSheet(f as Extract<Fuente, { tipo: 'google-sheets-csv' }>, ctx),
+  limitless: (f, ctx) => runLimitless(f as Extract<Fuente, { tipo: 'limitless' }>, ctx, ctx.now),
+  pokepaste: (f, ctx) => runPokepaste(f as Extract<Fuente, { tipo: 'pokepaste' }>, ctx),
 };
 
 /** Orden de ejecución: primero las fuentes primarias, al final los enriquecedores (PokéPaste). */
@@ -152,6 +156,8 @@ export async function runPipeline(opts: PipelineOptions) {
         log: flog,
         state,
         env,
+        cacheDir: join(opts.dataDir, 'cache'),
+        now,
         candidatosPrevios: [...stores.values()].flatMap((s) => s.candidatos),
       };
       const result = await runner(fuente, ctx);

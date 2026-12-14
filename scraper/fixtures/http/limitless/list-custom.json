@@ -1,0 +1,5 @@
+[
+  { "game": "VGC", "name": "✨ Copa Fixture #3 | Reg M-C ✨", "date": "2026-11-20T15:00:00.000Z", "format": "CUSTOM", "id": "lt003", "players": 128, "organizerId": 3 },
+  { "game": "VGC", "name": "Liga sin regulación", "date": "2026-11-21T15:00:00.000Z", "format": "CUSTOM", "id": "lt004", "players": 200, "organizerId": 4 },
+  { "game": "VGC", "name": "En curso Reg M-C", "date": "2026-12-12T15:00:00.000Z", "format": "CUSTOM", "id": "lt005", "players": 90, "organizerId": 4 }
+]

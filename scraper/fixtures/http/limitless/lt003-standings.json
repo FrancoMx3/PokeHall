@@ -1,0 +1,94 @@
+[
+ {
+  "name": "Zoe Custom",
+  "player": "zoecustom",
+  "country": "US",
+  "placing": 1,
+  "decklist": [
+   {
+    "id": "incineroar",
+    "name": "Incineroar",
+    "item": "Safety Goggles",
+    "ability": "Intimidate",
+    "attacks": [
+     "Fake Out",
+     "Parting Shot",
+     "Flare Blitz",
+     "Knock Off"
+    ],
+    "nature": "Careful",
+    "tera": null
+   },
+   {
+    "id": "rillaboom",
+    "name": "Rillaboom",
+    "item": "Assault Vest",
+    "ability": "Grassy Surge",
+    "attacks": [
+     "Fake Out",
+     "Grassy Glide",
+     "Wood Hammer",
+     "U-turn"
+    ],
+    "nature": "Adamant",
+    "tera": null
+   },
+   {
+    "id": "fluttermane",
+    "name": "Flutter Mane",
+    "item": "Booster Energy",
+    "ability": "Protosynthesis",
+    "attacks": [
+     "Moonblast",
+     "Shadow Ball",
+     "Icy Wind",
+     "Protect"
+    ],
+    "nature": "Timid",
+    "tera": null
+   },
+   {
+    "id": "urshifu-rapid-strike",
+    "name": "Urshifu",
+    "item": "Focus Sash",
+    "ability": "Unseen Fist",
+    "attacks": [
+     "Surging Strikes",
+     "Close Combat",
+     "Aqua Jet",
+     "Detect"
+    ],
+    "nature": "Jolly",
+    "tera": null
+   },
+   {
+    "id": "amoonguss",
+    "name": "Amoonguss",
+    "item": "Rocky Helmet",
+    "ability": "Regenerator",
+    "attacks": [
+     "Spore",
+     "Rage Powder",
+     "Pollen Puff",
+     "Protect"
+    ],
+    "nature": "Relaxed",
+    "tera": null
+   },
+   {
+    "id": "whimsicott",
+    "name": "Whimsicott",
+    "item": "Focus Sash",
+    "ability": "Prankster",
+    "attacks": [
+     "Tailwind",
+     "Moonblast",
+     "Encore",
+     "Protect"
+    ],
+    "nature": "Timid",
+    "tera": null
+   }
+  ]
+ }
+]

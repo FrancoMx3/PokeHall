@@ -1,0 +1,94 @@
+{
+  "$comentario": "Fuentes de PRUEBA con todos los adaptadores (VGCPastes + Limitless + PokéPaste), sin red.",
+  "userAgent": "PokeHall/1.0 (+https://github.com/FrancoMx3/PokeHall)",
+  "pausaMs": 0,
+  "maxPuesto": 5,
+  "excluirTorneos": [
+    "video",
+    "ladder",
+    "season",
+    "-"
+  ],
+  "prioridad": {
+    "default": [
+      "limitless",
+      "pokepaste",
+      "vgcpastes",
+      "sheets"
+    ],
+    "sets": [
+      "pokepaste",
+      "limitless",
+      "vgcpastes",
+      "sheets"
+    ],
+    "fecha": [
+      "limitless",
+      "sheets",
+      "vgcpastes"
+    ],
+    "jugadores": [
+      "limitless",
+      "sheets"
+    ],
+    "jugador_nombre": [
+      "vgcpastes",
+      "sheets",
+      "limitless"
+    ],
+    "pais": [
+      "limitless",
+      "sheets",
+      "vgcpastes"
+    ],
+    "torneo_nombre": [
+      "vgcpastes",
+      "sheets",
+      "limitless"
+    ]
+  },
+  "fuentes": [
+    {
+      "id": "vgcpastes-m-c",
+      "grupo": "vgcpastes",
+      "tipo": "google-sheets-csv",
+      "activa": true,
+      "nombre": "VGCPastes (fixture)",
+      "preset": "vgcpastes",
+      "url": "https://docs.google.com/spreadsheets/d/FIXTURE_VGCPASTES/edit#gid=1",
+      "formato": "vgc",
+      "regulacion": "m-c"
+    },
+    {
+      "id": "limitless",
+      "grupo": "limitless",
+      "tipo": "limitless",
+      "activa": true,
+      "nombre": "Limitless (fixture)",
+      "baseUrl": "https://play.limitlesstcg.com/api",
+      "juego": "VGC",
+      "formatos": [
+        "M-D",
+        "M-C"
+      ],
+      "incluirCustom": true,
+      "minJugadores": 64,
+      "desde": "2026-01-01",
+      "maxTorneosPorEjecucion": 60,
+      "paginaTam": 100,
+      "maxPaginas": 3
+    },
+    {
+      "id": "pokepaste",
+      "grupo": "pokepaste",
+      "tipo": "pokepaste",
+      "activa": true,
+      "nombre": "PokéPaste (fixture)",
+      "maxPorEjecucion": 50
+    }
+  ],
+  "jugadores": {
+    "url": null,
+    "archivoLocal": "scraper/fixtures/jugadores.csv"
+  }
+}

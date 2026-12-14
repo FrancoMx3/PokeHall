@@ -1,0 +1,378 @@
+[
+ {
+  "name": "Bruno Plata",
+  "player": "brunoplata",
+  "country": "AR",
+  "placing": 2,
+  "decklist": [
+   {
+    "id": "incineroar",
+    "name": "Incineroar",
+    "item": "Safety Goggles",
+    "ability": "Intimidate",
+    "attacks": [
+     "Fake Out",
+     "Parting Shot",
+     "Flare Blitz",
+     "Knock Off"
+    ],
+    "nature": "Careful",
+    "tera": null
+   },
+   {
+    "id": "rillaboom",
+    "name": "Rillaboom",
+    "item": "Assault Vest",
+    "ability": "Grassy Surge",
+    "attacks": [
+     "Fake Out",
+     "Grassy Glide",
+     "Wood Hammer",
+     "U-turn"
+    ],
+    "nature": "Adamant",
+    "tera": null
+   },
+   {
+    "id": "fluttermane",
+    "name": "Flutter Mane",
+    "item": "Booster Energy",
+    "ability": "Protosynthesis",
+    "attacks": [
+     "Moonblast",
+     "Shadow Ball",
+     "Icy Wind",
+     "Protect"
+    ],
+    "nature": "Timid",
+    "tera": null
+   },
+   {
+    "id": "urshifu-rapid-strike",
+    "name": "Urshifu",
+    "item": "Focus Sash",
+    "ability": "Unseen Fist",
+    "attacks": [
+     "Surging Strikes",
+     "Close Combat",
+     "Aqua Jet",
+     "Detect"
+    ],
+    "nature": "Jolly",
+    "tera": null
+   },
+   {
+    "id": "amoonguss",
+    "name": "Amoonguss",
+    "item": "Rocky Helmet",
+    "ability": "Regenerator",
+    "attacks": [
+     "Spore",
+     "Rage Powder",
+     "Pollen Puff",
+     "Protect"
+    ],
+    "nature": "Relaxed",
+    "tera": null
+   },
+   {
+    "id": "tornadus",
+    "name": "Tornadus",
+    "item": "Covert Cloak",
+    "ability": "Prankster",
+    "attacks": [
+     "Tailwind",
+     "Bleakwind Storm",
+     "Rain Dance",
+     "Protect"
+    ],
+    "nature": "Timid",
+    "tera": null
+   }
+  ]
+ },
+ {
+  "name": "Ana Campeona",
+  "player": "anacampeona",
+  "country": "es",
+  "placing": 1,
+  "decklist": [
+   {
+    "id": "charizard",
+    "name": "Charizard",
+    "item": "Charizardite Y",
+    "ability": "Blaze",
+    "attacks": [
+     "Heat Wave",
+     "Solar Beam",
+     "Weather Ball",
+     "Protect"
+    ],
+    "nature": "Modest",
+    "tera": null
+   },
+   {
+    "id": "kingambit",
+    "name": "Kingambit",
+    "item": "Black Glasses",
+    "ability": "Defiant",
+    "attacks": [
+     "Kowtow Cleave",
+     "Sucker Punch",
+     "Iron Head",
+     "Protect"
+    ],
+    "nature": "Adamant",
+    "tera": null
+   },
+   {
+    "id": "garchomp",
+    "name": "Garchomp",
+    "item": "Life Orb",
+    "ability": "Rough Skin",
+    "attacks": [
+     "Earthquake",
+     "Dragon Claw",
+     "Rock Slide",
+     "Protect"
+    ],
+    "nature": "Jolly",
+    "tera": null
+   },
+   {
+    "id": "whimsicott",
+    "name": "Whimsicott",
+    "item": "Focus Sash",
+    "ability": "Prankster",
+    "attacks": [
+     "Tailwind",
+     "Moonblast",
+     "Encore",
+     "Protect"
+    ],
+    "nature": "Timid",
+    "tera": null
+   },
+   {
+    "id": "sneasler",
+    "name": "Sneasler",
+    "item": "White Herb",
+    "ability": "Unburden",
+    "attacks": [
+     "Dire Claw",
+     "Close Combat",
+     "Fake Out",
+     "Protect"
+    ],
+    "nature": "Jolly",
+    "tera": null
+   },
+   {
+    "id": "basculegion",
+    "name": "Basculegion",
+    "item": "Choice Scarf",
+    "ability": "Adaptability",
+    "attacks": [
+     "Wave Crash",
+     "Last Respects",
+     "Aqua Jet",
+     "Flip Turn"
+    ],
+    "nature": "Adamant",
+    "tera": null
+   }
+  ]
+ },
+ {
+  "name": "Sin Lista",
+  "player": "sinlista",
+  "country": "MX",
+  "placing": 3,
+  "decklist": null
+ },
+ {
+  "name": "Octavo",
+  "player": "octavo",
+  "country": "CL",
+  "placing": 8,
+  "decklist": [
+   {
+    "id": "charizard",
+    "name": "Charizard",
+    "item": "Charizardite Y",
+    "ability": "Blaze",
+    "attacks": [
+     "Heat Wave",
+     "Solar Beam",
+     "Weather Ball",
+     "Protect"
+    ],
+    "nature": "Modest",
+    "tera": null
+   },
+   {
+    "id": "kingambit",
+    "name": "Kingambit",
+    "item": "Black Glasses",
+    "ability": "Defiant",
+    "attacks": [
+     "Kowtow Cleave",
+     "Sucker Punch",
+     "Iron Head",
+     "Protect"
+    ],
+    "nature": "Adamant",
+    "tera": null
+   },
+   {
+    "id": "garchomp",
+    "name": "Garchomp",
+    "item": "Life Orb",
+    "ability": "Rough Skin",
+    "attacks": [
+     "Earthquake",
+     "Dragon Claw",
+     "Rock Slide",
+     "Protect"
+    ],
+    "nature": "Jolly",
+    "tera": null
+   },
+   {
+    "id": "whimsicott",
+    "name": "Whimsicott",
+    "item": "Focus Sash",
+    "ability": "Prankster",
+    "attacks": [
+     "Tailwind",
+     "Moonblast",
+     "Encore",
+     "Protect"
+    ],
+    "nature": "Timid",
+    "tera": null
+   },
+   {
+    "id": "sneasler",
+    "name": "Sneasler",
+    "item": "White Herb",
+    "ability": "Unburden",
+    "attacks": [
+     "Dire Claw",
+     "Close Combat",
+     "Fake Out",
+     "Protect"
+    ],
+    "nature": "Jolly",
+    "tera": null
+   },
+   {
+    "id": "basculegion",
+    "name": "Basculegion",
+    "item": "Choice Scarf",
+    "ability": "Adaptability",
+    "attacks": [
+     "Wave Crash",
+     "Last Respects",
+     "Aqua Jet",
+     "Flip Turn"
+    ],
+    "nature": "Adamant",
+    "tera": null
+   }
+  ]
+ },
+ {
+  "name": "Dropeado",
+  "player": "drop",
+  "country": null,
+  "placing": null,
+  "decklist": [
+   {
+    "id": "charizard",
+    "name": "Charizard",
+    "item": "Charizardite Y",
+    "ability": "Blaze",
+    "attacks": [
+     "Heat Wave",
+     "Solar Beam",
+     "Weather Ball",
+     "Protect"
+    ],
+    "nature": "Modest",
+    "tera": null
+   },
+   {
+    "id": "kingambit",
+    "name": "Kingambit",
+    "item": "Black Glasses",
+    "ability": "Defiant",
+    "attacks": [
+     "Kowtow Cleave",
+     "Sucker Punch",
+     "Iron Head",
+     "Protect"
+    ],
+    "nature": "Adamant",
+    "tera": null
+   },
+   {
+    "id": "garchomp",
+    "name": "Garchomp",
+    "item": "Life Orb",
+    "ability": "Rough Skin",
+    "attacks": [
+     "Earthquake",
+     "Dragon Claw",
+     "Rock Slide",
+     "Protect"
+    ],
+    "nature": "Jolly",
+    "tera": null
+   },
+   {
+    "id": "whimsicott",
+    "name": "Whimsicott",
+    "item": "Focus Sash",
+    "ability": "Prankster",
+    "attacks": [
+     "Tailwind",
+     "Moonblast",
+     "Encore",
+     "Protect"
+    ],
+    "nature": "Timid",
+    "tera": null
+   },
+   {
+    "id": "sneasler",
+    "name": "Sneasler",
+    "item": "White Herb",
+    "ability": "Unburden",
+    "attacks": [
+     "Dire Claw",
+     "Close Combat",
+     "Fake Out",
+     "Protect"
+    ],
+    "nature": "Jolly",
+    "tera": null
+   },
+   {
+    "id": "basculegion",
+    "name": "Basculegion",
+    "item": "Choice Scarf",
+    "ability": "Adaptability",
+    "attacks": [
+     "Wave Crash",
+     "Last Respects",
+     "Aqua Jet",
+     "Flip Turn"
+    ],
+    "nature": "Adamant",
+    "tera": null
+   }
+  ],
+  "drop": 3
+ }
+]

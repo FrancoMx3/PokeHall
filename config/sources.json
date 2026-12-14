@@ -71,7 +71,7 @@
       "incluirCustom": true,
       "minJugadores": 64,
       "desde": "2024-01-01",
-      "maxTorneosPorEjecucion": 60,
+      "maxTorneosPorEjecucion": 150,
       "paginaTam": 100,
       "maxPaginas": 30
     },

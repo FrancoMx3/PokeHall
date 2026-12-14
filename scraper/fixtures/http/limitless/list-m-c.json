@@ -1,0 +1,4 @@
+[
+  { "game": "VGC", "name": "Fixture Regional 2026 | Reg M-C 🏆", "date": "2026-11-15T09:00:00.000Z", "format": "M-C", "id": "lt001", "players": 512, "organizerId": 1 },
+  { "game": "VGC", "name": "Torneo pequeño", "date": "2026-11-10T09:00:00.000Z", "format": "M-C", "id": "lt002", "players": 16, "organizerId": 2 }
+]

@@ -11,6 +11,10 @@ export interface AdapterContext {
   log: Logger;
   state: State;
   env: Record<string, string | undefined>;
+  /** Carpeta de caché persistente (data/cache). */
+  cacheDir: string;
+  /** Instante de la ejecución (inyectable en tests). */
+  now: Date;
   /** Candidatos válidos ya obtenidos por las fuentes que corrieron antes (para enriquecer). */
   candidatosPrevios: CandidatoEquipo[];
 }

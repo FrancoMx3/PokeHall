@@ -1,0 +1,96 @@
+import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { EquipoSchema, type Status } from '@pokehall/shared';
+import { loadConfig } from '../src/config';
+import { pasteId } from '../src/adapters/pokepaste';
+import { regulationForTournament } from '../src/adapters/limitless';
+import { loadFixtureRoutes, runPipeline } from '../src/pipeline';
+import type { State } from '../src/state';
+
+const root = resolve(__dirname, '..', '..');
+let out: string;
+let result: Awaited<ReturnType<typeof runPipeline>>;
+
+async function run() {
+  return runPipeline({
+    rootDir: root,
+    configDir: join(root, 'config'),
+    sourcesFile: '../scraper/fixtures/sources-completo.json',
+    dataDir: join(out, 'data'),
+    publicDataDir: join(out, 'public', 'data'),
+    spritesDir: join(out, 'public', 'sprites'),
+    fixtures: await loadFixtureRoutes(join(root, 'scraper', 'fixtures', 'http')),
+    downloadSprites: false,
+    env: {},
+    silent: true,
+    now: () => new Date('2026-12-13T12:00:00Z'),
+  });
+}
+const readOut = async <T>(rel: string): Promise<T> => JSON.parse(await readFile(join(out, rel), 'utf8')) as T;
+
+beforeAll(async () => {
+  out = await mkdtemp(join(tmpdir(), 'pokehall-adapters-'));
+  result = await run();
+});
+afterAll(async () => {
+  await rm(out, { recursive: true, force: true });
+});
+
+describe('Limitless + PokéPaste con fixtures', () => {
+  it('fusiona el mismo equipo de VGCPastes, Limitless y PokéPaste en un solo registro', () => {
+    const ana = result.equipos.find((e) => e.jugador_id === 'anacampeona' && e.puesto === 1 && e.division === 'masters')!;
+    expect(EquipoSchema.safeParse(ana).success).toBe(true);
+    expect(ana.fuentes.map((f) => f.fuente).sort()).toEqual(['limitless', 'pokepaste', 'vgcpastes']);
+    expect(ana.torneo_id).toBe('fixture-regional-2026');
+    // Sets del paste (prioridad "sets"): EVs de Champions y movimientos.
+    const zard = ana.pokemon.find((p) => p.especie_id === 'charizard')!;
+    expect(zard.especie).toBe('Charizard-Mega-Y');
+    expect(zard.evs).toEqual({ hp: 2, spa: 32, spe: 32 });
+    expect(zard.movimientos).toEqual(['Heat Wave', 'Solar Beam', 'Weather Ball', 'Protect']);
+    expect(ana.pais).toBe('ES');
+    expect(result.torneos.find((t) => t.id === 'fixture-regional-2026')!.jugadores).toBe(512);
+  });
+
+  it('completa con Limitless los sets del equipo que solo trae especies y objetos', () => {
+    const bruno = result.equipos.find((e) => e.jugador_id === 'brunoplata')!;
+    expect(bruno.fuentes.map((f) => f.fuente).sort()).toEqual(['limitless', 'vgcpastes']);
+    expect(bruno.pokemon.find((p) => p.especie_id === 'incineroar')!.movimientos).toContain('Parting Shot');
+    expect(bruno.pokemon.find((p) => p.especie_id === 'urshifurapidstrike')!.especie).toBe('Urshifu-Rapid-Strike');
+  });
+
+  it('detecta la regulación de torneos CUSTOM por su nombre y descarta lo que no aplica', async () => {
+    const zoe = result.equipos.find((e) => e.jugador_id === 'zoecustom')!;
+    expect(zoe.regulacion).toBe('m-c');
+    expect(result.equipos.some((e) => e.jugador_id === 'octavo' || e.jugador_id === 'drop' || e.jugador_id === 'sinlista')).toBe(false);
+    const state = await readOut<State>('data/state.json');
+    const procesados = Object.keys(state.fuentes.limitless!.procesados).sort();
+    // lt002 es pequeño (no se mira), lt004 no tiene regulación, lt005 sigue en curso (se reintenta).
+    expect(procesados).toEqual(['lt001', 'lt003', 'lt004']);
+  });
+
+  it('informa del acceso público sin clave y es idempotente', async () => {
+    const status = await readOut<Status>('public/data/status.json');
+    const lim = status.fuentes.find((f) => f.fuente === 'limitless')!;
+    expect(lim.ok).toBe(true);
+    expect(lim.avisos.join(' ')).toMatch(/acceso público/);
+    const again = await run();
+    expect(again.equipos).toEqual(result.equipos);
+  });
+});
+
+describe('utilidades de adaptadores', () => {
+  it('extrae el id de un enlace de PokéPaste', () => {
+    expect(pasteId('https://pokepast.es/1a2b3c4d5e6f7a8b')).toBe('1a2b3c4d5e6f7a8b');
+    expect(pasteId('https://pokepast.es/1A2B3C4D5E6F7A8B/raw')).toBe('1a2b3c4d5e6f7a8b');
+    expect(pasteId('https://example.com/x')).toBeNull();
+    expect(pasteId(null)).toBeNull();
+  });
+  it('asigna regulación por código de Limitless o por nombre', async () => {
+    const config = await loadConfig(join(root, 'config'));
+    expect(regulationForTournament({ format: 'SVH', name: 'x' }, config)?.id).toBe('sv-h');
+    expect(regulationForTournament({ format: 'CUSTOM', name: "King's Gambit #14 | Reg M-D | Shiny" }, config)?.id).toBe('m-d');
+    expect(regulationForTournament({ format: 'CUSTOM', name: 'Liga libre' }, config)).toBeNull();
+  });
+});
