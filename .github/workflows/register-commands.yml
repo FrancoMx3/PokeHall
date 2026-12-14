@@ -1,0 +1,30 @@
+name: Registrar comandos de Discord
+
+on:
+  workflow_dispatch:
+    inputs:
+      guild_id:
+        description: 'Id de un servidor para registrarlos solo ahí (instantáneo). Vacío = global (hasta 1 h).'
+        required: false
+        default: ''
+
+jobs:
+  register:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+
+      - name: Registrar slash commands
+        run: npm run register -w bot
+        env:
+          DISCORD_APPLICATION_ID: ${{ secrets.DISCORD_APPLICATION_ID }}
+          DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
+          DISCORD_GUILD_ID: ${{ inputs.guild_id }}
