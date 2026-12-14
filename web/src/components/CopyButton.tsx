@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { IconCheck, IconCopy } from './Icons';
 
 /** Copia texto al portapapeles con confirmación visible y anunciada a lectores de pantalla. */
-export function CopyButton({ text, label, done, gold = false, small = false }: { text: string; label: string; done: string; gold?: boolean; small?: boolean }) {
+export function CopyButton({ text, label, done, primary = false, small = false }: { text: string; label: string; done: string; primary?: boolean; small?: boolean }) {
   const [copied, setCopied] = useState(false);
   async function copy() {
     try {
@@ -20,7 +20,7 @@ export function CopyButton({ text, label, done, gold = false, small = false }: {
     setTimeout(() => setCopied(false), 1800);
   }
   return (
-    <button type="button" onClick={copy} className={`btn ${gold ? 'btn-gold' : 'btn-ghost'} ${small ? '!px-2.5 !py-1.5 text-xs' : ''}`}>
+    <button type="button" onClick={copy} className={`btn ${primary ? 'btn-primary' : 'btn-ghost'} ${small ? '!px-2.5 !py-1.5 text-xs' : ''}`}>
       {copied ? <IconCheck size={16} /> : <IconCopy size={16} />}
       <span aria-live="polite">{copied ? done : label}</span>
     </button>

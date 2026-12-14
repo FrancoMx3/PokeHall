@@ -3,6 +3,7 @@ import { exportShowdownSet, STAT_KEYS } from '@pokehall/shared';
 import { motion } from 'framer-motion';
 import { useI18n } from '../i18n';
 import { moveInfo, typeColor, typesOf, useDex } from '../lib/dex';
+import { EASE } from '../lib/motion';
 import { CopyButton } from './CopyButton';
 import { IconClose } from './Icons';
 import { Sprite } from './Sprite';
@@ -29,8 +30,8 @@ export function SetPanel({ set, onClose }: { set: PokemonSet; onClose?: () => vo
       initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -8 }}
-      transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-      className="marble relative mx-auto max-w-4xl overflow-hidden rounded-3xl"
+      transition={{ duration: 0.35, ease: EASE }}
+      className="panel relative mx-auto max-w-4xl overflow-hidden rounded-3xl"
       aria-labelledby="set-titulo"
     >
       <div aria-hidden className="absolute inset-x-0 top-0 h-1" style={{ background: `linear-gradient(90deg, ${accent}, var(--accent), ${typeColor(types[1] ?? types[0])})` }} />
@@ -115,7 +116,7 @@ export function SetPanel({ set, onClose }: { set: PokemonSet; onClose?: () => vo
 function Field({ label, value }: { label: string; value: React.ReactNode }) {
   const { t } = useI18n();
   return (
-    <div className="rounded-xl bg-[rgb(212_166_42/0.05)] px-3 py-2">
+    <div className="rounded-xl bg-[var(--hover)] px-3 py-2">
       <dt className="label !mb-1">{label}</dt>
       <dd className="text-sm font-semibold">{value || <span className="text-[var(--text-faint)]">{t('set.sinDato')}</span>}</dd>
     </div>
@@ -132,12 +133,12 @@ function StatBars({ title, stats, max, labels, muted = false }: { title: string;
           return (
             <li key={k} className="grid grid-cols-[72px_1fr_32px] items-center gap-2 text-xs">
               <span className="text-[var(--text-muted)]">{labels[k]}</span>
-              <span className="h-2 overflow-hidden rounded-full bg-[rgb(255_255_255/0.06)]">
+              <span className="h-2 overflow-hidden rounded-full bg-[var(--surface-sunken)]">
                 <motion.span
-                  className={`block h-full rounded-full ${muted ? 'bg-[var(--text-faint)]' : 'bg-gradient-to-r from-[var(--color-gold-600)] to-[var(--color-gold-300)]'}`}
+                  className={`block h-full rounded-full ${muted ? 'bg-[var(--text-faint)]' : 'bg-[var(--bar)]'}`}
                   initial={{ width: 0 }}
                   animate={{ width: `${Math.min(100, ((v ?? 0) / max) * 100)}%` }}
-                  transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+                  transition={{ duration: 0.6, ease: EASE }}
                 />
               </span>
               <span className="text-right tabular-nums">{v ?? '—'}</span>

@@ -12,7 +12,10 @@ const KEY = 'pokehall:idioma';
 interface I18n {
   lang: Lang;
   setLang: (l: Lang) => void;
-  /** Traduce una clave; `{nombre}` se sustituye por vars.nombre. */
+  /**
+   * Traduce una clave; `{nombre}` se sustituye por vars.nombre.
+   * Plurales: un texto «singular|plural» elige la forma según vars.n («{n} título|{n} títulos»).
+   */
   t: (key: Key, vars?: Record<string, string | number>) => string;
 }
 
@@ -38,6 +41,10 @@ export function I18nProvider({ children }: { children: ReactNode }) {
       setLang,
       t: (key, vars) => {
         let s: string = dict[key] ?? es[key] ?? String(key);
+        if (s.includes('|')) {
+          const [uno = '', varios = uno] = s.split('|');
+          s = Number(vars?.n) === 1 ? uno : varios;
+        }
         if (vars) for (const [k, v] of Object.entries(vars)) s = s.replaceAll(`{${k}}`, String(v));
         return s;
       },

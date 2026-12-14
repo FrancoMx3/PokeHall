@@ -8,6 +8,8 @@ import { EmptyState, ErrorState, Loading, NotFound, PageTitle } from '../compone
 import { TypeBadge } from '../components/TypeBadge';
 import { useI18n } from '../i18n';
 import { useData } from '../lib/data';
+import { EASE } from '../lib/motion';
+import { groupRegs, juegoName, regName } from '../lib/regs';
 import { typesOf, useDex } from '../lib/dex';
 import { formatDate, formatNumber } from '../lib/format';
 
@@ -33,7 +35,7 @@ export default function MetaPage() {
     setSel(data?.especies[0]?.id ?? null);
   }, [data]);
 
-  const regs = manifest.data?.regulaciones.filter((r) => r.equipos > 0) ?? [];
+  const grupos = useMemo(() => groupRegs(manifest.data), [manifest.data]);
   const selected = data?.especies.find((e) => e.id === sel) ?? null;
   const maxPct = data?.especies[0]?.pct ?? 100;
   // Los ids de compañeros y núcleos son de especie base: se traducen con el propio ranking.
@@ -42,18 +44,26 @@ export default function MetaPage() {
   return (
     <div>
       <PageTitle title={t('meta.titulo')} subtitle={t('meta.sub')} />
-      <nav aria-label={t('buscar.regulacion')} className="mb-8 flex flex-wrap justify-center gap-2">
-        {regs.map((r) => (
-          <button
-            key={r.id}
-            type="button"
-            className="chip cursor-pointer"
-            aria-pressed={r.id === reg}
-            onClick={() => navigate(`/meta/${r.id}`)}
-            title={`${r.nombre} · ${r.juego}`}
-          >
-            {r.corto}
-          </button>
+      {/* Regulaciones agrupadas por juego */}
+      <nav aria-label={t('buscar.regulacion')} className="mb-10 flex flex-wrap justify-center gap-x-8 gap-y-4">
+        {grupos.map(({ juego, regs }) => (
+          <div key={juego.id} role="group" aria-label={juegoName(juego, lang)} className="text-center">
+            <p className="eyebrow mb-2 text-[var(--text-faint)]">{juego.corto}</p>
+            <div className="flex flex-wrap justify-center gap-1.5">
+              {regs.map((r) => (
+                <button
+                  key={r.id}
+                  type="button"
+                  className="chip cursor-pointer"
+                  aria-pressed={r.id === reg}
+                  onClick={() => navigate(`/meta/${r.id}`)}
+                  title={`${regName(r, lang)} · ${juegoName(juego, lang)}`}
+                >
+                  {r.corto}
+                </button>
+              ))}
+            </div>
+          </div>
         ))}
       </nav>
 
@@ -72,7 +82,7 @@ export default function MetaPage() {
           </p>
           <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
             {/* Ranking de uso: una sola serie (magnitud) en un único tono dorado. */}
-            <section aria-labelledby="ranking" className="marble rounded-2xl p-3 sm:p-4">
+            <section aria-labelledby="ranking" className="panel rounded-2xl p-3 sm:p-4">
               <h2 id="ranking" className="mb-2 px-2 font-display text-lg text-[var(--accent)]">
                 {t('meta.ranking')}
               </h2>
@@ -84,17 +94,17 @@ export default function MetaPage() {
                       onClick={() => setSel(e.id)}
                       aria-pressed={e.id === sel}
                       title={`${e.especie}: ${t('meta.usos', { usos: e.usos, total: data.equipos })} · ${t('meta.titulos', { n: e.titulos })}`}
-                      className="group flex w-full items-center gap-2 rounded-xl px-2 py-1 text-left transition hover:bg-[rgb(212_166_42/0.07)] aria-pressed:bg-[rgb(212_166_42/0.12)]"
+                      className="group flex w-full items-center gap-2 rounded-xl px-2 py-1 text-left transition hover:bg-[var(--hover)] aria-pressed:bg-[var(--tint)]"
                     >
                       <span className="w-6 shrink-0 text-right text-xs tabular-nums text-[var(--text-faint)]">{i + 1}</span>
                       <Sprite especie={e.especie} size={36} animated={false} />
                       <span className="w-28 shrink-0 truncate text-sm font-medium sm:w-36">{e.especie}</span>
                       <span className="relative h-2.5 flex-1" aria-hidden>
                         <motion.span
-                          className="absolute inset-y-0 left-0 rounded-r-[4px] bg-gradient-to-r from-[var(--color-gold-600)] to-[var(--color-gold-300)]"
+                          className="absolute inset-y-0 left-0 rounded-r-[4px] bg-[var(--bar)]"
                           initial={{ width: 0 }}
                           animate={{ width: `${(e.pct / maxPct) * 100}%` }}
-                          transition={{ duration: 0.8, delay: Math.min(i, 15) * 0.03, ease: [0.22, 1, 0.36, 1] }}
+                          transition={{ duration: 0.8, delay: Math.min(i, 15) * 0.03, ease: EASE }}
                         />
                       </span>
                       <span className="w-12 shrink-0 text-right text-sm tabular-nums">{formatNumber(e.pct, lang)}%</span>
@@ -124,7 +134,7 @@ export default function MetaPage() {
 
           {data.nucleos.length > 0 && (
             <section aria-labelledby="nucleos" className="mt-12">
-              <h2 id="nucleos" className="gold-text mb-4 text-2xl font-semibold">
+              <h2 id="nucleos" className="ink mb-4 text-2xl font-semibold">
                 {t('meta.nucleos')}
               </h2>
               <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -147,7 +157,7 @@ function Core({ a, b, pct, usos, reg, names }: { a: string; b: string; pct: numb
   const nb = names.get(b) ?? dex?.species[b]?.n ?? b;
   return (
     <li>
-      <Link to={`/buscar?reg=${reg}&pk=${a},${b}`} className="marble flex items-center gap-3 rounded-2xl p-3 transition hover:border-[var(--border-strong)]">
+      <Link to={`/buscar?reg=${reg}&pk=${a},${b}`} className="panel flex items-center gap-3 rounded-2xl p-3 transition hover:border-[var(--border-strong)]">
         <span className="flex -space-x-3">
           <Sprite especie={na} size={44} animated={false} />
           <Sprite especie={nb} size={44} animated={false} />
@@ -181,14 +191,14 @@ function SpeciesDetail({ e, meta, reg, names }: { e: EspecieStats; meta: MetaSta
   ];
   const sinSets = e.habilidades.length === 0 && e.movimientos.length === 0;
   return (
-    <article className="marble rounded-2xl p-5" aria-label={e.especie}>
+    <article className="panel rounded-2xl p-5" aria-label={e.especie}>
       <header className="flex items-center gap-4">
         <div className="relative">
-          <div aria-hidden className="absolute inset-0 rounded-full bg-[radial-gradient(circle,rgb(240_199_90/0.25),transparent_70%)]" />
+          <div aria-hidden className="absolute inset-2 rounded-full bg-[var(--surface-sunken)]" />
           <Sprite especie={e.especie} size={96} />
         </div>
         <div className="min-w-0 flex-1">
-          <h2 className="gold-text truncate text-2xl font-bold">{e.especie}</h2>
+          <h2 className="ink truncate text-2xl font-bold">{e.especie}</h2>
           <div className="mt-1 flex flex-wrap gap-1">
             {types.map((ty) => (
               <TypeBadge key={ty} type={ty} small />
@@ -235,7 +245,7 @@ function SpeciesDetail({ e, meta, reg, names }: { e: EspecieStats; meta: MetaSta
         </section>
       )}
 
-      <Link to={`/buscar?reg=${reg}&pk=${e.id}`} className="btn btn-gold mt-6 w-full justify-center">
+      <Link to={`/buscar?reg=${reg}&pk=${e.id}`} className="btn btn-primary mt-6 w-full justify-center">
         <IconSearch size={16} /> {t('meta.verEquipos')}
       </Link>
     </article>
@@ -255,8 +265,8 @@ function UsageList({ titulo, lista, total }: { titulo: string; lista: { n: strin
                 <span className="truncate">{x.n}</span>
                 <span className="tabular-nums text-[var(--text-muted)]">{pct}%</span>
               </div>
-              <div className="mt-0.5 h-1 rounded-full bg-[rgb(255_255_255/0.06)]" aria-hidden>
-                <div className="h-full rounded-r-[4px] bg-[var(--color-gold-400)]" style={{ width: `${pct}%` }} />
+              <div className="mt-0.5 h-1 rounded-full bg-[var(--surface-sunken)]" aria-hidden>
+                <div className="h-full rounded-r-[4px] bg-[var(--bar)]" style={{ width: `${pct}%` }} />
               </div>
             </li>
           );
@@ -287,11 +297,11 @@ function Sparkline({ serie, label }: { serie: { mes: string; pct: number; equipo
       </figcaption>
       <svg viewBox={`0 0 ${W} ${H}`} className="h-16 w-full overflow-visible" role="img" aria-label={serie.map((s) => `${mes(s.mes)}: ${Math.round(s.pct)}%`).join(', ')} onMouseLeave={() => setHover(null)}>
         <line x1={P} x2={W - P} y1={H - P} y2={H - P} stroke="var(--border)" strokeWidth={1} />
-        <polyline points={points} fill="none" stroke="var(--color-gold-400)" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
+        <polyline points={points} fill="none" stroke="var(--bar)" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
         {serie.map((s, i) => (
           <g key={s.mes}>
             {hover === i && <line x1={x(i)} x2={x(i)} y1={P} y2={H - P} stroke="var(--border-strong)" strokeDasharray="2 3" />}
-            <circle cx={x(i)} cy={y(s.pct)} r={hover === i || i === serie.length - 1 ? 4 : 0} fill="var(--color-gold-300)" stroke="var(--surface-strong)" strokeWidth={2} />
+            <circle cx={x(i)} cy={y(s.pct)} r={hover === i || i === serie.length - 1 ? 4 : 0} fill="var(--bar)" stroke="var(--surface-strong)" strokeWidth={2} />
             <rect x={x(i) - (W - 2 * P) / (serie.length - 1) / 2} y={0} width={(W - 2 * P) / (serie.length - 1)} height={H} fill="transparent" onMouseEnter={() => setHover(i)} />
           </g>
         ))}

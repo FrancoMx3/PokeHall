@@ -14,8 +14,9 @@ const CREDITOS = [
   { nombre: 'Limitless', url: 'https://play.limitlesstcg.com/', es: 'Resultados y listas de equipos de torneos a través de su API pública.', en: 'Tournament results and team lists through its public API.' },
   { nombre: 'PokéPaste', url: 'https://pokepast.es/', es: 'Sets completos de los equipos publicados por jugadores y creadores.', en: 'Full sets of teams published by players and creators.' },
   { nombre: 'PokéAPI', url: 'https://pokeapi.co/', es: 'Nombres en español de movimientos, habilidades y objetos.', en: 'Spanish names for moves, abilities and items.' },
-  { nombre: 'VGCPastes', url: 'https://x.com/VGCPastes', es: 'Repositorio comunitario de equipos de Pokémon Champions (fuente principal de los equipos de las regulaciones M-A a M-D).', en: 'Community repository of Pokémon Champions teams (main source for regulations M-A to M-D).' },
-  { nombre: 'Smogon', url: 'https://www.smogon.com/', es: 'Formatos individuales OU y National Dex.', en: 'OU and National Dex singles formats.' },
+  { nombre: 'VGCPastes', url: 'https://x.com/VGCPastes', es: 'Repositorio comunitario de equipos: Pokémon Champions (M-A a M-D) y el archivo de Escarlata y Púrpura (regulaciones A a J).', en: 'Community team repository: Pokémon Champions (M-A to M-D) and the Scarlet & Violet archive (regulations A to J).' },
+  { nombre: 'pokedata.ovh', url: 'https://www.pokedata.ovh/', es: 'Clasificaciones y listas de equipos abiertas de los eventos oficiales de Play! Pokémon (Regionales, Internacionales y Mundiales) desde 2023, en Masters, Senior y Junior.', en: 'Standings and open team lists of official Play! Pokémon events (Regionals, Internationals and Worlds) since 2023, in Masters, Senior and Junior.' },
+  { nombre: 'Bulbapedia', url: 'https://bulbapedia.bulbagarden.net/wiki/World_Championships', es: 'Equipos campeones del Mundial de VGC desde 2009, con fechas y series de cada año. Contenido bajo licencia CC BY-NC-SA 2.5.', en: 'VGC World Championship winning teams since 2009, with each year\'s dates and series. Content licensed under CC BY-NC-SA 2.5.' },
 ];
 
 export default function AboutPage() {
@@ -32,8 +33,8 @@ export default function AboutPage() {
       <Section title={es ? '¿Qué es PokeHall?' : 'What is PokeHall?'}>
         <p>
           {es
-            ? 'PokeHall es un salón de honor para el competitivo de Pokémon. Recoge el top 5 de cada torneo, en VGC (Escarlata/Púrpura y Pokémon Champions), Smogon OU y National Dex, y lo presenta como registros del Hall de la Fama: equipos completos, sets y placas de honor de quienes los llevaron a lo más alto.'
-            : 'PokeHall is a hall of honor for competitive Pokémon. It collects the top 5 of every tournament in VGC (Scarlet/Violet and Pokémon Champions), Smogon OU and National Dex, and presents them as Hall of Fame entries: full teams, sets and plaques of honor for the players who took them to the top.'}
+            ? 'PokeHall es un salón de honor para el competitivo de Pokémon. Recoge el top 5 de cada torneo de VGC, desde los primeros Mundiales (2009) hasta Pokémon Champions, ordenado por el juego en que se disputó y su regulación, y lo presenta como registros del Hall de la Fama: equipos completos, sets y placas de honor de quienes los llevaron a lo más alto.'
+            : 'PokeHall is a hall of honor for competitive Pokémon. It collects the top 5 of every VGC tournament, from the first World Championships (2009) to Pokémon Champions, organized by the game it was played on and its regulation, and presents them as Hall of Fame entries: full teams, sets and plaques of honor for the players who took them to the top.'}
         </p>
         <p>
           {es
@@ -45,7 +46,7 @@ export default function AboutPage() {
           <ul className="mt-2 grid gap-1 text-xs text-[var(--text-faint)]">
             {status.fuentes.map((f) => (
               <li key={f.fuente}>
-                <span className={f.ok ? 'text-emerald-400' : 'text-red-400'} aria-hidden>
+                <span className={f.ok ? 'text-emerald-500' : 'text-red-500'} aria-hidden>
                   ●
                 </span>{' '}
                 {f.fuente}: {f.omitida ? (es ? 'omitida' : 'skipped') : f.ok ? 'OK' : f.errores[0]}
@@ -59,7 +60,7 @@ export default function AboutPage() {
       </Section>
 
       <Section title={es ? 'Aviso' : 'Disclaimer'}>
-        <p className="rounded-2xl border border-[var(--border-strong)] bg-[rgb(212_166_42/0.06)] p-4">
+        <p className="rounded-2xl border border-[var(--border-strong)] bg-[var(--hover)] p-4">
           {es
             ? 'PokeHall es un proyecto fan, no oficial y sin fines de lucro. No está afiliado ni respaldado por Nintendo, The Pokémon Company, Creatures Inc. ni GAME FREAK inc. Pokémon y los nombres de los personajes son marcas registradas de sus respectivos dueños. Todo el arte del sitio (emblema, columnas, pedestales, medallas) es original.'
             : 'PokeHall is an unofficial, non-profit fan project. It is not affiliated with or endorsed by Nintendo, The Pokémon Company, Creatures Inc. or GAME FREAK inc. Pokémon and character names are trademarks of their respective owners. All site artwork (emblem, columns, pedestals, medals) is original.'}
@@ -69,7 +70,7 @@ export default function AboutPage() {
       <Section title={es ? 'Créditos' : 'Credits'}>
         <ul className="grid gap-3">
           {CREDITOS.map((c) => (
-            <li key={c.nombre} className="marble rounded-2xl p-4">
+            <li key={c.nombre} className="panel rounded-2xl p-4">
               <a href={c.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 font-display font-semibold text-[var(--accent)] hover:underline">
                 {c.nombre} <IconExternal size={14} />
               </a>
@@ -91,7 +92,7 @@ export default function AboutPage() {
             : 'Plaques of honor are generated automatically from public results. Detailed plaques and social links are shown only for Masters division players; for Junior and Senior players (minors) only the result appears, without a profile or social links.'}
         </p>
         <div className="flex flex-wrap gap-3">
-          <a className="btn btn-gold" href={SITE.solicitarPerfil} target="_blank" rel="noreferrer">
+          <a className="btn btn-primary" href={SITE.solicitarPerfil} target="_blank" rel="noreferrer">
             {es ? 'Solicitar o completar mi perfil' : 'Request or complete my profile'} <IconExternal size={14} />
           </a>
           <a className="btn btn-ghost" href={SITE.ocultarPerfil} target="_blank" rel="noreferrer">
@@ -124,7 +125,7 @@ export default function AboutPage() {
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="mb-10 space-y-3 leading-relaxed">
-      <h2 className="gold-text text-2xl font-semibold">{title}</h2>
+      <h2 className="ink text-2xl font-semibold">{title}</h2>
       {children}
     </section>
   );

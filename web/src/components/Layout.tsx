@@ -5,9 +5,9 @@ import { Link, NavLink, useLocation } from 'react-router';
 import { useI18n, type Key } from '../i18n';
 import { useData } from '../lib/data';
 import { timeAgo } from '../lib/format';
+import { EASE } from '../lib/motion';
 import { SITE } from '../lib/site';
 import { useTheme } from '../lib/theme';
-import { HallBackdrop } from './HallBackdrop';
 import { IconClose, IconGlobe, IconMenu, IconMoon, IconSun } from './Icons';
 import { LogoMark, Wordmark } from './Logo';
 
@@ -34,10 +34,12 @@ export function Layout({ children }: { children: ReactNode }) {
       >
         {t('nav.saltar')}
       </a>
-      <HallBackdrop />
       <Header />
-      <main id="contenido" className="mx-auto w-full max-w-7xl flex-1 px-4 pb-16 pt-6 sm:px-6 lg:px-10">
-        {children}
+      <main id="contenido" className="mx-auto w-full max-w-7xl flex-1 px-4 pb-20 pt-8 sm:px-6 lg:px-10">
+        {/* Transición de entrada entre páginas: solo opacidad y desplazamiento. */}
+        <motion.div key={location.pathname} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45, ease: EASE }}>
+          {children}
+        </motion.div>
       </main>
       <Footer />
     </div>
@@ -51,12 +53,14 @@ function Header() {
   const location = useLocation();
   useEffect(() => setOpen(false), [location.pathname]);
   const linkClass = ({ isActive }: { isActive: boolean }) =>
-    `relative rounded-lg px-3 py-2 text-sm font-medium transition hover:text-[var(--accent-strong)] ${isActive ? 'text-[var(--accent-strong)]' : 'text-[var(--text-muted)]'}`;
+    `relative rounded-full px-3 py-2 text-sm font-medium transition-colors hover:text-[var(--text-strong)] ${isActive ? 'text-[var(--text-strong)]' : 'text-[var(--text-muted)]'}`;
   return (
-    <header className="sticky top-0 z-40 border-b border-[var(--border)] bg-[color-mix(in_srgb,var(--bg)_82%,transparent)] backdrop-blur-md">
+    <header className="sticky top-0 z-40 border-b border-[var(--border)] bg-[color-mix(in_srgb,var(--bg)_88%,transparent)] backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-7xl items-center gap-4 px-4 sm:px-6 lg:px-10">
-        <Link to="/" className="flex items-center gap-2.5" aria-label={`${SITE.nombre} — ${t('nav.inicio')}`}>
-          <LogoMark size={34} />
+        <Link to="/" className="group flex items-center gap-2.5" aria-label={`${SITE.nombre} — ${t('nav.inicio')}`}>
+          <span className="transition-transform duration-500 [transition-timing-function:var(--ease-spring)] group-hover:-rotate-3 group-hover:scale-105">
+            <LogoMark size={32} />
+          </span>
           <Wordmark />
         </Link>
         <nav aria-label="Principal" className="ml-4 hidden items-center gap-1 lg:flex">
@@ -66,7 +70,11 @@ function Header() {
                 <>
                   {t(n.key)}
                   {isActive && (
-                    <motion.span layoutId="nav-underline" className="absolute inset-x-3 -bottom-0.5 h-px bg-[var(--accent)]" />
+                    <motion.span
+                      layoutId="nav-underline"
+                      transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                      className="absolute inset-x-3 -bottom-[13px] h-[2px] rounded-full bg-[var(--accent)]"
+                    />
                   )}
                 </>
               )}
@@ -82,7 +90,7 @@ function Header() {
             title={t('idioma.cambiar')}
           >
             <IconGlobe size={16} />
-            <span className="pixel">{lang === 'es' ? 'EN' : 'ES'}</span>
+            <span className="text-[11px] font-semibold tracking-wider">{lang === 'es' ? 'EN' : 'ES'}</span>
           </button>
           <button
             type="button"
@@ -141,14 +149,14 @@ export function UpdateIndicator({ compact = false }: { compact?: boolean }) {
   const failing = data.fuentes.filter((f) => !f.ok).length;
   return (
     <p className={`flex flex-wrap items-center gap-2 text-xs ${compact ? '' : 'justify-center'}`} role="status">
-      <span className={`inline-block h-2 w-2 rounded-full ${stale ? 'bg-red-500' : 'bg-emerald-400'} shadow-[0_0_8px_currentColor]`} aria-hidden />
+      <span className={`inline-block h-1.5 w-1.5 rounded-full ${stale ? 'bg-red-500' : 'bg-emerald-500'}`} aria-hidden />
       <span className="text-[var(--text-muted)]">
         <time dateTime={data.fecha} title={new Date(data.fecha).toLocaleString(lang)}>
           {t('estado.actualizado', { hace: timeAgo(data.fecha, lang) })}
         </time>
       </span>
-      {stale && <span className="font-semibold text-red-400">{t('estado.desactualizado', { h: SITE.horasDesactualizado })}</span>}
-      {!stale && failing > 0 && <span className="text-amber-400">{t('estado.errores', { n: failing })}</span>}
+      {stale && <span className="font-semibold text-red-500">{t('estado.desactualizado', { h: SITE.horasDesactualizado })}</span>}
+      {!stale && failing > 0 && <span className="text-amber-400 light:text-amber-700">{t('estado.errores', { n: failing })}</span>}
     </p>
   );
 }
@@ -156,19 +164,20 @@ export function UpdateIndicator({ compact = false }: { compact?: boolean }) {
 function Footer() {
   const { t } = useI18n();
   return (
-    <footer className="border-t border-[var(--border)] bg-[color-mix(in_srgb,var(--bg)_70%,transparent)]">
+    <footer className="border-t border-[var(--border)] bg-[var(--bg-elev)]">
       <div className="mx-auto grid max-w-7xl gap-4 px-4 py-8 text-center sm:px-6 lg:px-10">
-        <div className="flex items-center justify-center gap-2">
-          <LogoMark size={24} />
-          <span className="font-display text-sm tracking-[0.2em] text-[var(--accent)]">POKEHALL · HALL DE LA FAMA</span>
+        <div className="flex flex-col items-center gap-2">
+          <LogoMark size={30} />
+          <p className="font-display text-lg italic text-[var(--text-muted)]">{t('footer.lema')}</p>
+          <div className="rule rule-diamond mt-1 w-40" />
         </div>
         <UpdateIndicator />
         <p className="mx-auto max-w-3xl text-xs leading-relaxed text-[var(--text-faint)]">{t('footer.aviso')}</p>
         <p className="flex flex-wrap justify-center gap-4 text-xs text-[var(--text-muted)]">
-          <Link to="/acerca" className="hover:text-[var(--accent)]">
+          <Link to="/acerca" className="link-grow hover:text-[var(--text-strong)]">
             {t('nav.acerca')}
           </Link>
-          <a href={SITE.repo} className="hover:text-[var(--accent)]" target="_blank" rel="noreferrer">
+          <a href={SITE.repo} className="link-grow hover:text-[var(--text-strong)]" target="_blank" rel="noreferrer">
             {t('footer.codigo')}
           </a>
           <span>{t('footer.datos')}</span>

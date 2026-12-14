@@ -48,7 +48,7 @@ export default function PlayersPage() {
       {list.length === 0 ? (
         <EmptyState title={t('jugador.noEncontrado')} />
       ) : (
-        <ol className="marble mx-auto max-w-4xl divide-y divide-[var(--border)] overflow-hidden rounded-2xl">
+        <ol className="panel mx-auto max-w-4xl divide-y divide-[var(--border)] overflow-hidden rounded-2xl">
           {list.slice(0, visible).map((j, i) => {
             const row = (
               <>
@@ -79,7 +79,7 @@ export default function PlayersPage() {
             return (
               <li key={j.id}>
                 {j.perfil ? (
-                  <Link to={`/jugador/${j.id}`} className="flex items-center gap-3 px-4 py-3 transition hover:bg-[rgb(212_166_42/0.06)]">
+                  <Link to={`/jugador/${j.id}`} className="flex items-center gap-3 px-4 py-3 transition hover:bg-[var(--hover)]">
                     {row}
                   </Link>
                 ) : (
@@ -94,7 +94,7 @@ export default function PlayersPage() {
       )}
       {visible < list.length && (
         <div className="mt-6 text-center">
-          <button type="button" className="btn btn-gold" onClick={() => setVisible((v) => v + PAGE)}>
+          <button type="button" className="btn btn-primary" onClick={() => setVisible((v) => v + PAGE)}>
             {t('buscar.masResultados')} ({formatNumber(list.length - visible, lang)})
           </button>
         </div>

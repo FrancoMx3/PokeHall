@@ -21,8 +21,8 @@ export default defineConfig({
         scope: '/',
         display: 'standalone',
         orientation: 'any',
-        theme_color: '#070b16',
-        background_color: '#070b16',
+        theme_color: '#110c0e',
+        background_color: '#110c0e',
         categories: ['games', 'sports', 'entertainment'],
         icons: [
           { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },

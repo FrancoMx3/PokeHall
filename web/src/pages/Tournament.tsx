@@ -5,17 +5,19 @@ import { Link, useParams } from 'react-router';
 import { IconCalendar, IconExternal, IconUser } from '../components/Icons';
 import { Medal, rankTone } from '../components/Medal';
 import { Pedestal } from '../components/Pedestal';
-import { RegChip } from '../components/RegChip';
+import { juegoInfo, regInfo, RegChip, useManifest } from '../components/RegChip';
 import { Sprite } from '../components/Sprite';
 import { ErrorState, Loading, NotFound } from '../components/States';
 import { TeamCard, fromEquipo, teamPath } from '../components/TeamCard';
 import { useI18n } from '../i18n';
 import { useData } from '../lib/data';
+import { EASE } from '../lib/motion';
 import { formatDate, formatNumber } from '../lib/format';
 
 export default function TournamentPage() {
   const { id = '' } = useParams();
   const { t, lang } = useI18n();
+  const manifest = useManifest().data;
   const { data, error, loading } = useData<TorneoDetalle>(`torneo/${id}.json`);
 
   useEffect(() => {
@@ -38,8 +40,8 @@ export default function TournamentPage() {
   return (
     <article className="mx-auto max-w-6xl" aria-labelledby="nombre-torneo">
       <header className="text-center">
-        <p className="pixel text-[11px] tracking-[0.25em] text-[var(--accent)]">{torneo.formato.toUpperCase()}</p>
-        <h1 id="nombre-torneo" className="gold-text mt-2 text-3xl font-bold sm:text-5xl">
+        <p className="eyebrow text-[var(--brass)]">{juegoInfo(manifest, regInfo(manifest, torneo.regulacion)?.juego)?.corto ?? 'VGC'}</p>
+        <h1 id="nombre-torneo" className="ink mt-2 text-4xl font-semibold sm:text-6xl">
           {torneo.nombre}
         </h1>
         <p className="mt-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-sm text-[var(--text-muted)]">
@@ -78,7 +80,7 @@ export default function TournamentPage() {
                   key={e.id}
                   initial={{ opacity: 0, y: 30 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.7, delay: [0.3, 0, 0.6][i], ease: [0.22, 1, 0.36, 1] }}
+                  transition={{ duration: 0.7, delay: [0.3, 0, 0.6][i], ease: EASE }}
                 >
                   <Link to={teamPath(e.regulacion, e.id)} className="group block text-center">
                     <Pedestal tone={tone.color} height={height}>
@@ -101,7 +103,7 @@ export default function TournamentPage() {
       )}
 
       <section className="mt-14" aria-labelledby="top5">
-        <h2 id="top5" className="gold-text mb-4 text-2xl font-semibold">
+        <h2 id="top5" className="ink mb-4 text-2xl font-semibold">
           {t('torneo.equipos')}
         </h2>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

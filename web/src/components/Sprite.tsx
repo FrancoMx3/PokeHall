@@ -58,7 +58,7 @@ function Silhouette({ especie, size, className }: { especie: string; size: numbe
       className={`inline-grid place-items-center rounded-full border border-dashed border-[var(--border-strong)] text-[var(--text-faint)] ${className}`}
       style={{ width: size * 0.8, height: size * 0.8, margin: size * 0.1 }}
     >
-      <span className="pixel" style={{ fontSize: Math.max(9, size * 0.16) }}>
+      <span className="eyebrow" style={{ fontSize: Math.max(9, size * 0.16) }}>
         {especie.slice(0, 3).toUpperCase()}
       </span>
     </span>

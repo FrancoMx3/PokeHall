@@ -1,77 +1,101 @@
 @import 'tailwindcss';
-@import '@fontsource-variable/cinzel';
-@import '@fontsource-variable/inter';
-@import '@fontsource/silkscreen';
+@import '@fontsource-variable/cormorant-garamond';
+@import '@fontsource-variable/cormorant-garamond/wght-italic.css';
+@import '@fontsource-variable/instrument-sans';
 
 /* Modo oscuro por defecto; el claro se activa con data-theme="light" en <html>. */
 @custom-variant light (&:where([data-theme='light'], [data-theme='light'] *));
+/* Efectos de hover solo en dispositivos con puntero fino (en táctil no quedan "pegados"). */
+@custom-variant hover-fine (@media (hover: hover) and (pointer: fine) { &:hover });
 
 @theme {
-  --font-display: 'Cinzel Variable', 'Cinzel', Georgia, serif;
-  --font-sans: 'Inter Variable', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-pixel: 'Silkscreen', ui-monospace, monospace;
+  --font-display: 'Twemoji Country Flags', 'Cormorant Garamond Variable', 'Cormorant Garamond', Garamond, Georgia, serif;
+  --font-sans: 'Twemoji Country Flags', 'Instrument Sans Variable', 'Instrument Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
 
-  --color-gold-50: #fff9e6;
-  --color-gold-100: #fbefc6;
-  --color-gold-200: #f6dd8c;
-  --color-gold-300: #f0c75a;
-  --color-gold-400: #e2b23a;
-  --color-gold-500: #d4a62a;
-  --color-gold-600: #b0841a;
-  --color-gold-700: #8a6413;
-  --color-gold-800: #634711;
-  --color-gold-900: #3f2d0c;
+  /* Vino: color de la casa. */
+  --color-wine-50: #fbf0f2;
+  --color-wine-100: #f4d9de;
+  --color-wine-200: #e6aeb9;
+  --color-wine-300: #d4808f;
+  --color-wine-400: #bd5468;
+  --color-wine-500: #9e3049;
+  --color-wine-600: #82213a;
+  --color-wine-700: #67192e;
+  --color-wine-800: #4b1222;
+  --color-wine-900: #2f0b16;
+  --color-wine-950: #1c060d;
 
-  --color-night-950: #04070f;
-  --color-night-900: #070b16;
-  --color-night-850: #0a1020;
-  --color-night-800: #0e162b;
-  --color-night-700: #152038;
-  --color-night-600: #1e2c4a;
-  --color-night-500: #2c3d62;
+  /* Latón envejecido: solo para detalles (numerales, medallas, filetes). */
+  --color-brass-200: #ecdcb6;
+  --color-brass-300: #dcc38c;
+  --color-brass-400: #c6a866;
+  --color-brass-500: #ab8c4d;
+  --color-brass-600: #876c38;
+  --color-brass-700: #644f29;
 
-  --color-silver: #cfd6e2;
-  --color-bronze: #d08a4c;
-  --color-sober: #8995ab;
+  /* Tonos de medalla, mates. */
+  --color-medal-gold: #c9a65e;
+  --color-medal-silver: #b3b6bb;
+  --color-medal-bronze: #b67a52;
+  --color-medal-plain: #857a74;
 
   --ease-ceremony: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
 }
 
 /* ---- Tokens semánticos (cambian con el tema) ---- */
 :root {
   color-scheme: dark;
-  --bg: var(--color-night-900);
-  --bg-elev: var(--color-night-850);
-  --surface: rgb(16 24 44 / 0.72);
-  --surface-strong: rgb(20 30 54 / 0.92);
-  --border: rgb(212 166 42 / 0.18);
-  --border-strong: rgb(212 166 42 / 0.45);
-  --text: #ece6d6;
-  --text-muted: #a8a99f;
-  --text-faint: #7d8090;
-  --accent: var(--color-gold-400);
-  --accent-strong: var(--color-gold-300);
-  --accent-ink: #1a1305;
-  --beam: rgb(255 214 120 / 0.09);
-  --marble-vein: rgb(255 255 255 / 0.025);
+  --bg: #110c0e;
+  --bg-elev: #18110f;
+  --surface: #1a1315;
+  --surface-strong: #221819;
+  --surface-sunken: #140e10;
+  --border: rgb(236 222 200 / 0.08);
+  --border-strong: rgb(236 222 200 / 0.18);
+  --text: #ece3d5;
+  --text-strong: #f6eee2;
+  --text-muted: #b2a597;
+  --text-faint: #85776c;
+  --accent: var(--color-wine-300);
+  --accent-strong: var(--color-wine-200);
+  --brass: var(--color-brass-400);
+  --primary: var(--color-wine-600);
+  --primary-hover: var(--color-wine-500);
+  --primary-ink: #fbf3ea;
+  --hover: rgb(189 84 104 / 0.08);
+  --tint: rgb(189 84 104 / 0.16);
+  --ring: rgb(212 128 143 / 0.55);
+  --bar: var(--color-wine-400);
+  --shadow: 0 1px 0 rgb(255 255 255 / 0.03) inset, 0 18px 40px -24px rgb(0 0 0 / 0.8);
+  --grain-opacity: 0.05;
 }
 
 [data-theme='light'] {
   color-scheme: light;
-  --bg: #f4efe4;
-  --bg-elev: #fbf8f1;
-  --surface: rgb(255 253 247 / 0.82);
-  --surface-strong: rgb(255 253 247 / 0.96);
-  --border: rgb(138 100 19 / 0.22);
-  --border-strong: rgb(138 100 19 / 0.5);
-  --text: #1f1b14;
-  --text-muted: #5b5446;
-  --text-faint: #7a7262;
-  --accent: var(--color-gold-700);
-  --accent-strong: var(--color-gold-800);
-  --accent-ink: #fffaf0;
-  --beam: rgb(212 166 42 / 0.1);
-  --marble-vein: rgb(80 60 20 / 0.04);
+  --bg: #f5efe5;
+  --bg-elev: #faf6ef;
+  --surface: #fffcf7;
+  --surface-strong: #ffffff;
+  --surface-sunken: #efe7da;
+  --border: rgb(70 34 38 / 0.1);
+  --border-strong: rgb(70 34 38 / 0.22);
+  --text: #2a1f20;
+  --text-strong: #1c1314;
+  --text-muted: #625350;
+  --text-faint: #8b7b74;
+  --accent: var(--color-wine-600);
+  --accent-strong: var(--color-wine-700);
+  --brass: var(--color-brass-600);
+  --primary: var(--color-wine-700);
+  --primary-hover: var(--color-wine-600);
+  --primary-ink: #fff8f0;
+  --hover: rgb(130 33 58 / 0.06);
+  --tint: rgb(130 33 58 / 0.11);
+  --ring: rgb(130 33 58 / 0.45);
+  --bar: var(--color-wine-600);
+  --shadow: 0 1px 0 rgb(255 255 255 / 0.7) inset, 0 16px 36px -26px rgb(60 25 30 / 0.45);
+  --grain-opacity: 0.035;
 }
 
 @layer base {
@@ -82,25 +106,35 @@
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
     scrollbar-color: var(--border-strong) transparent;
+    -webkit-tap-highlight-color: transparent;
   }
   body {
     min-height: 100dvh;
     background:
-      radial-gradient(ellipse 80% 50% at 50% -10%, rgb(212 166 42 / 0.13), transparent 60%),
-      radial-gradient(ellipse 60% 40% at 100% 0%, rgb(70 90 160 / 0.12), transparent 70%),
+      radial-gradient(ellipse 70% 45% at 50% -12%, rgb(130 33 58 / 0.22), transparent 70%),
       var(--bg);
-    background-attachment: fixed;
   }
   [data-theme='light'] body {
     background:
-      radial-gradient(ellipse 80% 50% at 50% -10%, rgb(212 166 42 / 0.16), transparent 60%),
+      radial-gradient(ellipse 70% 40% at 50% -12%, rgb(130 33 58 / 0.08), transparent 70%),
       var(--bg);
   }
+  /* Grano fino de papel: textura estática, sin coste de animación. */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    opacity: var(--grain-opacity);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
   ::selection {
-    background: rgb(212 166 42 / 0.35);
+    background: var(--tint);
+    color: var(--text-strong);
   }
   :focus-visible {
-    outline: 2px solid var(--accent-strong);
+    outline: 2px solid var(--ring);
     outline-offset: 3px;
     border-radius: 6px;
   }
@@ -108,94 +142,133 @@
   h2,
   h3 {
     font-family: var(--font-display);
-    letter-spacing: 0.02em;
+    font-weight: 600;
+    letter-spacing: -0.005em;
+    color: var(--text-strong);
   }
 }
 
 @layer components {
-  /* Superficie de "mármol": capas de gradientes con vetas sutiles (arte original en CSS). */
-  .marble {
-    background:
-      linear-gradient(115deg, transparent 40%, var(--marble-vein) 45%, transparent 52%),
-      linear-gradient(160deg, transparent 60%, var(--marble-vein) 64%, transparent 70%),
-      linear-gradient(35deg, transparent 20%, var(--marble-vein) 23%, transparent 27%),
-      var(--surface);
+  /* Superficie base de tarjetas y paneles. */
+  .panel {
+    background: var(--surface);
     border: 1px solid var(--border);
-    backdrop-filter: blur(8px);
+    box-shadow: var(--shadow);
   }
-  .gold-text {
-    background: linear-gradient(180deg, #fff1c2 0%, #f0c75a 35%, #c8961e 70%, #8a6413 100%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
+  /* Titular de exhibición: serif en tinta marfil, sin brillos. */
+  .ink {
+    color: var(--text-strong);
   }
-  [data-theme='light'] .gold-text {
-    background: linear-gradient(180deg, #b0841a 0%, #8a6413 60%, #5e430d 100%);
-    -webkit-background-clip: text;
-    background-clip: text;
+  .ink-accent {
+    color: var(--accent);
+    font-style: italic;
   }
-  .gold-rule {
+  /* Filete fino con un rombo central, como en una placa grabada. */
+  .rule {
+    position: relative;
     height: 1px;
-    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    background: linear-gradient(90deg, transparent, var(--border-strong) 20%, var(--border-strong) 80%, transparent);
   }
+  .rule-diamond::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 7px;
+    height: 7px;
+    border: 1px solid var(--brass);
+    background: var(--bg);
+    transform: translate(-50%, -50%) rotate(45deg);
+  }
+  .eyebrow {
+    font-family: var(--font-sans);
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+  .num {
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+
   .btn {
+    position: relative;
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
-    border-radius: 0.75rem;
-    padding: 0.55rem 1rem;
+    border-radius: 999px;
+    padding: 0.55rem 1.1rem;
     font-weight: 600;
-    font-size: 0.9rem;
+    font-size: 0.88rem;
+    letter-spacing: 0.01em;
     transition:
-      transform 0.15s var(--ease-ceremony),
-      background 0.2s,
-      border-color 0.2s;
+      transform 0.35s var(--ease-spring),
+      background-color 0.25s,
+      border-color 0.25s,
+      color 0.25s;
   }
   .btn:active {
-    transform: scale(0.97);
+    transform: scale(0.96);
+    transition-duration: 0.08s;
   }
-  .btn-gold {
-    background: linear-gradient(180deg, var(--color-gold-300), var(--color-gold-500));
-    color: #1a1305;
+  .btn-primary {
+    background: var(--primary);
+    color: var(--primary-ink);
     box-shadow:
-      0 0 0 1px rgb(255 230 160 / 0.4) inset,
-      0 6px 20px -8px rgb(212 166 42 / 0.6);
+      0 1px 0 rgb(255 255 255 / 0.12) inset,
+      0 10px 24px -14px rgb(130 33 58 / 0.9);
   }
-  .btn-gold:hover {
-    background: linear-gradient(180deg, var(--color-gold-200), var(--color-gold-400));
+  .btn-primary:hover {
+    background: var(--primary-hover);
   }
   .btn-ghost {
     border: 1px solid var(--border-strong);
     color: var(--text);
   }
   .btn-ghost:hover {
-    background: rgb(212 166 42 / 0.1);
+    background: var(--hover);
+    border-color: var(--accent);
   }
   .chip {
     display: inline-flex;
     align-items: center;
     gap: 0.35rem;
     border-radius: 999px;
-    padding: 0.2rem 0.7rem;
+    padding: 0.22rem 0.72rem;
     font-size: 0.78rem;
-    border: 1px solid var(--border);
-    background: rgb(212 166 42 / 0.06);
+    border: 1px solid var(--border-strong);
+    background: transparent;
     white-space: nowrap;
+    transition:
+      transform 0.3s var(--ease-spring),
+      background-color 0.2s,
+      border-color 0.2s,
+      color 0.2s;
+  }
+  button.chip:hover {
+    border-color: var(--accent);
+    color: var(--text-strong);
+  }
+  button.chip:active {
+    transform: scale(0.94);
   }
   .chip[aria-pressed='true'] {
-    background: linear-gradient(180deg, var(--color-gold-300), var(--color-gold-500));
-    color: #1a1305;
-    border-color: transparent;
+    background: var(--primary);
+    border-color: var(--primary);
+    color: var(--primary-ink);
     font-weight: 600;
   }
   .input {
     width: 100%;
-    border-radius: 0.7rem;
-    border: 1px solid var(--border);
-    background: var(--bg-elev);
+    border-radius: 0.75rem;
+    border: 1px solid var(--border-strong);
+    background: var(--surface-sunken);
     padding: 0.55rem 0.8rem;
     font-size: 0.92rem;
     color: var(--text);
+    transition:
+      border-color 0.2s,
+      box-shadow 0.2s;
   }
   .input::placeholder {
     color: var(--text-faint);
@@ -203,24 +276,67 @@
   .input:focus {
     border-color: var(--accent);
     outline: none;
-    box-shadow: 0 0 0 3px rgb(212 166 42 / 0.2);
+    box-shadow: 0 0 0 3px var(--tint);
   }
   .label {
     display: block;
-    font-size: 0.72rem;
+    font-size: 0.68rem;
     font-weight: 600;
-    letter-spacing: 0.08em;
+    letter-spacing: 0.16em;
     text-transform: uppercase;
     color: var(--text-muted);
-    margin-bottom: 0.35rem;
-  }
-  .pixel {
-    font-family: var(--font-pixel);
-    letter-spacing: 0.04em;
+    margin-bottom: 0.4rem;
   }
   /* Píxeles nítidos para sprites estáticos */
   .sprite-static {
     image-rendering: pixelated;
+  }
+
+  /* ---- Micro-interacciones (solo transform/opacity) ---- */
+  /* Tarjeta que se eleva al pasar el puntero. */
+  .lift {
+    transition:
+      transform 0.45s var(--ease-ceremony),
+      border-color 0.3s,
+      box-shadow 0.45s var(--ease-ceremony);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .lift:hover {
+      transform: translateY(-3px);
+      border-color: var(--border-strong);
+    }
+  }
+  .lift:active {
+    transform: translateY(0) scale(0.99);
+    transition-duration: 0.1s;
+  }
+  /* Los sprites "saltan" en cascada al pasar sobre su tarjeta (usa --i para el retardo). */
+  .hop {
+    transition: transform 0.5s var(--ease-spring);
+    transition-delay: calc(var(--i, 0) * 35ms);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .group:hover .hop {
+      transform: translateY(-5px);
+    }
+  }
+  /* Subrayado que crece desde la izquierda en enlaces de texto. */
+  .link-grow {
+    background-image: linear-gradient(currentColor, currentColor);
+    background-size: 0% 1px;
+    background-repeat: no-repeat;
+    background-position: 0 100%;
+    transition: background-size 0.35s var(--ease-ceremony);
+  }
+  .link-grow:hover {
+    background-size: 100% 1px;
+  }
+  /* Flecha que avanza en hover del grupo. */
+  .nudge {
+    transition: transform 0.35s var(--ease-spring);
+  }
+  .group:hover .nudge {
+    transform: translateX(3px);
   }
 }
 
@@ -231,32 +347,11 @@
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
     scroll-behavior: auto !important;
   }
 }
 
-@keyframes beam-sway {
-  0%,
-  100% {
-    transform: rotate(var(--rot, 0deg)) translateX(0);
-    opacity: 0.8;
-  }
-  50% {
-    transform: rotate(calc(var(--rot, 0deg) + 2deg)) translateX(10px);
-    opacity: 1;
-  }
-}
-@keyframes twinkle {
-  0%,
-  100% {
-    opacity: 0;
-    transform: scale(0.6);
-  }
-  50% {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
 @keyframes shimmer {
   from {
     background-position: -200% 0;
@@ -266,8 +361,9 @@
   }
 }
 .skeleton {
-  background: linear-gradient(90deg, rgb(212 166 42 / 0.05), rgb(212 166 42 / 0.14), rgb(212 166 42 / 0.05));
+  background: linear-gradient(90deg, var(--surface), var(--surface-strong), var(--surface));
   background-size: 200% 100%;
-  animation: shimmer 1.6s linear infinite;
-  border-radius: 0.75rem;
+  animation: shimmer 1.8s linear infinite;
+  border-radius: 1rem;
+  border: 1px solid var(--border);
 }

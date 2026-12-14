@@ -2,9 +2,11 @@ import type { JugadorDetalle, JugadorResumen, Manifest, TorneoResumen } from '@p
 import { motion } from 'framer-motion';
 import { useEffect, useMemo } from 'react';
 import { Link, useParams } from 'react-router';
-import { IconExternal, Laurel, SocialIcon } from '../components/Icons';
+import { IconExternal, SocialIcon } from '../components/Icons';
 import { Medal } from '../components/Medal';
-import { regInfo } from '../components/RegChip';
+import { juegoInfo, regInfo } from '../components/RegChip';
+import { EASE } from '../lib/motion';
+import { regName } from '../lib/regs';
 import { Sprite } from '../components/Sprite';
 import { EmptyState, Loading, NotFound } from '../components/States';
 import { fromEquipo, teamPath } from '../components/TeamCard';
@@ -63,19 +65,20 @@ function Plaque({ d }: { d: JugadorDetalle }) {
       <motion.header
         initial={{ opacity: 0, y: 20, scale: 0.98 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
-        transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+        transition={{ duration: 0.8, ease: EASE }}
         className="relative mx-auto max-w-3xl"
       >
-        <div className="rounded-[2rem] bg-gradient-to-b from-[#fff1c2] via-[#c8961e] to-[#6b4a0e] p-[2px] shadow-[0_0_60px_-15px_rgb(240_199_90/0.5)]">
-          <div className="marble relative overflow-hidden rounded-[calc(2rem-2px)] !bg-[var(--surface-strong)] px-6 py-10 text-center sm:px-12">
-            <div aria-hidden className="pointer-events-none absolute inset-3 rounded-[1.5rem] border border-[var(--border-strong)]" />
-            <p className="pixel text-[11px] tracking-[0.3em] text-[var(--accent)]">{t('jugador.placa').toUpperCase()}</p>
-            <div className="mt-4 flex items-center justify-center gap-2 text-[var(--accent)]">
-              <Laurel size={44} />
-              <Medal puesto={r.mejor} size={56} />
-              <Laurel size={44} flip />
+        <div className="panel relative overflow-hidden rounded-[2rem] px-6 py-12 text-center sm:px-12">
+          {/* Banda vino superior y doble filete interior: placa grabada */}
+          <span aria-hidden className="absolute inset-x-0 top-0 h-1.5 bg-[var(--primary)]" />
+          <div aria-hidden className="pointer-events-none absolute inset-3 rounded-[1.6rem] border border-[var(--border-strong)]" />
+          <div aria-hidden className="pointer-events-none absolute inset-[18px] rounded-[1.4rem] border border-[var(--border)]" />
+          <div className="relative">
+            <p className="eyebrow text-[var(--brass)]">{t('jugador.placa')}</p>
+            <div className="mt-6 flex justify-center">
+              <Medal puesto={r.mejor} size={60} />
             </div>
-            <h1 id="nombre-jugador" className="gold-text mt-4 text-4xl font-bold sm:text-5xl">
+            <h1 id="nombre-jugador" className="ink mt-5 text-5xl font-semibold leading-none sm:text-6xl">
               {j.nombre}
             </h1>
             <p className="mt-2 text-sm text-[var(--text-muted)]">
@@ -89,9 +92,9 @@ function Plaque({ d }: { d: JugadorDetalle }) {
             </p>
             <dl className="mx-auto mt-8 grid max-w-md grid-cols-3 gap-3">
               {stats.map((s) => (
-                <div key={s.l} className="rounded-2xl border border-[var(--border)] bg-[rgb(212_166_42/0.05)] px-2 py-3">
-                  <dd className="gold-text font-display text-3xl font-bold">{formatNumber(s.n, lang)}</dd>
-                  <dt className="text-[11px] uppercase tracking-wider text-[var(--text-muted)]">{s.l}</dt>
+                <div key={s.l} className="border-x border-[var(--border)] px-2 py-1 first:border-l-0 last:border-r-0">
+                  <dd className="num ink font-display text-4xl font-semibold">{formatNumber(s.n, lang)}</dd>
+                  <dt className="eyebrow mt-1 text-[var(--text-muted)]">{s.l}</dt>
                 </div>
               ))}
             </dl>
@@ -112,7 +115,7 @@ function Plaque({ d }: { d: JugadorDetalle }) {
 
       {/* Consagraciones por regulación */}
       <section aria-labelledby="por-reg">
-        <h2 id="por-reg" className="gold-text mb-4 text-2xl font-semibold">
+        <h2 id="por-reg" className="ink mb-4 text-2xl font-semibold">
           {t('jugador.porRegulacion')}
         </h2>
         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -120,12 +123,12 @@ function Plaque({ d }: { d: JugadorDetalle }) {
             const info = regInfo(manifest, pr.regulacion);
             return (
               <li key={pr.regulacion}>
-                <Link to={`/buscar?reg=${pr.regulacion}&jugador=${encodeURIComponent(j.nombre)}`} className="marble flex items-center gap-4 rounded-2xl p-4 transition hover:border-[var(--border-strong)]">
+                <Link to={`/buscar?reg=${pr.regulacion}&jugador=${encodeURIComponent(j.nombre)}`} className="panel lift flex items-center gap-4 rounded-2xl p-4">
                   <Medal puesto={pr.mejor} size={40} />
                   <div className="min-w-0">
-                    <p className="font-display font-semibold">{info?.nombre ?? pr.regulacion}</p>
+                    <p className="font-display text-lg font-semibold text-[var(--text-strong)]">{info ? regName(info, lang) : pr.regulacion}</p>
                     <p className="text-xs text-[var(--text-muted)]">
-                      {info?.juego} · {pr.equipos} {t('jugador.top5')} · {pr.titulos} {t('jugador.titulos').toLowerCase()}
+                      {juegoInfo(manifest, info?.juego)?.corto} · {t('cuenta.top5', { n: pr.equipos })} · {t('cuenta.titulos', { n: pr.titulos })}
                     </p>
                   </div>
                 </Link>
@@ -137,7 +140,7 @@ function Plaque({ d }: { d: JugadorDetalle }) {
 
       {/* Pokémon más usados */}
       <section aria-labelledby="pk-top">
-        <h2 id="pk-top" className="gold-text mb-4 text-2xl font-semibold">
+        <h2 id="pk-top" className="ink mb-4 text-2xl font-semibold">
           {t('jugador.pokemonTop')}
         </h2>
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
@@ -148,12 +151,12 @@ function Plaque({ d }: { d: JugadorDetalle }) {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ delay: i * 0.04 }}
-              className="marble flex flex-col items-center rounded-2xl p-3"
+              className="panel flex flex-col items-center rounded-2xl p-3"
             >
               <Sprite especie={p.especie} size={72} />
               <p className="mt-1 truncate text-sm font-semibold">{p.especie}</p>
-              <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[rgb(255_255_255/0.06)]" aria-hidden>
-                <div className="h-full rounded-full bg-gradient-to-r from-[var(--color-gold-600)] to-[var(--color-gold-300)]" style={{ width: `${(p.usos / maxUso) * 100}%` }} />
+              <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[var(--surface-sunken)]" aria-hidden>
+                <div className="h-full rounded-full bg-[var(--bar)]" style={{ width: `${(p.usos / maxUso) * 100}%` }} />
               </div>
               <p className="mt-1 text-xs text-[var(--text-muted)]">
                 {p.usos} / {d.equipos.length}
@@ -165,7 +168,7 @@ function Plaque({ d }: { d: JugadorDetalle }) {
 
       {/* Línea de tiempo */}
       <section aria-labelledby="linea">
-        <h2 id="linea" className="gold-text mb-6 text-2xl font-semibold">
+        <h2 id="linea" className="ink mb-6 text-2xl font-semibold">
           {t('jugador.linea')}
         </h2>
         <ol className="relative space-y-6 border-l border-[var(--border-strong)] pl-6 sm:pl-8">
@@ -183,7 +186,7 @@ function Plaque({ d }: { d: JugadorDetalle }) {
                 <span className="absolute -left-[38px] top-3 sm:-left-[46px]">
                   <Medal puesto={e.puesto} etiqueta={e.etiqueta_puesto} size={28} />
                 </span>
-                <Link to={teamPath(e.regulacion, e.id)} className="marble block rounded-2xl p-4 transition hover:-translate-y-0.5 hover:border-[var(--border-strong)]">
+                <Link to={teamPath(e.regulacion, e.id)} className="panel block rounded-2xl p-4 transition lift">
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
                     <p className="font-display font-semibold">{c.torneo}</p>
                     <time className="text-xs text-[var(--text-faint)]" dateTime={e.fecha}>

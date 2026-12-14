@@ -6,6 +6,7 @@ import { useI18n } from '../i18n';
 import { compareStore, useCompare } from '../lib/compare';
 import { formatDate } from '../lib/format';
 import { IconImage, IconScale } from './Icons';
+import { LogoMark } from './Logo';
 import { Medal, rankTone } from './Medal';
 import { Sprite } from './Sprite';
 
@@ -70,11 +71,13 @@ export function TeamActions({ equipo, torneo }: { equipo: Equipo; torneo?: Torne
   );
 }
 
-/** Tarjeta 1200×630 con estética de Hall de la Fama (arte original, sprites estáticos). */
+/** Tarjeta 1200×630 con la estética del Hall: carbón cálido, banda vino y tipografía serif (sprites estáticos). */
 const ShareCard = forwardRef<HTMLDivElement, { equipo: Equipo; torneoNombre: string }>(function ShareCard({ equipo: e, torneoNombre }, ref) {
   const { t, lang } = useI18n();
   const tone = rankTone(e.puesto);
   const puesto = e.etiqueta_puesto ?? t(`puesto.${e.puesto}` as 'puesto.1');
+  const serif = "'Cormorant Garamond Variable', 'Cormorant Garamond', Georgia, serif";
+  const ellipsis = { whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' } as const;
   return (
     <div
       ref={ref}
@@ -83,68 +86,52 @@ const ShareCard = forwardRef<HTMLDivElement, { equipo: Equipo; torneoNombre: str
         height: 630,
         position: 'relative',
         overflow: 'hidden',
-        color: '#f5ead0',
-        fontFamily: "'Inter Variable', Inter, sans-serif",
-        background: 'radial-gradient(ellipse at 50% -10%, #1d2a52 0%, #0b1122 55%, #05070f 100%)',
+        color: '#ece3d5',
+        fontFamily: "'Instrument Sans Variable', 'Instrument Sans', sans-serif",
+        background: 'radial-gradient(ellipse 70% 60% at 50% -15%, #4b1222 0%, #1a1214 55%, #110c0e 100%)',
       }}
     >
-      {/* Haces de luz y columnas */}
-      <div style={{ position: 'absolute', left: 430, top: -40, width: 340, height: 720, background: 'linear-gradient(#ffe9a84d, #ffe9a800 80%)', clipPath: 'polygon(40% 0,60% 0,100% 100%,0 100%)' }} />
-      {[50, 1080].map((x) => (
-        <div key={x} style={{ position: 'absolute', left: x, bottom: 0, width: 70, height: 600, background: 'linear-gradient(90deg,#0d1428,#1b2647 45%,#0d1428)', borderLeft: '1px solid #d4a62a22', borderRight: '1px solid #d4a62a22' }} />
-      ))}
-      <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', paddingTop: 40 }}>
-        <div style={{ fontFamily: "'Cinzel Variable', Cinzel, serif", letterSpacing: '0.45em', fontSize: 18, color: '#f0c75a' }}>POKEHALL · HALL DE LA FAMA</div>
-        <div style={{ marginTop: 22, display: 'flex', alignItems: 'center', gap: 18 }}>
-          <Medal puesto={e.puesto} etiqueta={e.etiqueta_puesto} size={64} />
+      <div style={{ position: 'absolute', insetInline: 0, top: 0, height: 8, background: '#82213a' }} />
+      <div style={{ position: 'absolute', inset: 18, border: '1px solid rgb(236 222 200 / 0.14)', borderRadius: 18 }} />
+      <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', paddingTop: 46 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+          <LogoMark size={34} />
+          <span style={{ fontFamily: serif, fontSize: 30, fontWeight: 600 }}>
+            Poke<span style={{ fontStyle: 'italic', fontWeight: 500, color: '#d4808f' }}>Hall</span>
+          </span>
+        </div>
+        <div style={{ marginTop: 26, display: 'flex', alignItems: 'center', gap: 20 }}>
+          <Medal puesto={e.puesto} etiqueta={e.etiqueta_puesto} size={66} />
           <div>
-            <div style={{ fontSize: 22, color: tone.color, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.12em' }}>{puesto}</div>
-            <div
-              style={{
-                fontFamily: "'Cinzel Variable', Cinzel, serif",
-                fontWeight: 700,
-                fontSize: 60,
-                lineHeight: 1.05,
-                background: 'linear-gradient(#fff1c2, #f0c75a 45%, #b0841a)',
-                WebkitBackgroundClip: 'text',
-                backgroundClip: 'text',
-                color: 'transparent',
-                maxWidth: 900,
-                whiteSpace: 'nowrap',
-                overflow: 'hidden',
-                textOverflow: 'ellipsis',
-              }}
-            >
-              {e.jugador_nombre}
-            </div>
+            <div style={{ fontSize: 17, color: tone.color, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.2em' }}>{puesto}</div>
+            <div style={{ fontFamily: serif, fontWeight: 600, fontSize: 68, lineHeight: 1, color: '#f6eee2', maxWidth: 880, ...ellipsis }}>{e.jugador_nombre}</div>
           </div>
         </div>
-        <div style={{ marginTop: 10, fontSize: 22, color: '#d9ccaa', maxWidth: 1000, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-          {torneoNombre} · {formatDate(e.fecha, lang, { dateStyle: 'long' })} · {e.regulacion.toUpperCase()}
+        <div style={{ marginTop: 14, fontSize: 21, color: '#b2a597', maxWidth: 1000, ...ellipsis }}>
+          {torneoNombre} · {formatDate(e.fecha, lang, { dateStyle: 'long' })}
         </div>
-        {/* Seis pedestales iluminados */}
+        {/* Seis plintos de piedra */}
         <div style={{ position: 'absolute', bottom: 0, display: 'flex', gap: 14, alignItems: 'flex-end' }}>
           {e.pokemon.map((p, i) => (
             <div key={`${p.especie}-${i}`} style={{ width: 150, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
               <Sprite especie={p.especie} size={120} animated={false} />
-              <div style={{ fontSize: 16, fontWeight: 600, marginTop: 4, maxWidth: 150, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{p.especie}</div>
-              <div style={{ fontSize: 13, color: '#b8ab8a', height: 18, maxWidth: 150, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{p.objeto ?? ''}</div>
+              <div style={{ fontSize: 16, fontWeight: 600, marginTop: 4, maxWidth: 150, ...ellipsis }}>{p.especie}</div>
+              <div style={{ fontSize: 13, color: '#85776c', height: 18, maxWidth: 150, ...ellipsis }}>{p.objeto ?? ''}</div>
               <div
                 style={{
                   marginTop: 8,
                   width: '100%',
-                  height: 70,
-                  background: 'linear-gradient(#1b2647, #0b1122)',
+                  height: 64,
+                  background: 'linear-gradient(#241a1c, #140e10)',
                   borderTop: `3px solid ${tone.color}`,
-                  boxShadow: `0 -12px 40px -14px ${tone.color}`,
-                  borderRadius: '6px 6px 0 0',
+                  borderRadius: '4px 4px 0 0',
                 }}
               />
             </div>
           ))}
         </div>
       </div>
-      <div style={{ position: 'absolute', right: 24, top: 20, fontSize: 14, color: '#8f8570' }}>pokehall.pages.dev</div>
+      <div style={{ position: 'absolute', right: 40, top: 40, fontSize: 14, color: '#85776c' }}>pokehall.pages.dev</div>
     </div>
   );
 });

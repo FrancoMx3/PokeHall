@@ -123,34 +123,12 @@ export const IconChart = (p: P) => (
   </svg>
 );
 
-/** Corona del campeón (relleno dorado). */
+/** Corona del campeón: silueta plana que toma el color del texto (currentColor). */
 export function Crown({ size = 18, className }: { size?: number; className?: string }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden className={className}>
-      <defs>
-        <linearGradient id="crown-g" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#fff1c2" />
-          <stop offset="0.5" stopColor="#f0c75a" />
-          <stop offset="1" stopColor="#a87a12" />
-        </linearGradient>
-      </defs>
-      <path d="M3 18 2 7l5.5 4L12 4l4.5 7L22 7l-1 11H3Z" fill="url(#crown-g)" stroke="#7a5510" strokeWidth="0.8" />
-      <rect x="3" y="18.5" width="18" height="2.5" rx="1" fill="url(#crown-g)" />
-    </svg>
-  );
-}
-
-/** Rama de laurel (se refleja para formar la corona de laurel). */
-export function Laurel({ size = 40, flip = false, color = 'currentColor' }: { size?: number; flip?: boolean; color?: string }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 40 40" aria-hidden style={{ transform: flip ? 'scaleX(-1)' : undefined }}>
-      <path d="M30 36C18 32 10 22 12 6" fill="none" stroke={color} strokeWidth="1.4" />
-      {[8, 13, 18, 23, 28].map((y, i) => (
-        <g key={y} fill={color} opacity={0.9 - i * 0.08}>
-          <ellipse cx={12 + i * 1.6} cy={y} rx="2.2" ry="4.6" transform={`rotate(-35 ${12 + i * 1.6} ${y})`} />
-          <ellipse cx={17 + i * 2.2} cy={y + 3} rx="2" ry="4.2" transform={`rotate(55 ${17 + i * 2.2} ${y + 3})`} />
-        </g>
-      ))}
+      <path d="M3 17.5 2 7.5l5.5 3.8L12 4.5l4.5 6.8L22 7.5l-1 10H3Z" fill="currentColor" />
+      <rect x="3" y="18.6" width="18" height="2.2" rx="0.6" fill="currentColor" />
     </svg>
   );
 }

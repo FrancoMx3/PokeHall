@@ -14,6 +14,7 @@ import { ErrorState, Loading, NotFound } from '../components/States';
 import { TeamActions } from '../components/TeamActions';
 import { useI18n } from '../i18n';
 import { useData } from '../lib/data';
+import { EASE } from '../lib/motion';
 import { flag, formatDate } from '../lib/format';
 
 const STEP_MS = 420;
@@ -76,20 +77,20 @@ export function TeamView({ equipo, torneo }: { equipo: Equipo; torneo?: TorneoRe
     <article className="mx-auto max-w-6xl" aria-labelledby="titulo-registro">
       {/* Inscripción */}
       <header className="text-center">
-        <p className="pixel text-[11px] tracking-[0.25em] text-[var(--accent)]">{t('equipo.registro').toUpperCase()}</p>
+        <p className="eyebrow text-[var(--brass)]">{t('equipo.registro')}</p>
         <div className="mt-10 flex justify-center">
           <Medal puesto={equipo.puesto} etiqueta={equipo.etiqueta_puesto} size={64} />
         </div>
-        <p className="mt-3 font-display text-lg" style={{ color: tone.color }}>
+        <p className="eyebrow mt-4" style={{ color: tone.color }}>
           {equipo.etiqueta_puesto === 'Top 4' ? t('puesto.top4') : t(`puesto.${equipo.puesto}` as 'puesto.1')}
           {equipo.division !== 'masters' && ` · ${t(`division.${equipo.division}` as 'division.senior')}`}
         </p>
-        <h1 id="titulo-registro" className="gold-text mt-1 text-3xl font-bold sm:text-5xl">
+        <h1 id="titulo-registro" className="ink mt-2 text-4xl font-semibold sm:text-6xl">
           {equipo.pais && <span className="mr-2 align-middle text-3xl" aria-hidden>{flag(equipo.pais)}</span>}
           {equipo.jugador_nombre}
         </h1>
         <p className="mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-sm text-[var(--text-muted)]">
-          <Link to={`/torneo/${equipo.torneo_id}`} className="inline-flex items-center gap-1.5 hover:text-[var(--accent)]">
+          <Link to={`/torneo/${equipo.torneo_id}`} className="link-grow inline-flex items-center gap-1.5 hover:text-[var(--text-strong)]">
             <IconTrophy size={16} /> {torneo?.nombre ?? equipo.torneo_id}
           </Link>
           <span className="inline-flex items-center gap-1.5">
@@ -119,8 +120,8 @@ export function TeamView({ equipo, torneo }: { equipo: Equipo; torneo?: TorneoRe
                         aria-label={`${p.especie}${p.objeto ? ` @ ${p.objeto}` : ''}`}
                         initial={{ opacity: 0, y: -30, scale: 0.6, filter: 'brightness(3)' }}
                         animate={{ opacity: 1, y: 0, scale: 1, filter: 'brightness(1)' }}
-                        transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-                        className={`group relative rounded-2xl p-1 transition ${selected === i ? 'bg-[rgb(212_166_42/0.18)] ring-2 ring-[var(--accent)]' : 'hover:bg-[rgb(212_166_42/0.08)]'}`}
+                        transition={{ duration: 0.6, ease: EASE }}
+                        className={`group relative rounded-2xl p-1 transition ${selected === i ? 'bg-[var(--tint)] ring-2 ring-[var(--accent)]' : 'hover:bg-[var(--hover)]'}`}
                       >
                         <Sprite especie={p.especie} size={96} />
                       </motion.button>
@@ -162,7 +163,7 @@ export function TeamView({ equipo, torneo }: { equipo: Equipo; torneo?: TorneoRe
 
       {/* Acciones */}
       <div className="mt-6 flex flex-wrap items-center justify-center gap-2">
-        <CopyButton text={showdown} label={t('equipo.copiar')} done={t('equipo.copiado')} gold />
+        <CopyButton text={showdown} label={t('equipo.copiar')} done={t('equipo.copiado')} primary />
         {equipo.pokepaste_url && (
           <a className="btn btn-ghost" href={equipo.pokepaste_url} target="_blank" rel="noreferrer">
             <IconExternal size={16} /> {t('equipo.pokepaste')}
@@ -195,11 +196,11 @@ export function TeamView({ equipo, torneo }: { equipo: Equipo; torneo?: TorneoRe
       </div>
 
       {/* Datos del registro */}
-      <dl className="marble mx-auto mt-10 grid max-w-3xl gap-4 rounded-2xl p-5 text-sm sm:grid-cols-2">
+      <dl className="panel mx-auto mt-10 grid max-w-3xl gap-4 rounded-2xl p-5 text-sm sm:grid-cols-2">
         {equipo.codigo_alquiler && (
           <div>
             <dt className="label">{t('equipo.alquiler')}</dt>
-            <dd className="pixel text-base text-[var(--accent-strong)]">{equipo.codigo_alquiler}</dd>
+            <dd className="font-mono text-base font-semibold tracking-widest text-[var(--accent-strong)]">{equipo.codigo_alquiler}</dd>
           </div>
         )}
         <div>

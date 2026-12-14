@@ -6,9 +6,9 @@ import { LogoMark } from './Logo';
 export function PageTitle({ title, subtitle, children }: { title: string; subtitle?: string; children?: ReactNode }) {
   return (
     <header className="mb-8 text-center">
-      <h1 className="gold-text text-3xl font-bold sm:text-4xl">{title}</h1>
+      <h1 className="ink text-4xl font-semibold sm:text-5xl">{title}</h1>
       {subtitle && <p className="mt-2 text-[var(--text-muted)]">{subtitle}</p>}
-      <div className="gold-rule mx-auto mt-5 w-48" />
+      <div className="rule rule-diamond mx-auto mt-6 w-56" />
       {children}
     </header>
   );
@@ -17,7 +17,7 @@ export function PageTitle({ title, subtitle, children }: { title: string; subtit
 export function ErrorState({ error, onRetry }: { error: Error; onRetry?: () => void }) {
   const { t } = useI18n();
   return (
-    <div role="alert" className="marble mx-auto max-w-lg rounded-2xl p-8 text-center">
+    <div role="alert" className="panel mx-auto max-w-lg rounded-2xl p-8 text-center">
       <p className="font-display text-xl">{t('error.titulo')}</p>
       <p className="mt-2 text-sm text-[var(--text-muted)]">{error.message}</p>
       {onRetry && (
@@ -31,7 +31,7 @@ export function ErrorState({ error, onRetry }: { error: Error; onRetry?: () => v
 
 export function EmptyState({ title, children }: { title: string; children?: ReactNode }) {
   return (
-    <div className="marble mx-auto max-w-lg rounded-2xl p-10 text-center">
+    <div className="panel mx-auto max-w-lg rounded-2xl p-10 text-center">
       <div className="mx-auto mb-4 w-fit opacity-60">
         <LogoMark size={48} />
       </div>
@@ -45,7 +45,7 @@ export function NotFound({ message }: { message?: string }) {
   const { t } = useI18n();
   return (
     <EmptyState title={message ?? t('error.404')}>
-      <Link to="/" className="btn btn-gold mt-4">
+      <Link to="/" className="btn btn-primary mt-4">
         {t('error.volver')}
       </Link>
     </EmptyState>

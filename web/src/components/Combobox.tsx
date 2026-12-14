@@ -98,7 +98,7 @@ export function Combobox({
                 <span>{o.label}</span>
                 <button
                   type="button"
-                  className="grid h-5 w-5 place-items-center rounded-full hover:bg-[rgb(212_166_42/0.2)]"
+                  className="grid h-5 w-5 place-items-center rounded-full hover:bg-[var(--tint)]"
                   aria-label={t('buscar.quitar', { nombre: o.label })}
                   onClick={() => onChange(values.filter((x) => x !== v))}
                 >
@@ -136,7 +136,7 @@ export function Combobox({
         <ul
           id={listId}
           role="listbox"
-          className="marble absolute z-30 mt-1 max-h-64 w-full overflow-auto rounded-xl !bg-[var(--surface-strong)] p-1 shadow-2xl"
+          className="panel absolute z-30 mt-1 max-h-64 w-full overflow-auto rounded-xl !bg-[var(--surface-strong)] p-1 shadow-2xl"
         >
           {filtered.map((o, i) => (
             <li
@@ -149,7 +149,7 @@ export function Combobox({
                 choose(o);
               }}
               onMouseEnter={() => setActive(i)}
-              className={`flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-sm ${i === active ? 'bg-[rgb(212_166_42/0.16)]' : ''}`}
+              className={`flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-sm ${i === active ? 'bg-[var(--tint)]' : ''}`}
             >
               {o.icon}
               <span className="flex-1 truncate">{o.label}</span>

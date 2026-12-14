@@ -48,7 +48,7 @@ export default function ComparePage() {
       <PageTitle title={t('comparar.titulo')} subtitle={t('comparar.sub')} />
       {list.length === 0 ? (
         <EmptyState title={t('comparar.vacio')}>
-          <Link to="/buscar" className="btn btn-gold mt-4">
+          <Link to="/buscar" className="btn btn-primary mt-4">
             {t('nav.buscar')}
           </Link>
         </EmptyState>
@@ -74,13 +74,13 @@ export default function ComparePage() {
                 initial={{ opacity: 0, y: 16 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: i * 0.12 }}
-                className="marble relative rounded-2xl p-4"
-                style={{ borderColor: `${rankTone(e.puesto).color}55` }}
+                className="panel relative rounded-2xl p-4"
+                style={{ borderColor: `color-mix(in oklab, ${rankTone(e.puesto).color} 40%, transparent)` }}
                 aria-label={`${e.jugador_nombre} · ${nombreTorneo.get(e.torneo_id) ?? e.torneo_id}`}
               >
                 <button
                   type="button"
-                  className="absolute right-3 top-3 rounded-full p-1.5 text-[var(--text-muted)] hover:bg-[rgb(255_255_255/0.06)] hover:text-[var(--text)]"
+                  className="absolute right-3 top-3 rounded-full p-1.5 text-[var(--text-muted)] hover:bg-[var(--surface-sunken)] hover:text-[var(--text)]"
                   onClick={() => compareStore.remove(`${e.regulacion}/${e.id}`)}
                   aria-label={t('comparar.quitar')}
                   title={t('comparar.quitar')}
@@ -115,7 +115,7 @@ function CompareSet({ p, comun }: { p: Equipo['pokemon'][number]; comun: boolean
   const dex = useDex();
   const { t } = useI18n();
   return (
-    <li className={`flex gap-3 rounded-xl border p-2 ${comun ? 'border-[var(--border-strong)] bg-[rgb(212_166_42/0.07)]' : 'border-[var(--border)]'}`}>
+    <li className={`flex gap-3 rounded-xl border p-2 ${comun ? 'border-[var(--border-strong)] bg-[var(--hover)]' : 'border-[var(--border)]'}`}>
       <Sprite especie={p.especie} size={56} />
       <div className="min-w-0 flex-1 text-xs">
         <p className="truncate text-sm font-semibold">
