@@ -20,8 +20,8 @@
     ]
   },
   {
-    "variante": "Alberto Cañuelo",
-    "canonico": "Alberto Cañuelo Gómez",
+    "variante": "Alberto Cañuelo Gómez",
+    "canonico": "Alberto Cañuelo",
     "torneo_id": "birmingham-regional-2025",
     "fuentes": [
       "vgcpastes",
@@ -40,8 +40,8 @@
     ]
   },
   {
-    "variante": "Alex Gómez",
-    "canonico": "Alex Gómez Berna",
+    "variante": "Alex Gómez Berna",
+    "canonico": "Alex Gómez",
     "torneo_id": "birmingham-regional-2025",
     "fuentes": [
       "vgcpastes",
@@ -618,16 +618,6 @@
     ]
   },
   {
-    "variante": "tdumbreon",
-    "canonico": "MegaUmbreonVGC",
-    "torneo_id": "the-grand-champions-festival",
-    "fuentes": [
-      "vgcpastes",
-      "pokepaste",
-      "limitless"
-    ]
-  },
-  {
     "variante": "MichaelderBeste",
     "canonico": "Michael Kelsch",
     "torneo_id": "alpensee-tour-87",
@@ -846,6 +836,16 @@
       "vgcpastes",
       "pokepaste",
       "pokedata"
+    ]
+  },
+  {
+    "variante": "MegaUmbreonVGC",
+    "canonico": "tdumbreon",
+    "torneo_id": "the-grand-champions-festival",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "limitless"
     ]
   },
   {

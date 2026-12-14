@@ -1,0 +1,86 @@
+[
+  {
+    "id": "vgcpastes-m-c-destacados",
+    "grupo": "vgcpastes",
+    "nombre": "VGCPastes · Champions M-C Featured Teams",
+    "activa": true,
+    "tipo": "google-sheets-csv",
+    "preset": "vgcpastes",
+    "url": "https://docs.google.com/spreadsheets/d/1axlwmzPA49rYkqXh7zHvAtSP-TKbM0ijGYBPRflLSWw/edit?gid=1195919278",
+    "formato": "vgc",
+    "regulacion": "m-c",
+    "destacados": true
+  },
+  {
+    "id": "vgcpastes-m-b-destacados",
+    "grupo": "vgcpastes",
+    "nombre": "VGCPastes · Champions M-B Featured Teams",
+    "activa": true,
+    "tipo": "google-sheets-csv",
+    "preset": "vgcpastes",
+    "url": "https://docs.google.com/spreadsheets/d/1axlwmzPA49rYkqXh7zHvAtSP-TKbM0ijGYBPRflLSWw/edit?gid=1774271567",
+    "formato": "vgc",
+    "regulacion": "m-b",
+    "destacados": true
+  },
+  {
+    "id": "vgcpastes-m-a-destacados",
+    "grupo": "vgcpastes",
+    "nombre": "VGCPastes · Champions M-A Featured Teams",
+    "activa": true,
+    "tipo": "google-sheets-csv",
+    "preset": "vgcpastes",
+    "url": "https://docs.google.com/spreadsheets/d/1axlwmzPA49rYkqXh7zHvAtSP-TKbM0ijGYBPRflLSWw/edit?gid=417374305",
+    "formato": "vgc",
+    "regulacion": "m-a",
+    "destacados": true
+  },
+  {
+    "id": "vgcpastes-sv-i-destacados",
+    "grupo": "vgcpastes",
+    "nombre": "VGCPastes · Reg I Featured Teams",
+    "activa": true,
+    "tipo": "google-sheets-csv",
+    "preset": "vgcpastes",
+    "url": "https://docs.google.com/spreadsheets/d/1axlwmzPA49rYkqXh7zHvAtSP-TKbM0ijGYBPRflLSWw/edit?gid=1863148622",
+    "formato": "vgc",
+    "regulacion": "sv-i",
+    "destacados": true
+  },
+  {
+    "id": "vgcpastes-sv-g-destacados",
+    "grupo": "vgcpastes",
+    "nombre": "VGCPastes · Reg G Featured Teams",
+    "activa": true,
+    "tipo": "google-sheets-csv",
+    "preset": "vgcpastes",
+    "url": "https://docs.google.com/spreadsheets/d/1nHEcS0r55JFVlC6EBX5zLgjwdnXTC9KOJnxIkduAs6Y/edit?gid=400819097",
+    "formato": "vgc",
+    "regulacion": "sv-g",
+    "destacados": true
+  },
+  {
+    "id": "vgcpastes-sv-h-destacados",
+    "grupo": "vgcpastes",
+    "nombre": "VGCPastes · Reg H Featured Teams",
+    "activa": true,
+    "tipo": "google-sheets-csv",
+    "preset": "vgcpastes",
+    "url": "https://docs.google.com/spreadsheets/d/1nHEcS0r55JFVlC6EBX5zLgjwdnXTC9KOJnxIkduAs6Y/edit?gid=1033062825",
+    "formato": "vgc",
+    "regulacion": "sv-h",
+    "destacados": true
+  },
+  {
+    "id": "vgcpastes-sv-j-destacados",
+    "grupo": "vgcpastes",
+    "nombre": "VGCPastes · Reg J Featured Teams",
+    "activa": true,
+    "tipo": "google-sheets-csv",
+    "preset": "vgcpastes",
+    "url": "https://docs.google.com/spreadsheets/d/1nHEcS0r55JFVlC6EBX5zLgjwdnXTC9KOJnxIkduAs6Y/edit?gid=212964574",
+    "formato": "vgc",
+    "regulacion": "sv-j",
+    "destacados": true
+  }
+]

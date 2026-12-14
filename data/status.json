@@ -1,15 +1,15 @@
 {
-  "fecha": "2026-12-14T11:53:44.246Z",
-  "duracion_ms": 44906,
-  "torneos_revisados": 634,
+  "fecha": "2026-12-14T12:50:35.563Z",
+  "duracion_ms": 73091,
+  "torneos_revisados": 940,
   "torneos_nuevos": 0,
   "equipos_nuevos": 0,
   "totales": {
-    "torneos": 1673,
-    "equipos": 7908,
-    "jugadores": 3740
+    "torneos": 1666,
+    "equipos": 7905,
+    "jugadores": 3741
   },
-  "revisar": 146,
+  "revisar": 147,
   "fuentes": [
     {
       "fuente": "jugadores",
@@ -24,7 +24,7 @@
       "fuente": "vgcpastes-m-d",
       "ok": true,
       "omitida": false,
-      "revisados": 244,
+      "revisados": 269,
       "nuevos": 0,
       "errores": [],
       "avisos": [
@@ -198,6 +198,84 @@
       ]
     },
     {
+      "fuente": "vgcpastes-m-c-destacados",
+      "ok": true,
+      "omitida": false,
+      "revisados": 422,
+      "nuevos": 0,
+      "errores": [],
+      "avisos": [
+        "Sin cambios desde la última ejecución"
+      ]
+    },
+    {
+      "fuente": "vgcpastes-m-b-destacados",
+      "ok": true,
+      "omitida": false,
+      "revisados": 257,
+      "nuevos": 0,
+      "errores": [],
+      "avisos": [
+        "Sin cambios desde la última ejecución"
+      ]
+    },
+    {
+      "fuente": "vgcpastes-m-a-destacados",
+      "ok": true,
+      "omitida": false,
+      "revisados": 328,
+      "nuevos": 0,
+      "errores": [],
+      "avisos": [
+        "Sin cambios desde la última ejecución"
+      ]
+    },
+    {
+      "fuente": "vgcpastes-sv-i-destacados",
+      "ok": true,
+      "omitida": false,
+      "revisados": 733,
+      "nuevos": 0,
+      "errores": [],
+      "avisos": [
+        "Sin cambios desde la última ejecución"
+      ]
+    },
+    {
+      "fuente": "vgcpastes-sv-g-destacados",
+      "ok": true,
+      "omitida": false,
+      "revisados": 787,
+      "nuevos": 0,
+      "errores": [],
+      "avisos": [
+        "Sin cambios desde la última ejecución"
+      ]
+    },
+    {
+      "fuente": "vgcpastes-sv-h-destacados",
+      "ok": true,
+      "omitida": false,
+      "revisados": 816,
+      "nuevos": 0,
+      "errores": [],
+      "avisos": [
+        "Sin cambios desde la última ejecución",
+        "H1050: fila incompleta (fecha o especies), se omite"
+      ]
+    },
+    {
+      "fuente": "vgcpastes-sv-j-destacados",
+      "ok": true,
+      "omitida": false,
+      "revisados": 24,
+      "nuevos": 0,
+      "errores": [],
+      "avisos": [
+        "Sin cambios desde la última ejecución"
+      ]
+    },
+    {
       "fuente": "limitless",
       "ok": true,
       "omitida": false,
@@ -234,7 +312,6 @@
       "nuevos": 0,
       "errores": [],
       "avisos": [
-        "Tabla de campeones desde la caché: HTTP 403 en https://bulbapedia.bulbagarden.net/w/api.php?action=parse&page=World%20Championships&prop=wikitext&format=json&redirects=1",
         "Mundial 2026: HTTP 403 en https://bulbapedia.bulbagarden.net/w/api.php?action=parse&page=2026%20Pok%C3%A9mon%20World%20Championships&prop=wikitext&format=json&redirects=1&section=0"
       ]
     },
@@ -242,7 +319,7 @@
       "fuente": "pokepaste",
       "ok": true,
       "omitida": false,
-      "revisados": 1567,
+      "revisados": 1568,
       "nuevos": 0,
       "errores": [],
       "avisos": [
@@ -254,7 +331,9 @@
         "Paste 1f8842ea43578351: no coincide con el equipo de Kaito Arii",
         "Paste 6d1adb55d37175c3: no coincide con el equipo de Maurice Uteg",
         "Paste ff3960f9918e5cc9: no coincide con el equipo de Kyle Livinghouse",
-        "Paste a3c344c59a450d66: no coincide con el equipo de TyphoeusVGC"
+        "Paste a3c344c59a450d66: no coincide con el equipo de TyphoeusVGC",
+        "Paste 3f1172f05dbb7228: no coincide con el equipo de Arsal Puri",
+        "Paste 484ae68f916ace34: no coincide con el equipo de Haruki Sato"
       ]
     }
   ]

@@ -86,20 +86,20 @@
     ],
     "detalle": {
       "publicado": [
-        "Kyogre",
-        "Incineroar",
-        "Rillaboom",
-        "Tsareena",
-        "Urshifu",
-        "Tornadus"
-      ],
-      "descartado": [
         "Calyrex-Shadow",
         "Chi-Yu",
         "Urshifu-Rapid-Strike",
         "Indeedee-F",
         "Tornadus",
         "Flutter Mane"
+      ],
+      "descartado": [
+        "Kyogre",
+        "Incineroar",
+        "Rillaboom",
+        "Tsareena",
+        "Urshifu",
+        "Tornadus"
       ]
     }
   },
@@ -227,6 +227,22 @@
       "equipos": [
         "bb1ea7c4d3b3",
         "92ecc431e370"
+      ]
+    }
+  },
+  {
+    "tipo": "puesto_duplicado",
+    "mensaje": "Hay 2 equipos con el puesto 2 en japan-nationals-2024: Kiwamu Endo, Alcana.",
+    "torneo_id": "japan-nationals-2024",
+    "jugador": null,
+    "fuentes": [
+      "pokepaste",
+      "vgcpastes"
+    ],
+    "detalle": {
+      "equipos": [
+        "b37862731de6",
+        "40feb4ec73e0"
       ]
     }
   },
@@ -387,16 +403,16 @@
   },
   {
     "tipo": "alias_automatico",
-    "mensaje": "Perfiles unidos automáticamente: \"Alberto Cañuelo\" → \"Alberto Cañuelo Gómez\" (mismo equipo y puesto en birmingham-regional-2025). Si no son la misma persona, añade \"Alberto Cañuelo\": \"Alberto Cañuelo\" en config/alias.json.",
+    "mensaje": "Perfiles unidos automáticamente: \"Alberto Cañuelo Gómez\" → \"Alberto Cañuelo\" (mismo equipo y puesto en birmingham-regional-2025). Si no son la misma persona, añade \"Alberto Cañuelo Gómez\": \"Alberto Cañuelo Gómez\" en config/alias.json.",
     "torneo_id": "birmingham-regional-2025",
-    "jugador": "Alberto Cañuelo",
+    "jugador": "Alberto Cañuelo Gómez",
     "fuentes": [
       "vgcpastes",
       "pokepaste",
       "pokedata"
     ],
     "detalle": {
-      "canonico": "Alberto Cañuelo Gómez"
+      "canonico": "Alberto Cañuelo"
     }
   },
   {
@@ -415,16 +431,16 @@
   },
   {
     "tipo": "alias_automatico",
-    "mensaje": "Perfiles unidos automáticamente: \"Alex Gómez\" → \"Alex Gómez Berna\" (mismo equipo y puesto en birmingham-regional-2025). Si no son la misma persona, añade \"Alex Gómez\": \"Alex Gómez\" en config/alias.json.",
+    "mensaje": "Perfiles unidos automáticamente: \"Alex Gómez Berna\" → \"Alex Gómez\" (mismo equipo y puesto en birmingham-regional-2025). Si no son la misma persona, añade \"Alex Gómez Berna\": \"Alex Gómez Berna\" en config/alias.json.",
     "torneo_id": "birmingham-regional-2025",
-    "jugador": "Alex Gómez",
+    "jugador": "Alex Gómez Berna",
     "fuentes": [
       "vgcpastes",
       "pokepaste",
       "pokedata"
     ],
     "detalle": {
-      "canonico": "Alex Gómez Berna"
+      "canonico": "Alex Gómez"
     }
   },
   {
@@ -1225,20 +1241,6 @@
   },
   {
     "tipo": "alias_automatico",
-    "mensaje": "Perfiles unidos automáticamente: \"tdumbreon\" → \"MegaUmbreonVGC\" (mismo equipo y puesto en the-grand-champions-festival). Si no son la misma persona, añade \"tdumbreon\": \"tdumbreon\" en config/alias.json.",
-    "torneo_id": "the-grand-champions-festival",
-    "jugador": "tdumbreon",
-    "fuentes": [
-      "vgcpastes",
-      "pokepaste",
-      "limitless"
-    ],
-    "detalle": {
-      "canonico": "MegaUmbreonVGC"
-    }
-  },
-  {
-    "tipo": "alias_automatico",
     "mensaje": "Perfiles unidos automáticamente: \"MichaelderBeste\" → \"Michael Kelsch\" (mismo equipo y puesto en alpensee-tour-87). Si no son la misma persona, añade \"MichaelderBeste\": \"MichaelderBeste\" en config/alias.json.",
     "torneo_id": "alpensee-tour-87",
     "jugador": "MichaelderBeste",
@@ -1544,6 +1546,20 @@
     ],
     "detalle": {
       "canonico": "Tang Shiliang"
+    }
+  },
+  {
+    "tipo": "alias_automatico",
+    "mensaje": "Perfiles unidos automáticamente: \"MegaUmbreonVGC\" → \"tdumbreon\" (mismo equipo y puesto en the-grand-champions-festival). Si no son la misma persona, añade \"MegaUmbreonVGC\": \"MegaUmbreonVGC\" en config/alias.json.",
+    "torneo_id": "the-grand-champions-festival",
+    "jugador": "MegaUmbreonVGC",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "limitless"
+    ],
+    "detalle": {
+      "canonico": "tdumbreon"
     }
   },
   {
@@ -1983,8 +1999,8 @@
         "b6184cbce736",
         "87f647994d6b",
         "5fb5b860d252",
-        "ecba13e49887",
-        "048fe132ceab",
+        "7c9a7f98481b",
+        "40a6acd55bba",
         "af284824339c",
         "4e794f2a7111",
         "7a594501dcf9"
