@@ -1,10 +1,9 @@
 {
-  "$comentario": "Datos públicos del sitio. Cambia siteUrl si usas otro dominio (y la variable DATA_BASE_URL en GitHub). contactoUrl es el único enlace de contacto (perfiles, privacidad y errores).",
+  "$comentario": "Datos públicos del sitio. Cambia siteUrl si usas otro dominio (y la variable DATA_BASE_URL en GitHub). contactoEmail es la dirección pública para perfiles, privacidad y errores.",
   "nombre": "PokeHall",
   "lema": "El top 5 de cada torneo de VGC, de 2009 a Pokémon Champions",
   "siteUrl": "https://pokehall.pages.dev",
   "repoUrl": "https://github.com/FrancoMx3/PokeHall",
-  "contactoUrl": "https://www.instagram.com/franco_triplem/",
-  "contactoNombre": "@franco_triplem",
+  "contactoEmail": "franco.m.m.mendoza@gmail.com",
   "horasDesactualizado": 48
 }

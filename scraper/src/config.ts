@@ -109,8 +109,7 @@ const SiteSchema = z.object({
   siteUrl: z.string().url(),
   repoUrl: z.string().url(),
   /** Único canal de contacto: completar u ocultar un perfil y avisar de errores. */
-  contactoUrl: z.string().url(),
-  contactoNombre: z.string(),
+  contactoEmail: z.email(),
   horasDesactualizado: z.number().default(48),
 });
 export type SiteConfig = z.infer<typeof SiteSchema>;

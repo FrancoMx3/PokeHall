@@ -2,7 +2,8 @@ import type { JugadorDetalle, JugadorResumen, Manifest, TorneoResumen } from '@p
 import { motion } from 'framer-motion';
 import { useEffect, useMemo, type CSSProperties } from 'react';
 import { Link, useParams } from 'react-router';
-import { IconExternal, SocialIcon } from '../components/Icons';
+import { SocialIcon } from '../components/Icons';
+import { Contact } from '../components/Contact';
 import { Medal } from '../components/Medal';
 import { juegoInfo, regInfo } from '../components/RegChip';
 import { EASE } from '../lib/motion';
@@ -14,7 +15,6 @@ import { BallOutline } from '../components/Logo';
 import { useI18n } from '../i18n';
 import { useData } from '../lib/data';
 import { countryName, flag, formatDate, formatNumber } from '../lib/format';
-import { SITE } from '../lib/site';
 
 export default function PlayerPage() {
   const { id = '' } = useParams();
@@ -215,11 +215,10 @@ function Plaque({ d }: { d: JugadorDetalle }) {
         </ol>
       </section>
 
-      <footer className="flex flex-wrap items-center justify-center gap-3 text-sm text-[var(--text-muted)]">
+      <footer className="flex flex-col items-center gap-3 text-center text-sm text-[var(--text-muted)]">
         <span>{t('jugador.automatico')}</span>
-        <a className="inline-flex items-center gap-1 text-[var(--accent)] hover:underline" href={SITE.contacto} target="_blank" rel="noreferrer">
-          {t('jugador.reclamar')} <IconExternal size={14} />
-        </a>
+        <span>{t('jugador.reclamar')}</span>
+        <Contact perfil />
       </footer>
     </article>
   );

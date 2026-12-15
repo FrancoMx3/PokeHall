@@ -1,6 +1,7 @@
 import type { Status } from '@pokehall/shared';
 import type { ReactNode } from 'react';
 import { IconExternal } from '../components/Icons';
+import { Contact } from '../components/Contact';
 import { UpdateIndicator } from '../components/Layout';
 import { LogoMark } from '../components/Logo';
 import { PageTitle } from '../components/States';
@@ -93,14 +94,10 @@ export default function AboutPage() {
         </p>
         <p>
           {es
-            ? 'Para completar u ocultar tu perfil, o para avisar de un error en los datos, escríbeme por Instagram:'
-            : 'To complete or hide your profile, or to report a data error, message me on Instagram:'}
+            ? 'Escríbeme para completar u ocultar tu perfil o para avisarme de un error en los datos.'
+            : 'Email me to complete or hide your profile, or to report a data error.'}
         </p>
-        <div>
-          <a className="btn btn-primary" href={SITE.contacto} target="_blank" rel="noreferrer">
-            {SITE.contactoNombre} <IconExternal size={14} />
-          </a>
-        </div>
+        <Contact />
         <p className="text-sm text-[var(--text-muted)]">
           {es
             ? 'Si pides ocultar tu perfil, tu nombre se sustituye por "Jugador oculto" en todos los equipos en la siguiente actualización.'

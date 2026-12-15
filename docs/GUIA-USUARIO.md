@@ -241,7 +241,7 @@ Para editar un archivo desde la web de GitHub: ábrelo → icono del lápiz → 
 
 ### 8.3 Perfiles de jugador
 
-- La web tiene **un único enlace de contacto**: tu Instagram ([@franco_triplem](https://www.instagram.com/franco_triplem/)), en «Acerca de» y al pie de cada perfil. Para cambiarlo, edita `contactoUrl` y `contactoNombre` en `config/site.json`.
+- El correo público se configura en `contactoEmail` de `config/site.json`. En «Acerca de» y los perfiles, «Escribir en Gmail» prepara un correo con destinatario y asunto. También se puede pulsar la dirección para usar otra aplicación o copiarla. Si cambias el correo, actualiza además el contacto en `README.md`. No necesitas configurar credenciales de Gmail.
 - Para completar uno, añade una fila a `config/jugadores.csv` (`id,nombre,alias,pais,division,twitter,youtube,twitch,bluesky,oculto`). Para esconderlo, pon `TRUE` en `oculto`.
 - De los jugadores **Junior** y **Senior** (menores) nunca se muestra perfil ni redes, solo el resultado.
 
@@ -285,6 +285,7 @@ Para pedir cambios a una IA (Claude u otra), dile que lea primero `CLAUDE.md` y 
 | 2026-12-14 | Primera versión: despliegue desde cero (GitHub, Cloudflare Pages, bot en Workers), recolector cada 3 h con autodescubrimiento, validación antes de publicar y alertas, alias automáticos de jugadores, mantenimiento y solución de problemas. |
 | 2026-12-14 | Tercera versión: la regulación del nombre del torneo se reconoce escrita de cualquier forma y nunca antes de existir; sprites encuadrados y animados; validaciones nuevas. En la web: estadística de uso mensual corregida con comparativa entre regulaciones, fondo con degradado beige en el tema claro y fondo animado con Poké Ball y siluetas del meta. |
 | 2026-12-14 | Segunda versión: pestañas «Featured Teams» de VGCPastes, juegos nuevos detectados solos, fecha de inicio que se ajusta sola, eventos con puntos para el Mundial (Nacionales, Global Challenges) y separación de torneos homónimos, alertas sin repetir, contacto único por Instagram. |
+| 2026-12-14 | El contacto público pasó de Instagram al correo configurado en `contactoEmail`. «Acerca de» y los perfiles ofrecen redacción en Gmail, copia de la dirección y apertura en otra aplicación de correo. |
 
 ## 2026-12-14 · Publicar la versión 6
 

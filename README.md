@@ -162,4 +162,4 @@ Los casos dudosos se acumulan en `data/revisar.json`, por ejemplo el mismo equip
 
 Los créditos de los sprites están en `web/public/sprites/CREDITOS.txt`.
 
-¿Quieres completar, ocultar o corregir un perfil? Escribe por Instagram a [@franco_triplem](https://www.instagram.com/franco_triplem/).
+¿Quieres completar, ocultar o corregir un perfil? Escribe a [franco.m.m.mendoza@gmail.com](mailto:franco.m.m.mendoza@gmail.com?subject=PokeHall).

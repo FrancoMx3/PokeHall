@@ -5,7 +5,6 @@ export const SITE = {
   lema: site.lema,
   url: site.siteUrl,
   repo: site.repoUrl,
-  contacto: site.contactoUrl,
-  contactoNombre: site.contactoNombre,
+  contactoEmail: site.contactoEmail,
   horasDesactualizado: site.horasDesactualizado,
 };
