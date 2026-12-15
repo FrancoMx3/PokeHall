@@ -16,6 +16,7 @@ import { Sprite } from './Sprite';
 import { Combobox } from './Combobox';
 import { DebouncedInput } from './DebouncedInput';
 import { CopyButton } from './CopyButton';
+import { BuildFilter } from './BuildFilter';
 import { filtrarListas } from '../lib/explore';
 import { groupRegs, juegoName } from '../lib/regs';
 
@@ -156,6 +157,24 @@ export function ExtendedSearch({
               />
             </label>
             <label className="block">
+              <span className="label">{t('buscar.tipo')}</span>
+              <select
+                className="input"
+                value={vista}
+                onChange={(e) => {
+                  const p = new URLSearchParams(params);
+                  p.set('vista', e.target.value);
+                  set(p);
+                }}
+              >
+                <option value="todos">{t('buscar.tipo.todos')}</option>
+                <option value="general">{t('buscar.tipo.top5')}</option>
+                <option value="ampliado">{t('buscar.tipo.ampliado')}</option>
+                <option value="alquiler">{t('buscar.tipo.alquiler')}</option>
+                <option value="japon">{t('buscar.tipo.japon')}</option>
+              </select>
+            </label>
+            <label className="block">
               <span className="label">{t('buscar.regulacion')}</span>
               <select
                 className="input"
@@ -221,38 +240,18 @@ export function ExtendedSearch({
                 onChange={(jugador) => change({ jugador })}
               />
             </label>
-            <Combobox
-              label={es ? 'Aplicar la build a' : 'Match build on'}
-              placeholder={es ? 'Cualquier integrante' : 'Any member'}
-              options={options}
-              values={params.get('sp') ? [params.get('sp')!] : []}
-              multiple={false}
-              onChange={(v) => change({ sp: v[0] ?? '' })}
+            <BuildFilter
+              reg={reg || 'm-c'}
+              especie={params.get('sp')}
+              onChange={(patch) => {
+                const p = new URLSearchParams(params);
+                for (const [k, v] of Object.entries(patch)) {
+                  if (v) p.set(k, v);
+                  else p.delete(k);
+                }
+                set(p);
+              }}
             />
-            <p className="text-xs text-[var(--text-muted)]">
-              {es
-                ? 'Nombres exactos del set de un mismo Pokémon. Separa los movimientos con comas.'
-                : 'Exact names on one Pokémon. Separate moves with commas.'}
-            </p>
-            <div className="grid grid-cols-2 gap-2">
-              {(
-                [
-                  ['mov', es ? 'Movimientos' : 'Moves'],
-                  ['obj', es ? 'Objeto' : 'Item'],
-                  ['hab', es ? 'Habilidad' : 'Ability'],
-                  ['nat', es ? 'Naturaleza' : 'Nature'],
-                  ['tera', 'Tera'],
-                ] as const
-              ).map(([key, label]) => (
-                <label key={key}>
-                  <span className="label">{label}</span>
-                  <DebouncedInput
-                    value={params.get(key) ?? ''}
-                    onChange={(v) => change({ [key]: v })}
-                  />
-                </label>
-              ))}
-            </div>
             <label className="block">
               <span className="label">{es ? 'Evento o temporada' : 'Event or season'}</span>
               <select

@@ -62,8 +62,8 @@ export default function ToolsPage() {
   const { lang } = useI18n(),
     es = lang === 'es';
   const [params, setParams] = useSearchParams();
-  const tool = ['damage', 'speed'].includes(params.get('vista') ?? '')
-    ? params.get('vista')!
+  const tool = ['damage', 'speed', 'laboratorio'].includes(params.get('vista') ?? '')
+    ? (params.get('vista') as 'damage' | 'speed' | 'laboratorio')
     : 'damage';
   const dex = useData<DexData>('tools-dex.json');
   const [ruleIndex, setRule] = useState(() =>
