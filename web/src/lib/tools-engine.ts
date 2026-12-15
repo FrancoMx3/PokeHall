@@ -301,6 +301,7 @@ export function coverage(
 ) {
   const g = Generations.get(gen as GenerationNum);
   const members = team.map((id) => ({
+    id,
     form: g.species.get(toID(id)),
     moves: (attacks[id] ?? []).map((m) => g.moves.get(toID(m))),
   }));
@@ -310,20 +311,21 @@ export function coverage(
       const factors = members.map(
         ({ form }) => form?.types.reduce<number>((n, k) => n * (t.effectiveness[k] ?? 1), 1) ?? 1,
       );
-      const covered = members.filter(({ moves }) =>
+      const cubiertoPor = members.filter(({ moves }) =>
         moves.some(
           (m) =>
             m?.category &&
             m.category !== 'Status' &&
             g.types.get(toID(m.type))?.effectiveness[t.name] === 2,
         ),
-      ).length;
+      ).map((m) => m.id);
       return {
         type: t.name,
         weak: factors.filter((x) => x > 1).length,
         resist: factors.filter((x) => x > 0 && x < 1).length,
         immune: factors.filter((x) => x === 0).length,
-        covered,
+        covered: cubiertoPor.length,
+        cubiertoPor,
       };
     });
 }

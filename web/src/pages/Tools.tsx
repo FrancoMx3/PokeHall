@@ -746,8 +746,10 @@ function Coverage({
                 <td>{r.weak}</td>
                 <td>{r.resist}</td>
                 <td>{r.immune}</td>
-                <td>
-                  {r.covered}/{team.length}
+                <td
+                  title={r.cubiertoPor.map((id) => dex.species[id]?.n ?? id).join(', ')}
+                >
+                  {r.cubiertoPor.length}/{team.length}
                 </td>
               </tr>
             ))}
