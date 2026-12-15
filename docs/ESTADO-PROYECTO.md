@@ -11,7 +11,7 @@ La rama y la etiqueta version-claude conservan f0dadb73. Consultar [Restauració
 - Auditoría del archivo actual: perfiles 3.741 y totales por_reg coherentes. Las 7.712 combinaciones ataque/defensa del archivo de SV devolvieron un resultado válido (ataques elegibles de un golpe). Rillaboom M-C: 455 usos, 455 naturalezas reconocidas y 46 repartos y velocidades completos; no confundir denominadores.
 - Verificación de Chrome sobre build real a 320, 390 y 1280: análisis de Champions, daño SV, núcleo de cuatro especies con 77 equipos y ranking de prestigio. Sin overflow ni errores de página. Hay 282 pruebas en 28 archivos; lint, tipos y build verificados. El renderizado muestra un aviso informativo de tiempos de hooks, no un fallo.
 - `npm audit` informa cuatro vulnerabilidades moderadas en css-what 6.2.2 mediante cheerio-select del recolector. Se validan HTML remotos, no selectores de usuarios. Evaluar una actualización compatible de Cheerio/css-what sin forzar un downgrade; no ocultar el riesgo. La web no tiene vulnerabilidades conocidas en npm audit de producción.
-- Verificado también el acceso sin conexión al análisis de Champions y SV después de abrirlo. Publicación en GitHub pendiente al escribir este estado. Tras el push: comprobar CI, recolector automático y estado de version-claude. No cambiar DATA_VERSION si no cambian los JSON.
+- Verificado también el acceso sin conexión al análisis de Champions y SV después de abrirlo. Publicado en main como 14d07840. CI remota 49464279352 verificada con éxito. El respaldo version-claude no se modifica. No cambiar DATA_VERSION si no cambian los JSON.
 
 ## Para la siguiente sesión
 
