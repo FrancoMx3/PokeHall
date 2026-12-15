@@ -303,45 +303,73 @@ export default function ToolsPage() {
               )}
             </section>
           ) : (
-            <section
-              className="panel mt-5 rounded-2xl p-5 text-center"
-              aria-live="polite"
-              aria-busy={calculating}
-            >
-              <div className="grid grid-cols-2 gap-4">
-                {[speedA, speedB].map((s, i) => (
-                  <div key={i}>
-                    <strong className="text-3xl text-[var(--accent)]">{s?.effective ?? '—'}</strong>
-                    <p>{i ? b.species : a.species}</p>
-                    {s && (
-                      <small>
-                        {es ? 'Antes de modificadores' : 'Before modifiers'}: {s.base}
-                      </small>
-                    )}
-                  </div>
-                ))}
-              </div>
-              {speedA && speedB && (
-                <p className="mt-4 font-semibold">
-                  {speedA.effective === speedB.effective
-                    ? es
-                      ? 'Empate de velocidad'
-                      : 'Speed tie'
-                    : speedA.effective > speedB.effective
+            <>
+              {/* Resultado de velocidad primero, prominentemente */}
+              <section
+                className="panel mt-5 rounded-2xl p-6 text-center"
+                aria-live="polite"
+                aria-busy={calculating}
+              >
+                <div className="grid grid-cols-2 gap-6 items-end">
+                  {[speedA, speedB].map((s, i) => (
+                    <div key={i} className="flex flex-col items-center gap-2">
+                      <strong className="text-4xl text-[var(--accent)] font-bold">
+                        {s?.effective ?? '—'}
+                      </strong>
+                      <p className="font-semibold">{i ? b.species : a.species}</p>
+                      {s && (
+                        <small className="text-[var(--text-muted)]">
+                          {es ? 'Estadística base' : 'Base stat'}: {s.base}
+                        </small>
+                      )}
+                    </div>
+                  ))}
+                </div>
+                {speedA && speedB && (
+                  <p className="mt-5 font-semibold text-[var(--text-strong)]">
+                    {speedA.effective === speedB.effective
                       ? es
-                        ? a.species + ' es más rápido'
-                        : a.species + ' is faster'
-                      : es
-                        ? b.species + ' es más rápido'
-                        : b.species + ' is faster'}
+                        ? 'Empate de velocidad'
+                        : 'Speed tie'
+                      : speedA.effective > speedB.effective
+                        ? es
+                          ? a.species + ' es más rápido'
+                          : a.species + ' is faster'
+                        : es
+                          ? b.species + ' es más rápido'
+                          : b.species + ' is faster'}
+                  </p>
+                )}
+                <p className="mt-3 text-xs text-[var(--text-muted)] max-w-md mx-auto">
+                  {es
+                    ? 'Incluye naturaleza, etapas, objeto, habilidad, estado, clima, terreno y Viento Afín. No incluye Espacio Raro.'
+                    : 'Includes nature, stages, item, ability, status, weather, terrain and Tailwind. Trick Room not included.'}
                 </p>
-              )}
-              <p className="mt-2 text-xs text-[var(--text-muted)]">
-                {es
-                  ? 'Incluye naturaleza, etapas, objeto, habilidad, clima, terreno, parálisis y Viento Afín. No incluye Espacio Raro.'
-                  : 'Includes nature, stages, item, ability, weather, terrain, paralysis and Tailwind. Trick Room not included.'}
-              </p>
-            </section>
+              </section>
+
+              {/* Configuración de entrada debajo del resultado */}
+              <div className="mt-8 grid gap-5 xl:grid-cols-2">
+                <SetEditor
+                  title={es ? 'Pokémon A' : 'Pokémon A'}
+                  value={a}
+                  onChange={setA}
+                  rules={rules}
+                  options={options}
+                  dex={dex.data}
+                  movimientosEspecie={movimientosMap.get(toId(a.species)) ?? []}
+                />
+                <SetEditor
+                  title={es ? 'Pokémon B' : 'Pokémon B'}
+                  value={b}
+                  onChange={setB}
+                  rules={rules}
+                  options={options}
+                  dex={dex.data}
+                  movimientosEspecie={movimientosMap.get(toId(b.species)) ?? []}
+                />
+              </div>
+              <FieldEditor field={field} setField={setField} speed={true} gen={rules.gen} />
+            </>
           )}
         </>
       )}
