@@ -1075,6 +1075,19 @@
   },
   {
     "tipo": "alias_automatico",
+    "mensaje": "Perfiles unidos automáticamente: \"kazuki k.\" → \"Kazuki Kage\" (mismo equipo y puesto en pokemon-world-championships-2026). Si no son la misma persona, añade \"kazuki k.\": \"kazuki k.\" en config/alias.json.",
+    "torneo_id": "pokemon-world-championships-2026",
+    "jugador": "kazuki k.",
+    "fuentes": [
+      "pokedata",
+      "bulbapedia"
+    ],
+    "detalle": {
+      "canonico": "Kazuki Kage"
+    }
+  },
+  {
+    "tipo": "alias_automatico",
     "mensaje": "Perfiles unidos automáticamente: \"Kevin H.\" → \"Kevin Han\" (mismo equipo y puesto en pokemon-world-championships-2025). Si no son la misma persona, añade \"Kevin H.\": \"Kevin H.\" en config/alias.json.",
     "torneo_id": "pokemon-world-championships-2025",
     "jugador": "Kevin H.",
@@ -1619,7 +1632,7 @@
   },
   {
     "tipo": "alias_automatico",
-    "mensaje": "Perfiles unidos automáticamente: \"Vikram T.\" → \"vikramthiagaraj\" (mismo equipo y puesto en pokemon-world-championships-2026). Si no son la misma persona, añade \"Vikram T.\": \"Vikram T.\" en config/alias.json.",
+    "mensaje": "Perfiles unidos automáticamente: \"Vikram T.\" → \"Vikram Thiagarajan\" (mismo equipo y puesto en pokemon-world-championships-2026). Si no son la misma persona, añade \"Vikram T.\": \"Vikram T.\" en config/alias.json.",
     "torneo_id": "pokemon-world-championships-2026",
     "jugador": "Vikram T.",
     "fuentes": [
@@ -1628,7 +1641,22 @@
       "pokedata"
     ],
     "detalle": {
-      "canonico": "vikramthiagaraj"
+      "canonico": "Vikram Thiagarajan"
+    }
+  },
+  {
+    "tipo": "alias_automatico",
+    "mensaje": "Perfiles unidos automáticamente: \"vikramthiagaraj\" → \"Vikram Thiagarajan\" (mismo equipo y puesto en pokemon-world-championships-2026). Si no son la misma persona, añade \"vikramthiagaraj\": \"vikramthiagaraj\" en config/alias.json.",
+    "torneo_id": "pokemon-world-championships-2026",
+    "jugador": "vikramthiagaraj",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "pokedata",
+      "bulbapedia"
+    ],
+    "detalle": {
+      "canonico": "Vikram Thiagarajan"
     }
   },
   {

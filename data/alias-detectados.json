@@ -500,6 +500,15 @@
     ]
   },
   {
+    "variante": "kazuki k.",
+    "canonico": "Kazuki Kage",
+    "torneo_id": "pokemon-world-championships-2026",
+    "fuentes": [
+      "pokedata",
+      "bulbapedia"
+    ]
+  },
+  {
     "variante": "Kevin H.",
     "canonico": "Kevin Han",
     "torneo_id": "pokemon-world-championships-2025",
@@ -889,12 +898,23 @@
   },
   {
     "variante": "Vikram T.",
-    "canonico": "vikramthiagaraj",
+    "canonico": "Vikram Thiagarajan",
     "torneo_id": "pokemon-world-championships-2026",
     "fuentes": [
       "vgcpastes",
       "pokepaste",
       "pokedata"
+    ]
+  },
+  {
+    "variante": "vikramthiagaraj",
+    "canonico": "Vikram Thiagarajan",
+    "torneo_id": "pokemon-world-championships-2026",
+    "fuentes": [
+      "vgcpastes",
+      "pokepaste",
+      "pokedata",
+      "bulbapedia"
     ]
   },
   {

@@ -1,15 +1,15 @@
 {
-  "fecha": "2026-12-15T03:03:02.518Z",
-  "duracion_ms": 87262,
-  "torneos_revisados": 940,
-  "torneos_nuevos": 0,
-  "equipos_nuevos": 0,
+  "fecha": "2026-12-15T10:07:58.849Z",
+  "duracion_ms": 96637,
+  "torneos_revisados": 941,
+  "torneos_nuevos": 1,
+  "equipos_nuevos": 13,
   "totales": {
-    "torneos": 1666,
-    "equipos": 7905,
-    "jugadores": 3741
+    "torneos": 1667,
+    "equipos": 7910,
+    "jugadores": 3743
   },
-  "revisar": 147,
+  "revisar": 149,
   "fuentes": [
     {
       "fuente": "jugadores",
@@ -280,7 +280,7 @@
       "ok": true,
       "omitida": false,
       "revisados": 1354,
-      "nuevos": 0,
+      "nuevos": 5,
       "errores": [],
       "avisos": [
         "Sin LIMITLESS_API_KEY: se usa el acceso público de la API"
@@ -309,12 +309,9 @@
       "ok": true,
       "omitida": false,
       "revisados": 46,
-      "nuevos": 0,
+      "nuevos": 3,
       "errores": [],
-      "avisos": [
-        "Tabla de campeones desde la caché: HTTP 403 en https://bulbapedia.bulbagarden.net/w/api.php?action=parse&page=World%20Championships&prop=wikitext&format=json&redirects=1",
-        "Mundial 2026: HTTP 403 en https://bulbapedia.bulbagarden.net/w/api.php?action=parse&page=2026%20Pok%C3%A9mon%20World%20Championships&prop=wikitext&format=json&redirects=1&section=0"
-      ]
+      "avisos": []
     },
     {
       "fuente": "pokepaste",
