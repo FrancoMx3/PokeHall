@@ -6,6 +6,7 @@
  *
  * Opciones: --sin-sprites (no descarga sprites nuevos).
  */
+import { collectLibrary } from './library';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadFixtureRoutes, runPipeline } from './pipeline';
@@ -16,6 +17,8 @@ const args = new Set(process.argv.slice(2));
 const fixtures = args.has('--fixtures');
 
 async function main() {
+  if (args.has('--sprites-externos')) return collectLibrary(root, true, true);
+  if (args.has('--biblioteca')) return collectLibrary(root, false, !args.has('--sin-sprites'));
   if (fixtures) {
     const out = join(root, 'scraper', '.out');
     await runPipeline({
@@ -40,6 +43,7 @@ async function main() {
     spritesDir: join(root, 'web', 'public', 'sprites'),
     downloadSprites: !args.has('--sin-sprites'),
   });
+  await collectLibrary(root, false, !args.has('--sin-sprites'));
 }
 
 main().catch((err) => {

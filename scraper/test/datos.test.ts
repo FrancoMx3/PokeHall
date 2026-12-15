@@ -2,6 +2,11 @@ import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
+  type Biblioteca,
+  partes,
+  sha1,
+  RegistroSchema,
+  LadderSchema,
   type DexData,
   type MetaStats,
   DATA_VERSION,
@@ -302,3 +307,63 @@ it('recuenta cada forma desde los equipos publicados, sin reutilizar el agregado
     }
   }
 }, 30000);
+
+describe('Muestras externas publicadas', () => {
+  const dir = resolve(db, '../../web/public/data/biblioteca');
+  const json = (name: string): unknown =>
+    JSON.parse(readFileSync(resolve(dir, name + '.json'), 'utf8'));
+  const doc = json('index') as Biblioteca;
+  it('admite solo tablas de uso válidas, únicas por regulación y modalidad', () => {
+    const claves = new Set<string>();
+    for (const table of doc.ladder) {
+      const item = LadderSchema.parse(table);
+      const key = item.reg + item.modo;
+      expect(claves.has(key)).toBe(false);
+      claves.add(key);
+      expect(new Set(item.filas.map((r) => toId(r.nombre))).size).toBe(item.filas.length);
+      expect(Number.isFinite(Date.parse(table.fecha))).toBe(true);
+    }
+  });
+  it('comprueba cada archivo y reconstruye las tasas de Japón sin contar informes sueltos', () => {
+    for (const g of doc.grupos) {
+      for (const [mode, total] of Object.entries(g.modos)) {
+        if (!total) continue;
+        const rows = partes(g.reg, mode, total).flatMap((file) =>
+          RegistroSchema.array().parse(json(file)),
+        );
+        const loaded = new Map<string, unknown[]>();
+        for (const r of rows) {
+          if (!r.detalle) continue;
+          const [name, i] = r.detalle;
+          if (!loaded.has(name)) {
+            const data = json(name) as unknown[];
+            expect('sets-' + sha1(JSON.stringify(data)).slice(0, 16)).toBe(name);
+            loaded.set(name, data);
+          }
+          const sets = loaded.get(name)?.[i];
+          if (!sets) throw Error('Datos de sets ausentes en ' + name);
+          RegistroSchema.parse({ ...r, datos: sets });
+        }
+        expect(rows.length).toBe(total);
+        expect(rows.every((r) => (r.reg ?? 'otros') === g.reg)).toBe(true);
+        if (mode === 'ampliado')
+          expect(rows.every((r) => r.clase === 'resultado' && r.puesto !== null)).toBe(true);
+        if (mode === 'alquiler') {
+          expect(rows.every((r) => r.codigo !== null)).toBe(true);
+          expect(new Set(rows.map((r) => r.codigo)).size).toBe(rows.length);
+        }
+        if (mode !== 'japon') continue;
+        expect(rows.every((r) => r.origen === 'liberty')).toBe(true);
+        expect(
+          rows.every((r) => !/[ぁ-んァ-ヶ一-龯]/.test(JSON.stringify([r.titulo, r.datos]))),
+        ).toBe(true);
+        const listas = rows.filter((r) => r.clase === 'ladder');
+        expect(g.japon.muestra).toBe(listas.length);
+        const counts: Record<string, number> = {};
+        for (const row of listas)
+          for (const name of row.pokemon) counts[name] = (counts[name] ?? 0) + 1;
+        expect(counts).toEqual(g.japon.usos);
+      }
+    }
+  });
+});

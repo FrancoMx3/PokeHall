@@ -5,6 +5,7 @@
   "type": "module",
   "description": "Recolector de PokeHall: descarga, valida, deduplica y publica los equipos como JSON",
   "scripts": {
+    "biblioteca": "tsx src/index.ts --biblioteca",
     "reindex": "tsx src/reindex.ts",
     "collect": "tsx src/index.ts",
     "collect:fixtures": "tsx src/index.ts --fixtures",
@@ -12,6 +13,7 @@
   },
   "dependencies": {
     "@pokehall/shared": "*",
+    "cheerio": "^1.1.2",
     "zod": "^4.6.7"
   },
   "devDependencies": {

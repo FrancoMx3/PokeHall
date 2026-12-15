@@ -9,8 +9,11 @@ function top(counter: Map<string, number>, n: number): UsoItem[] {
     .map(([k, c]) => ({ n: k, c }));
 }
 
-function inc(m: Map<string, number>, k: string | null | undefined) {
+function inc(m: Map<string, number>, k: string | null | undefined, ignoreCase = false) {
   if (!k) return;
+  // Las fuentes discrepan en el uso de mayúsculas. Conservar la primera grafía observada.
+  if (ignoreCase && !m.has(k))
+    k = [...m.keys()].find((key) => key.toLowerCase() === k!.toLowerCase()) ?? k;
   m.set(k, (m.get(k) ?? 0) + 1);
 }
 
@@ -150,10 +153,11 @@ export function computeMetaStats(
           s.muestras[k]++;
           cobertura[k]++;
         }
-      inc(s.objetos, p.objeto);
-      inc(s.habilidades, p.habilidad);
-      inc(s.teratipos, p.teratipo);
-      for (const mv of new Set(p.movimientos)) inc(s.movimientos, mv);
+      inc(s.objetos, p.objeto, true);
+      inc(s.habilidades, p.habilidad, true);
+      inc(s.teratipos, p.teratipo, true);
+      for (const mv of new Map(p.movimientos.map((m) => [m.toLowerCase(), m])).values())
+        inc(s.movimientos, mv, true);
       for (const other of ids) if (other !== toId(p.especie)) inc(s.companeros, other);
       acc.set(toId(p.especie), s);
     }

@@ -5,7 +5,7 @@ import type { Division, Equipo, Jugador, Redes } from './schemas';
  * Contrato de los JSON publicados en web/public/data/ (los leen la web y el bot por URL).
  * Cambiar estos tipos es un cambio de contrato: actualiza DATA_VERSION y docs/BITACORA.md.
  */
-export const DATA_VERSION = 6;
+export const DATA_VERSION = 7;
 
 export interface RegResumen extends RegulacionDef {
   equipos: number;
