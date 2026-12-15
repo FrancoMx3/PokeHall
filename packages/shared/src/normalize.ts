@@ -74,8 +74,8 @@ export interface DexLite {
       cosmeticOf?: string;
     }
   >;
-  /** id de objeto (megapiedra) -> nombre de la forma Mega/Primal que activa. */
-  megaStones: Record<string, string>;
+  /** Algunas piedras conservan la variante del Pokémon de entrada. */
+  megaStones: Record<string, string | string[]>;
 }
 
 const MEGA_SUFFIX = /-(mega(-[xyz])?|primal)$/i;
@@ -97,7 +97,12 @@ export interface NormalizedSpecies {
  * - Si se conoce el objeto y es una megapiedra, el nombre a mostrar pasa a ser la forma Mega.
  */
 /** Gentilicio regional -> sufijo de forma de Showdown. */
-const REGION: Record<string, string> = { alolan: 'Alola', galarian: 'Galar', hisuian: 'Hisui', paldean: 'Paldea' };
+const REGION: Record<string, string> = {
+  alolan: 'Alola',
+  galarian: 'Galar',
+  hisuian: 'Hisui',
+  paldean: 'Paldea',
+};
 
 export function normalizeSpecies(
   rawName: string,
@@ -116,10 +121,14 @@ export function normalizeSpecies(
   // Formas regionales con gentilicio: "Alolan Ninetales", "Galarian Moltres", "Hisuian Arcanine",
   // "Paldean Tauros Aqua Breed" -> "Ninetales-Alola", …, "Tauros-Paldea-Aqua". El Tauros de Paldea sin
   // raza es la forma Combate.
-  const regional = /^(alolan|galarian|hisuian|paldean)\s+(.+?)(?:\s+\(?(combat|blaze|aqua)\s+breed\)?)?$/i.exec(name);
+  const regional =
+    /^(alolan|galarian|hisuian|paldean)\s+(.+?)(?:\s+\(?(combat|blaze|aqua)\s+breed\)?)?$/i.exec(
+      name,
+    );
   if (regional) {
     const region = REGION[regional[1]!.toLowerCase()]!;
-    const raza = regional[3] ?? (toId(regional[2]) === 'tauros' && region === 'Paldea' ? 'Combat' : null);
+    const raza =
+      regional[3] ?? (toId(regional[2]) === 'tauros' && region === 'Paldea' ? 'Combat' : null);
     name = `${regional[2]}-${region}${raza ? `-${raza.charAt(0).toUpperCase()}${raza.slice(1).toLowerCase()}` : ''}`;
   }
 
@@ -136,15 +145,18 @@ export function normalizeSpecies(
     if (entry) display = entry.name;
     // Si llega la especie base pero el objeto es su megapiedra, mostramos la Mega.
     const itemId = toId(opts.item);
-    if (itemId && dex.megaStones[itemId]) {
-      const mega = dex.megaStones[itemId]!;
-      const megaEntry = dex.species[toId(mega)];
-      if (
-        megaEntry &&
-        toId(megaEntry.baseSpecies ?? '') === toId(entry?.baseSpecies ?? entry?.name ?? name)
-      ) {
-        display = megaEntry.name;
-      }
+    const stone = dex.megaStones[itemId];
+    if (itemId && stone && !MEGA_SUFFIX.test(display)) {
+      const candidates = Array.isArray(stone) ? stone : [stone];
+      const matches = candidates.filter((n) => {
+        const target = dex.species[toId(n)];
+        if (!target) return false;
+        if (candidates.length === 1)
+          return toId(target.baseSpecies) === toId(entry?.baseSpecies ?? display);
+        const from = target.battleOnly ?? target.baseSpecies;
+        return (Array.isArray(from) ? from : [from]).some((v) => toId(v) === toId(display));
+      });
+      if (matches.length === 1) display = matches[0]!;
     }
     const shown = dex.species[toId(display)];
     if (shown) {
@@ -181,7 +193,10 @@ export function normalizeSpecies(
  */
 /** Id estable para un nombre sin caracteres latinos: «u» + 10 hex del SHA-1 del nombre compactado. */
 export function nonLatinPlayerId(nombre: string): string {
-  const compacto = nombre.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+  const compacto = nombre
+    .normalize('NFKC')
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]/gu, '');
   return compacto ? `u${sha1(compacto).slice(0, 10)}` : '';
 }
 
@@ -194,7 +209,8 @@ export function normalizePlayer(raw: string, alias: AliasConfig = EMPTY_ALIAS): 
   // reciben un id estable derivado del propio nombre.
   let id = toId(cleaned) || toId(raw) || nonLatinPlayerId(cleaned || raw);
   // Los alias se encadenan (manual → detectado automáticamente); el límite evita ciclos.
-  for (let i = 0; i < 5 && alias.jugadores[id] && toId(alias.jugadores[id]) !== id; i++) id = toId(alias.jugadores[id]);
+  for (let i = 0; i < 5 && alias.jugadores[id] && toId(alias.jugadores[id]) !== id; i++)
+    id = toId(alias.jugadores[id]);
   return id;
 }
 

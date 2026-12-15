@@ -44,7 +44,28 @@ export function sanitizeTeams(equipos: Equipo[], jugadores: Map<string, Jugador>
   return equipos.map((e) => {
     const j = jugadores.get(e.jugador_id);
     if (j?.oculto)
-      return { ...e, jugador_id: OCULTO_ID, jugador_nombre: 'Jugador oculto', pais: null };
+      return {
+        ...e,
+        jugador_id: OCULTO_ID,
+        jugador_nombre: 'Jugador oculto',
+        pais: null,
+        fuentes: e.fuentes.map(({ fuente }) => ({ fuente })),
+        pokepaste_url: null,
+        reporte_url: null,
+        descripcion: null,
+        codigo_alquiler: null,
+        pokemon: e.pokemon.map((p) => ({ ...p, apodo: null })),
+      };
+    if (e.division !== 'masters' || (j && j.division !== 'masters'))
+      return {
+        ...e,
+        pokepaste_url: null,
+        reporte_url: null,
+        descripcion: null,
+        codigo_alquiler: null,
+        fuentes: e.fuentes.map(({ fuente }) => ({ fuente })),
+        pokemon: e.pokemon.map((p) => ({ ...p, apodo: null })),
+      };
     return e;
   });
 }
@@ -137,21 +158,19 @@ export async function publishIndices(
   );
 
   // --- Manifest ---
-  const regulaciones = input.formats.regulaciones
-    .map((r) => {
-      const es = porReg.get(r.id) ?? [];
-      return {
-        ...r,
-        equipos: es.length,
-        torneos: new Set(es.map((e) => e.torneo_id)).size,
-        ultima_fecha: es.reduce<string | null>(
-          (max, e) => (!max || e.fecha > max ? e.fecha : max),
-          null,
-        ),
-        top: topSpecies(es, 3).map((x) => x.especie),
-      };
-    })
-    .filter((r) => r.equipos > 0 || r.actual);
+  const regulaciones = input.formats.regulaciones.map((r) => {
+    const es = porReg.get(r.id) ?? [];
+    return {
+      ...r,
+      equipos: es.length,
+      torneos: new Set(es.map((e) => e.torneo_id)).size,
+      ultima_fecha: es.reduce<string | null>(
+        (max, e) => (!max || e.fecha > max ? e.fecha : max),
+        null,
+      ),
+      top: topSpecies(es, 3).map((x) => x.especie),
+    };
+  });
   // Juegos con al menos una regulación publicada, con sus totales.
   const juegos = [...input.formats.juegos]
     .sort((a, b) => a.orden - b.orden)
@@ -186,7 +205,9 @@ export async function publishIndices(
 
   // --- Equipos por regulación + estadísticas del meta ---
   const regFiles = new Set<string>();
-  for (const [reg, es] of porReg) {
+  // También publicar los ceros para que una regulación nueva pueda tener muestras externas.
+  for (const { id: reg } of regulaciones) {
+    const es = porReg.get(reg) ?? [];
     regFiles.add(`${reg}.json`);
     await w(`equipos/${reg}.json`, es);
     await w(`meta/${reg}.json`, computeMetaStats(reg, es));

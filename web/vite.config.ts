@@ -14,7 +14,7 @@ export default defineConfig({
       manifest: {
         name: 'PokeHall',
         short_name: 'PokeHall',
-        description: 'El top 5 de cada torneo de VGC, con sus equipos, sets y jugadores.',
+        description: 'Equipos, torneos, estadísticas y herramientas de Pokémon VGC.',
         lang: 'es',
         dir: 'ltr',
         start_url: '/',
@@ -62,7 +62,7 @@ export default defineConfig({
             urlPattern: ({ url }) => url.pathname.startsWith('/data/'),
             handler: 'NetworkFirst',
             options: {
-              cacheName: 'pokehall-datos-v7',
+              cacheName: 'pokehall-datos-v8',
               networkTimeoutSeconds: 4,
               expiration: { maxEntries: 400, maxAgeSeconds: 60 * 60 * 24 * 30 },
               cacheableResponse: { statuses: [200] },

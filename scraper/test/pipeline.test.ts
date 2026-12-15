@@ -2,7 +2,16 @@ import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { DATA_VERSION, EquipoSchema, StatusSchema, type Equipo, type JugadorDetalle, type Manifest, type Revision, type Status } from '@pokehall/shared';
+import {
+  DATA_VERSION,
+  EquipoSchema,
+  StatusSchema,
+  type Equipo,
+  type JugadorDetalle,
+  type Manifest,
+  type Revision,
+  type Status,
+} from '@pokehall/shared';
 import { loadFixtureRoutes, runPipeline } from '../src/pipeline';
 
 const root = resolve(__dirname, '..', '..');
@@ -25,7 +34,8 @@ async function run() {
   });
 }
 
-const readOut = async <T>(rel: string): Promise<T> => JSON.parse(await readFile(join(out, rel), 'utf8')) as T;
+const readOut = async <T>(rel: string): Promise<T> =>
+  JSON.parse(await readFile(join(out, rel), 'utf8')) as T;
 
 beforeAll(async () => {
   out = await mkdtemp(join(tmpdir(), 'pokehall-'));
@@ -44,7 +54,9 @@ describe('pipeline completo con fixtures', () => {
   });
 
   it('fusiona el equipo repetido entre VGCPastes y el Sheet genérico', () => {
-    const ana = result.equipos.find((e) => e.torneo_id === 'fixture-regional-2027' && e.puesto === 1 && e.division === 'masters')!;
+    const ana = result.equipos.find(
+      (e) => e.torneo_id === 'fixture-regional-2027' && e.puesto === 1 && e.division === 'masters',
+    )!;
     expect(ana.fuentes.map((f) => f.fuente)).toEqual(['sheets', 'vgcpastes']);
     expect(ana.pokemon[0]!.especie).toBe('Charizard-Mega-Y');
     expect(ana.pokemon[1]!.objeto).toBe('Black Glasses'); // solo lo trae VGCPastes
@@ -71,7 +83,16 @@ describe('pipeline completo con fixtures', () => {
     expect(result.equipos.some((e) => e.torneo_id.startsWith('smogon'))).toBe(false);
     const manifest = await readOut<Manifest>('public/data/manifest.json');
     expect(manifest.version).toBe(DATA_VERSION);
-    expect(manifest.juegos.map((j) => j.id)).toEqual(['champions', 'usum']);
+    expect(manifest.juegos.filter((j) => j.equipos > 0).map((j) => j.id)).toEqual([
+      'champions',
+      'usum',
+    ]);
+    expect(manifest.regulaciones.find((r) => r.id === 'sv-j')?.equipos).toBe(0);
+    expect(await readOut('public/data/meta/sv-j.json')).toMatchObject({
+      equipos: 0,
+      especies: [],
+      uso: {},
+    });
     expect(manifest.juegos[0]!.equipos).toBe(8);
     expect(manifest.regulaciones.find((r) => r.id === 'vgc18')?.juego).toBe('usum');
   });
@@ -87,11 +108,22 @@ describe('pipeline completo con fixtures', () => {
   });
 
   it('respeta la privacidad: oculto y menores', async () => {
-    const alpensee = await readOut<{ equipos: Equipo[] }>('public/data/torneo/alpensee-tour-85.json');
+    const alpensee = await readOut<{ equipos: Equipo[] }>(
+      'public/data/torneo/alpensee-tour-85.json',
+    );
     const oculto = alpensee.equipos.find((e) => e.puesto === 2)!;
     expect(oculto.jugador_nombre).toBe('Jugador oculto');
     expect(oculto.jugador_id).toBe('oculto');
-    const jugadores = await readOut<{ id: string; perfil: boolean }[]>('public/data/jugadores.json');
+    expect(oculto.fuentes.every((f) => !f.url && !f.id_externo)).toBe(true);
+    expect(oculto).toMatchObject({
+      pokepaste_url: null,
+      codigo_alquiler: null,
+      reporte_url: null,
+      descripcion: null,
+    });
+    const jugadores = await readOut<{ id: string; perfil: boolean }[]>(
+      'public/data/jugadores.json',
+    );
     expect(jugadores.find((j) => j.id === 'oculta')).toBeUndefined();
     expect(jugadores.find((j) => j.id === 'leojunior')!.perfil).toBe(false);
     await expect(readOut('public/data/jugador/leojunior.json')).rejects.toThrow();

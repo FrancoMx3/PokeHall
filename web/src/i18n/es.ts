@@ -4,6 +4,7 @@ export const es = {
   'nav.torneos': 'Torneos',
   'nav.jugadores': 'Jugadores',
   'nav.meta': 'Meta',
+  'nav.herramientas': 'Herramientas',
   'nav.acerca': 'Acerca de',
   'nav.menu': 'Abrir menú',
   'nav.cerrar': 'Cerrar menú',
@@ -233,7 +234,7 @@ export const es = {
   'jugadores.resultado': '{n} jugador|{n} jugadores',
   'jugadores.limpiar': 'Quitar filtros',
   'jugadores.vacio': 'Ningún jugador cumple estos filtros.',
-  'footer.descripcion': 'El top 5 de los torneos de VGC, recopilado automáticamente de Limitless, VGCPastes, pokedata.ovh, Bulbapedia y PokéPaste.',
+  'footer.descripcion': 'Equipos de VGC, resultados y alquileres. Los perfiles y el prestigio se calculan con el Top 5.',
   'footer.explorar': 'Explorar',
   'footer.proyecto': 'Proyecto',
 };

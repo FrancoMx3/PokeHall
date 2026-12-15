@@ -5,7 +5,7 @@ import type { Division, Equipo, Jugador, Redes } from './schemas';
  * Contrato de los JSON publicados en web/public/data/ (los leen la web y el bot por URL).
  * Cambiar estos tipos es un cambio de contrato: actualiza DATA_VERSION y docs/BITACORA.md.
  */
-export const DATA_VERSION = 7;
+export const DATA_VERSION = 8;
 
 export interface RegResumen extends RegulacionDef {
   equipos: number;
@@ -166,7 +166,7 @@ export interface DexData {
    * `p: 1` (v5): especie provisional, ya jugada en torneos pero que Pokémon Showdown aún no incluye en su
    * Pokédex (un Pokémon o una mega recién lanzados). Sin tipos ni estadísticas hasta que Showdown la añada.
    */
-  species: Record<string, { n: string; t: string[]; num: number; bs?: Record<string, number>; p?: 1 }>;
+  species: Record<string, { n: string; t: string[]; num: number; bs?: Record<string, number>; a?: string[]; p?: 1 }>;
   moves: Record<string, { n: string; t: string; c: 'Physical' | 'Special' | 'Status' }>;
   /**
    * especie (id) -> ruta relativa de sprite animado (`a`) y estático (`s`) dentro de /sprites, y desde v4

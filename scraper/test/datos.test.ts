@@ -3,7 +3,8 @@ import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
   type Biblioteca,
-  partes,
+  expandir,
+  type IndiceEquipos,
   sha1,
   RegistroSchema,
   LadderSchema,
@@ -324,46 +325,83 @@ describe('Muestras externas publicadas', () => {
       expect(Number.isFinite(Date.parse(table.fecha))).toBe(true);
     }
   });
-  it('comprueba cada archivo y reconstruye las tasas de Japón sin contar informes sueltos', () => {
-    for (const g of doc.grupos) {
-      for (const [mode, total] of Object.entries(g.modos)) {
-        if (!total) continue;
-        const rows = partes(g.reg, mode, total).flatMap((file) =>
-          RegistroSchema.array().parse(json(file)),
+  it(
+    'comprueba cada archivo y reconstruye las tasas de Japón sin contar informes sueltos',
+    { timeout: 30000 },
+    () => {
+      const internos: string[] = [];
+      const porTorneo=new Map(torneos.map(t=>[t.id,t.regulacion]));
+      for (const g of doc.grupos) {
+        const todos = RegistroSchema.array().parse(
+          expandir(json(g.reg + '-todos') as IndiceEquipos),
         );
-        const loaded = new Map<string, unknown[]>();
-        for (const r of rows) {
-          if (!r.detalle) continue;
-          const [name, i] = r.detalle;
-          if (!loaded.has(name)) {
-            const data = json(name) as unknown[];
-            expect('sets-' + sha1(JSON.stringify(data)).slice(0, 16)).toBe(name);
-            loaded.set(name, data);
-          }
-          const sets = loaded.get(name)?.[i];
-          if (!sets) throw Error('Datos de sets ausentes en ' + name);
-          RegistroSchema.parse({ ...r, datos: sets });
+        expect(todos).toHaveLength(g.total);
+        expect(todos.filter(r=>r.torneo&&porTorneo.get(r.torneo)!==r.reg)).toHaveLength(0);
+        const codigos = new Map(todos.filter((r) => r.interno).map((r) => [r.interno, r.codigo]));
+        if (codigos.size) {
+          const lista = leer<Equipo[]>('equipos/' + g.reg);
+          for (const e of lista)
+            if (e.codigo_alquiler && codigos.get(`equipo/${g.reg}/${e.id}`) !== e.codigo_alquiler)
+              throw Error('Código de alquiler inconsistente en el Top 5: ' + e.id);
         }
-        expect(rows.length).toBe(total);
-        expect(rows.every((r) => (r.reg ?? 'otros') === g.reg)).toBe(true);
-        if (mode === 'ampliado')
-          expect(rows.every((r) => r.clase === 'resultado' && r.puesto !== null)).toBe(true);
-        if (mode === 'alquiler') {
-          expect(rows.every((r) => r.codigo !== null)).toBe(true);
-          expect(new Set(rows.map((r) => r.codigo)).size).toBe(rows.length);
-        }
-        if (mode !== 'japon') continue;
-        expect(rows.every((r) => r.origen === 'liberty')).toBe(true);
         expect(
-          rows.every((r) => !/[ぁ-んァ-ヶ一-龯]/.test(JSON.stringify([r.titulo, r.datos]))),
-        ).toBe(true);
-        const listas = rows.filter((r) => r.clase === 'ladder');
-        expect(g.japon.muestra).toBe(listas.length);
-        const counts: Record<string, number> = {};
-        for (const row of listas)
-          for (const name of row.pokemon) counts[name] = (counts[name] ?? 0) + 1;
-        expect(counts).toEqual(g.japon.usos);
+          todos.filter((r) => r.origen !== 'top5' && /\b(?:juniors?|seniors?)\b/i.test(r.titulo)),
+        ).toHaveLength(0);
+        expect(
+          todos.filter((r) => r.division && r.division !== 'masters' && (r.paste || r.codigo)),
+        ).toHaveLength(0);
+        for (const r of todos) if (r.interno) internos.push(r.interno);
+        for (const [mode, total] of Object.entries(g.modos)) {
+          const rows = todos.filter(
+            (r) =>
+              mode === 'todos' ||
+              (mode === 'ampliado'
+                ? r.clase === 'resultado'
+                : mode === 'alquiler'
+                  ? r.alquiler
+                  : r.origen === 'liberty'),
+          );
+          const loaded = new Map<string, unknown[]>();
+          for (const r of rows) {
+            if (mode !== 'todos' || !r.detalle) continue;
+            const [name, i] = r.detalle;
+            if (!loaded.has(name)) {
+              const data = json(name) as unknown[];
+              expect('sets-' + sha1(JSON.stringify(data)).slice(0, 16)).toBe(name);
+              loaded.set(name, data);
+            }
+            const sets = loaded.get(name)?.[i];
+            if (!sets) throw Error('Datos de sets ausentes en ' + name);
+            const datos = RegistroSchema.parse({ ...r, datos: sets }).datos!;
+            for (const [idx, d] of r.busqueda!.entries())
+              for (const [k, v] of Object.entries(d))
+                if (datos[idx]?.[k] !== v)
+                  throw Error('El índice de build no corresponde al detalle: ' + name);
+          }
+          expect(rows.length).toBe(total);
+          expect(rows.every((r) => (r.reg ?? 'otros') === g.reg)).toBe(true);
+          if (mode === 'ampliado')
+            expect(rows.every((r) => r.clase === 'resultado' && r.puesto !== null)).toBe(true);
+          if (mode === 'alquiler') {
+            expect(rows.every((r) => r.codigo !== null)).toBe(true);
+            expect(new Set(rows.map((r) => r.codigo)).size).toBe(rows.length);
+          }
+          if (mode !== 'japon') continue;
+          expect(rows.every((r) => r.origen === 'liberty')).toBe(true);
+          expect(
+            rows.every((r) => !/[ぁ-んァ-ヶ一-龯]/.test(JSON.stringify([r.titulo, r.datos]))),
+          ).toBe(true);
+          const listas = rows.filter((r) => r.clase === 'ladder');
+          expect(g.japon.muestra).toBe(listas.length);
+          const counts: Record<string, number> = {};
+          for (const row of listas)
+            for (const name of row.pokemon) counts[name] = (counts[name] ?? 0) + 1;
+          expect(counts).toEqual(g.japon.usos);
+        }
       }
-    }
-  });
+      expect(internos.sort()).toEqual(
+        equipos.map((e) => 'equipo/' + e.regulacion + '/' + e.id).sort(),
+      );
+    },
+  );
 });

@@ -1,5 +1,12 @@
 import { join } from 'node:path';
-import { parseShowdownTeam, teamFingerprint, type CandidatoEquipo } from '@pokehall/shared';
+import {
+  parseShowdownTeam,
+  teamFingerprint,
+  toId,
+  type Registro,
+  type CandidatoEquipo,
+  type PokemonSet,
+} from '@pokehall/shared';
 import type { PokepasteFuente } from '../config';
 import { readJson, writeJson } from '../fsutil';
 import { HttpError } from '../http';
@@ -30,6 +37,44 @@ export function pasteId(url: string | null | undefined): string | null {
   return m ? m[1]!.toLowerCase() : null;
 }
 
+/** Solo se completa una lista si el paste confirma sus seis formas y los objetos declarados. */
+export function completarLista(
+  row: Registro,
+  texto: string,
+  ctx: Pick<AdapterContext, 'config' | 'dex'>,
+): Registro {
+  const { sets } = parseShowdownTeam(texto, { alias: ctx.config.alias, dex: ctx.dex ?? undefined });
+  if (sets.length !== 6) return row;
+  const ordered = row.pokemon.map((name, i) => {
+    const item = row.datos?.[i]?.item;
+    const matches = sets.filter((p) => {
+      if (item && toId(p.objeto) !== toId(item)) return false;
+      if (p.especie === name) return true;
+      // En estas columnas de VGCPastes la variante puede constar solo en el enlace.
+      return (
+        (name === 'Tatsugiri-Mega' && /^Tatsugiri-(Curly|Droopy|Stretchy)-Mega$/.test(p.especie)) ||
+        (name === 'Meowstic-Mega' && /^Meowstic-[MF]-Mega$/.test(p.especie))
+      );
+    });
+    return matches.length === 1 ? matches[0] : undefined;
+  });
+  const team = ordered.filter((p): p is PokemonSet => !!p);
+  if (new Set(team).size !== 6) return row;
+  return {
+    ...row,
+    pokemon: team.map((p) => p.especie),
+    datos: team.map((p) => ({
+      item: p.objeto ?? '',
+      ability: p.habilidad ?? '',
+      nature: p.naturaleza ?? '',
+      tera: p.teratipo ?? '',
+      moves: p.movimientos.join(' / '),
+      evs: JSON.stringify(p.evs ?? {}),
+      ivs: JSON.stringify(p.ivs ?? {}),
+    })),
+  };
+}
+
 export function enrichFromPaste(
   base: CandidatoEquipo,
   texto: string,
@@ -38,30 +83,47 @@ export function enrichFromPaste(
 ): { candidato: CandidatoEquipo | null; aviso: string | null } {
   const { sets } = parseShowdownTeam(texto, { alias: ctx.config.alias, dex: ctx.dex ?? undefined });
   const id = pasteId(base.pokepaste_url)!;
-  if (sets.length !== 6) return { candidato: null, aviso: `Paste ${id}: tiene ${sets.length} Pokémon` };
+  if (sets.length !== 6)
+    return { candidato: null, aviso: `Paste ${id}: tiene ${sets.length} Pokémon` };
   const fpBase = teamFingerprint(base.pokemon.map((p) => p.especie_id));
   const fpPaste = teamFingerprint(sets.map((p) => p.especie_id));
-  if (fpBase !== fpPaste) return { candidato: null, aviso: `Paste ${id}: no coincide con el equipo de ${base.jugador}` };
+  if (fpBase !== fpPaste)
+    return { candidato: null, aviso: `Paste ${id}: no coincide con el equipo de ${base.jugador}` };
   // Conserva el orden del paste (el que eligió el jugador) y completa objetos que el paste omita.
   const byId = new Map(base.pokemon.map((p) => [p.especie_id, p]));
-  const pokemon = sets.map((s) => ({ ...s, objeto: s.objeto ?? byId.get(s.especie_id)?.objeto ?? null }));
+  const pokemon = sets.map((s) => ({
+    ...s,
+    objeto: s.objeto ?? byId.get(s.especie_id)?.objeto ?? null,
+  }));
   return {
-    candidato: { ...base, fuente: grupo, url: base.pokepaste_url ?? null, id_externo: `pokepaste:${id}`, pokemon },
+    candidato: {
+      ...base,
+      fuente: grupo,
+      url: base.pokepaste_url ?? null,
+      id_externo: `pokepaste:${id}`,
+      pokemon,
+    },
     aviso: null,
   };
 }
 
-export async function runPokepaste(fuente: PokepasteFuente, ctx: AdapterContext): Promise<AdapterResult> {
+export async function runPokepaste(
+  fuente: PokepasteFuente,
+  ctx: AdapterContext,
+): Promise<AdapterResult> {
   const cachePath = join(ctx.cacheDir, 'pokepaste.json');
   const cache = await readJson<PasteCache>(cachePath, { version: 1, pastes: {} });
-  const conPaste = ctx.candidatosPrevios.filter((c) => c.fuente !== fuente.grupo && pasteId(c.pokepaste_url));
+  const conPaste = ctx.candidatosPrevios.filter(
+    (c) => c.fuente !== fuente.grupo && pasteId(c.pokepaste_url),
+  );
   const ids = [...new Set(conPaste.map((c) => pasteId(c.pokepaste_url)!))];
   const avisos: string[] = [];
 
   // 1) Descargar los pastes que aún no están en caché (con límite por ejecución).
   const faltan = ids.filter((id) => !(id in cache.pastes));
   const lote = faltan.slice(0, fuente.maxPorEjecucion);
-  if (faltan.length > lote.length) avisos.push(`${faltan.length - lote.length} paste(s) quedan para la siguiente ejecución`);
+  if (faltan.length > lote.length)
+    avisos.push(`${faltan.length - lote.length} paste(s) quedan para la siguiente ejecución`);
   const hoy = ctx.now.toISOString().slice(0, 10);
   let errores = 0;
   for (const id of lote) {
@@ -69,7 +131,8 @@ export async function runPokepaste(fuente: PokepasteFuente, ctx: AdapterContext)
       const texto = await ctx.http.text(`https://pokepast.es/${id}/raw`);
       cache.pastes[id] = { texto: texto.slice(0, 20_000), fecha: hoy };
     } catch (err) {
-      if (err instanceof HttpError && err.status === 404) cache.pastes[id] = { texto: null, fecha: hoy };
+      if (err instanceof HttpError && err.status === 404)
+        cache.pastes[id] = { texto: null, fecha: hoy };
       else errores++;
     }
   }
@@ -87,5 +150,11 @@ export async function runPokepaste(fuente: PokepasteFuente, ctx: AdapterContext)
     if (r.aviso) avisos.push(r.aviso);
   }
   ctx.log.info(`${lote.length} paste(s) descargados, ${candidatos.length} equipos enriquecidos`);
-  return { candidatos, modo: 'reemplazar', revisados: ids.length, torneosRevisados: 0, avisos: avisos.slice(0, 30) };
+  return {
+    candidatos,
+    modo: 'reemplazar',
+    revisados: ids.length,
+    torneosRevisados: 0,
+    avisos: avisos.slice(0, 30),
+  };
 }

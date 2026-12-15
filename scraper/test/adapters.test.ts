@@ -4,7 +4,7 @@ import { join, resolve } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { EquipoSchema, type CandidatoEquipo, type Status } from '@pokehall/shared';
 import { loadConfig } from '../src/config';
-import { pasteId } from '../src/adapters/pokepaste';
+import { completarLista, pasteId } from '../src/adapters/pokepaste';
 import { regulationForTournament } from '../src/adapters/limitless';
 import { parseVgcPastes, vgcPastesCategory } from '../src/adapters/google-sheets-csv';
 import { parseCsv } from '@pokehall/shared';
@@ -83,6 +83,23 @@ describe('Limitless + PokéPaste con fixtures', () => {
 });
 
 describe('utilidades de adaptadores', () => {
+  it('solo completa el set cuando el paste confirma los seis integrantes y sus objetos', async () => {
+    const config = await loadConfig(join(root, 'config'));
+    const pokemon = ['Tatsugiri-Mega', 'Gyarados', 'Incineroar', 'Pikachu', 'Garchomp', 'Clefable'];
+    const row = {
+      origen: 'vgcpastes' as const, clase: 'equipo' as const, reg: 'm-d', pokemon,
+      url: 'https://docs.google.com/', titulo: 'Liga', autor: 'Ana', codigo: null, puesto: null,
+      datos: pokemon.map((_, i) => ({ item: i === 0 ? 'Tatsugirinite' : '' })),
+    };
+    const texto = [...pokemon.slice(1), 'Tatsugiri-Curly-Mega @ Tatsugirinite']
+      .map(n => `${n}\n- Protect`).join('\n\n');
+    const ctx = { config, dex: null };
+    const publicado = completarLista(row, texto, ctx);
+    expect(publicado.pokemon[0]).toBe('Tatsugiri-Curly-Mega');
+    expect(publicado.datos?.[0]).toMatchObject({ item: 'Tatsugirinite', moves: 'Protect' });
+    expect(completarLista(row, texto.replace('Pikachu', 'Raichu'), ctx)).toBe(row);
+    expect(completarLista(row, texto.replace('Tatsugirinite', 'Leftovers'), ctx)).toBe(row);
+  });
   it('extrae el id de un enlace de PokéPaste', () => {
     expect(pasteId('https://pokepast.es/1a2b3c4d5e6f7a8b')).toBe('1a2b3c4d5e6f7a8b');
     expect(pasteId('https://pokepast.es/1A2B3C4D5E6F7A8B/raw')).toBe('1a2b3c4d5e6f7a8b');

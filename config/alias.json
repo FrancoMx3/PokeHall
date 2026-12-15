@@ -1,6 +1,7 @@
 {
   "$comentario": "Alias manuales. Las claves se normalizan solas (minúsculas, sin tildes ni signos). pokemon: alias -> nombre Showdown. jugadores: nombre en una fuente -> id canónico del jugador (el 'id' del Sheet de jugadores). torneos: nombre -> nombre canónico. Revisa data/revisar.json: los casos 'posible_alias' traen la sugerencia lista para copiar aquí.",
   "pokemon": {
+    "Tatsugiri-Curly": "Tatsugiri",
     "Lando-T": "Landorus-Therian",
     "Lando-I": "Landorus",
     "Urshifu-R": "Urshifu-Rapid-Strike",

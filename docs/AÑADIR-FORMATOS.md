@@ -1,6 +1,6 @@
 # Añadir regulaciones, juegos y fuentes
 
-**Herramientas estratégicas:** Champions y SV se identifican por el juego de la regulación, no por la letra del formato. Sus repartos se validan con límites distintos. No actives el motor de daño de Smogon para Champions ni lo extrapoles a generaciones antiguas: requiere una revisión mecánica específica. La cobertura defensiva usa actualmente la tabla de tipos de novena generación.
+**Herramientas v8:** el descubrimiento de una regulación no certifica sus mecánicas. Antes de incluirla en `web/src/lib/tools-engine.ts`, contrasta el formato, las exclusiones y los cambios de habilidades con Showdown. Usa la generación propia de cada juego; en Smogon Calc la generación **0** es Champions. Prueba al menos una forma nueva, una exclusión, la escala de puntos y una transición de formato. Mantén el aviso de estimación mientras falten reglas verificadas. Para las tablas de Ladder comprueba la clase real de `#min_list` y las rutas de las filas, no solo la URL solicitada.
 
 Guía para mantener PokeHall al día cuando salga una regulación nueva (por ejemplo **M-E** de Pokémon Champions) o un juego nuevo. Está escrita para que la pueda seguir una persona o cualquier IA (otra versión de Claude, otro asistente…) sin conocer el proyecto.
 

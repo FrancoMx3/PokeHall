@@ -1,14 +1,6 @@
-import type {
-  Biblioteca,
-  Equipo,
-  Manifest,
-  RegResumen,
-  TeamFilters,
-  TorneoResumen,
-} from '@pokehall/shared';
+import type { Equipo, Manifest, RegResumen, TeamFilters, TorneoResumen } from '@pokehall/shared';
 import {
   countActiveFilters,
-  EMPTY_FILTERS,
   filtersFromParams,
   filtersToParams,
   filterTeams,
@@ -19,7 +11,9 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { ExtendedSearch } from '../components/ExtendedSearch';
+import { filtrarListas } from '../lib/explore';
 import { Combobox } from '../components/Combobox';
+import { DebouncedInput } from '../components/DebouncedInput';
 import { IconCheck, IconClose, IconFilter, IconLink } from '../components/Icons';
 import { Medal } from '../components/Medal';
 import { juegoDeFactory, juegoInfo } from '../components/RegChip';
@@ -39,30 +33,22 @@ export default function SearchPage() {
   const [params] = useSearchParams();
   const { lang, t } = useI18n(),
     es = lang === 'es';
-  const archive = useData<Biblioteca>('biblioteca/index.json');
   const tabs = [
+    ['todos', es ? 'Todos' : 'All'],
     ['general', 'Top 5'],
     ['ampliado', es ? 'Más puestos' : 'Full standings'],
     ['alquiler', es ? 'Alquileres' : 'Rentals'],
     ['japon', es ? 'Japón' : 'Japan'],
   ] as const;
-  const mode = tabs.find(([k]) => params.get('vista') === k)?.[0] ?? 'general';
+  const mode = tabs.find(([k]) => params.get('vista') === k)?.[0] ?? 'todos';
   return (
     <>
       <PageTitle title={t('buscar.titulo')} />
       <nav className="explore-tabs" aria-label={es ? 'Tipo de equipo' : 'Team category'}>
         {tabs.map(([id, label]) => {
-          const q = new URLSearchParams();
-          if (id !== 'general') q.set('vista', id);
-          if (params.get('pk')) q.set('pk', params.get('pk')!);
-          const reg = params.get('reg');
-          if (
-            reg &&
-            !reg.includes(',') &&
-            reg !== 'otros' &&
-            (id === 'general' || archive.data?.grupos.some((g) => g.reg === reg && g.modos[id]))
-          )
-            q.set('reg', reg);
+          const q = new URLSearchParams(params);
+          if (id === 'todos') q.delete('vista');
+          else q.set('vista', id);
           if (id === mode)
             return (
               <Link key={id} aria-current="page" to={'/buscar?' + params}>
@@ -90,11 +76,7 @@ function TournamentSearch() {
   const [drawer, setDrawer] = useState(false);
   const [copied, setCopied] = useState(false);
 
-  // Alcance: regulaciones elegidas > juego elegido > juego actual por defecto ("todos" = todo el archivo).
-  // Así la búsqueda inicial no descarga la historia completa.
-  const juegoActivo = filters.regulaciones.length
-    ? null
-    : (filters.juego ?? manifest.data?.juegos[0]?.id ?? JUEGO_TODOS);
+  const juegoActivo = filters.regulaciones.length ? null : (filters.juego ?? JUEGO_TODOS);
   const juegoDe = useMemo(() => juegoDeFactory(manifest.data), [manifest.data]);
   const regsToLoad = useMemo(() => {
     const all = manifest.data?.regulaciones.filter((r) => r.equipos > 0) ?? [];
@@ -107,20 +89,47 @@ function TournamentSearch() {
   const equipos = useMemo(() => (teamsState.data ?? []).flat(), [teamsState.data]);
   const options = useMemo(() => buildOptions(equipos), [equipos]);
   const torneoNombre = useMemo(() => new Map(torneos?.map((x) => [x.id, x.nombre])), [torneos]);
-  const results = useMemo(
-    () => filterTeams(equipos, { ...filters, juego: juegoActivo }, { juegoDe }),
-    [equipos, filters, juegoActivo, juegoDe],
-  );
+  const results = useMemo(() => {
+    const rows = filterTeams(equipos, { ...filters, juego: juegoActivo }, { juegoDe });
+    if (!['q', 'nat', 'evento', 'sets', 'top'].some((k) => params.has(k))) return rows;
+    const allowed = new Set(
+      filtrarListas(
+        rows.map((e) => ({
+          origen: 'top5',
+          clase: 'resultado',
+          url: '',
+          interno: e.id,
+          autor: e.jugador_nombre,
+          titulo: torneoNombre.get(e.torneo_id) ?? e.torneo_id,
+          torneo: e.torneo_id,
+          division: e.division,
+          reg: e.regulacion,
+          puesto: e.puesto,
+          codigo: e.codigo_alquiler ?? null,
+          fechaPublicacion: e.fecha,
+          pokemon: e.pokemon.map((p) => p.especie),
+          datos: e.pokemon.map((p) => ({
+            item: p.objeto ?? '',
+            ability: p.habilidad ?? '',
+            nature: p.naturaleza ?? '',
+            tera: p.teratipo ?? '',
+            moves: p.movimientos.join(' / '),
+          })),
+        })),
+        params,
+      ).map((r) => r.interno),
+    );
+    return rows.filter((e) => allowed.has(e.id));
+  }, [equipos, filters, juegoActivo, juegoDe, params, torneoNombre]);
   const active = countActiveFilters(filters);
-  const juegoPorDefecto =
-    !filters.juego && !filters.regulaciones.length
-      ? juegoInfo(manifest.data, juegoActivo)
-      : undefined;
 
   useEffect(() => setVisible(PAGE), [params]);
 
   function update(patch: Partial<TeamFilters>) {
-    setParams(filtersToParams({ ...filters, ...patch }), { replace: true });
+    const next = filtersToParams({ ...filters, ...patch });
+    for (const key of ['vista', 'q', 'nat', 'evento', 'sets', 'top'])
+      if (params.has(key)) next.set(key, params.get(key)!);
+    setParams(next, { replace: true });
   }
   function updateSet(patch: Partial<TeamFilters['set']>) {
     update({ set: { ...filters.set, ...patch } });
@@ -140,7 +149,7 @@ function TournamentSearch() {
       juegoActivo={juegoActivo}
       options={options}
       torneoNombre={torneoNombre}
-      onClear={() => setParams(filtersToParams(EMPTY_FILTERS))}
+      onClear={() => setParams({ vista: 'general' })}
     />
   );
 
@@ -195,18 +204,21 @@ function TournamentSearch() {
             </div>
           </div>
 
-          {juegoPorDefecto && (
-            <p className="mb-4 flex flex-wrap items-center gap-x-2 gap-y-1 rounded-xl border border-dashed border-[var(--border-strong)] px-4 py-2.5 text-sm text-[var(--text-muted)]">
-              {t('buscar.alcance', { juego: juegoName(juegoPorDefecto, lang) })}
+          {['q', 'nat', 'evento', 'sets', 'top']
+            .filter((k) => params.has(k))
+            .map((k) => (
               <button
-                type="button"
-                className="link-grow font-semibold text-[var(--accent)]"
-                onClick={() => update({ juego: JUEGO_TODOS })}
+                key={k}
+                className="chip mb-3"
+                onClick={() => {
+                  const p = new URLSearchParams(params);
+                  p.delete(k);
+                  setParams(p);
+                }}
               >
-                {t('buscar.ampliar')}
+                {k}: {params.get(k)} ×
               </button>
-            </p>
-          )}
+            ))}
 
           <ActiveFilters
             filters={filters}
@@ -605,36 +617,6 @@ function Toggle({
     >
       {children}
     </button>
-  );
-}
-
-/** Campo de texto que actualiza la URL tras una pausa al escribir. */
-function DebouncedInput({
-  id,
-  value,
-  placeholder,
-  onChange,
-}: {
-  id: string;
-  value: string;
-  placeholder: string;
-  onChange: (v: string) => void;
-}) {
-  const [local, setLocal] = useState(value);
-  useEffect(() => setLocal(value), [value]);
-  useEffect(() => {
-    if (local === value) return;
-    const h = setTimeout(() => onChange(local.trim()), 300);
-    return () => clearTimeout(h);
-  }, [local, value, onChange]);
-  return (
-    <input
-      id={id}
-      className="input"
-      value={local}
-      placeholder={placeholder}
-      onChange={(e) => setLocal(e.target.value)}
-    />
   );
 }
 

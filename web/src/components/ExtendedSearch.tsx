@@ -1,19 +1,33 @@
 import { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
-import { partes, toId, type Biblioteca, type Registro, type Manifest } from '@pokehall/shared';
+import {
+  expandir,
+  toId,
+  type IndiceEquipos,
+  type Biblioteca,
+  type Registro,
+  type Manifest,
+} from '@pokehall/shared';
 import { useData, useDataMany } from '../lib/data';
 import { useI18n } from '../i18n';
 import { formatDate, formatNumber } from '../lib/format';
 import { PageTitle, Loading, ErrorState } from './States';
 import { Sprite } from './Sprite';
 import { Combobox } from './Combobox';
+import { DebouncedInput } from './DebouncedInput';
 import { CopyButton } from './CopyButton';
 import { filtrarListas, type Modo } from '../lib/explore';
 import { groupRegs, juegoName } from '../lib/regs';
 
-const marcas = { victory: 'Victory Road', liberty: 'Liberty Note', limitless: 'Limitless' };
+const marcas = {
+  victory: 'Victory Road',
+  liberty: 'Liberty Note',
+  limitless: 'Limitless',
+  vgcpastes: 'VGCPastes',
+  top5: 'Top 5',
+};
 const BATCH = 18;
-export function ExtendedSearch({ mode }: { mode: Exclude<Modo, 'general'> }) {
+export function ExtendedSearch({ mode }: { mode: Modo | 'todos' }) {
   const { lang, t } = useI18n(),
     es = lang === 'es';
   const [params, set] = useSearchParams();
@@ -31,14 +45,34 @@ export function ExtendedSearch({ mode }: { mode: Exclude<Modo, 'general'> }) {
   };
   const { data, error, loading } = useData<Biblioteca>('biblioteca/index.json');
   const manifest = useData<Manifest>('manifest.json');
-  const disponibles = data?.grupos.filter((g) => g.modos[mode] > 0) ?? [];
+  const juego = params.get('juego') ?? 'todos';
+  const regs = reg.split(',').filter(Boolean);
+  const grupos = groupRegs(manifest.data, () => true);
+  const delJuego = (id: string) =>
+    juego === 'todos' ||
+    grupos.some((g) => g.juego.id === juego && g.regs.some((r) => r.id === id));
+  const disponibles =
+    data?.grupos.filter(
+      (g) => g.modos.todos > 0 && (mode === 'todos' || mode === 'general' || g.modos[mode] > 0),
+    ) ?? [];
   const paths = disponibles
-    .filter((g) => !reg || g.reg === reg)
-    .flatMap((g) =>
-      partes(g.reg, mode, g.modos[mode]).map((name) => 'biblioteca/' + name + '.json'),
-    );
-  const items = useDataMany<Registro[]>(paths);
-  const todos = useMemo(() => items.data?.flat() ?? [], [items.data]);
+    .filter((g) => delJuego(g.reg) && (!reg || regs.includes(g.reg)))
+    .map((g) => 'biblioteca/' + g.reg + '-todos.json');
+  const items = useDataMany<IndiceEquipos>(paths);
+  const todos = useMemo(() => {
+    const rows = items.data?.flatMap(expandir) ?? [];
+    return mode === 'todos'
+      ? rows
+      : rows.filter((r) =>
+          mode === 'ampliado'
+            ? r.clase === 'resultado'
+            : mode === 'alquiler'
+              ? r.alquiler
+              : mode === 'japon'
+                ? r.origen === 'liberty'
+                : r.origen === 'top5',
+        );
+  }, [items.data, mode]);
   const resultados = useMemo(() => filtrarListas(todos, params), [todos, params]);
   const eventos = useMemo(() => [...new Set(todos.map((r) => r.titulo))], [todos]);
   const options = useMemo(() => {
@@ -54,8 +88,8 @@ export function ExtendedSearch({ mode }: { mode: Exclude<Modo, 'general'> }) {
       }));
   }, [todos]);
   if (error) return <ErrorState error={error} />;
-  if (loading || !data) return <Loading />;
-  const grupos = groupRegs(manifest.data);
+  if (loading || manifest.loading || !data) return <Loading />;
+  if (manifest.error) return <ErrorState error={manifest.error} />;
   const japanese = mode === 'japon';
   const metaReg = disponibles.find(
     (g) => g.japon.muestra && g.reg !== 'otros' && (!reg || g.reg === reg),
@@ -63,7 +97,7 @@ export function ExtendedSearch({ mode }: { mode: Exclude<Modo, 'general'> }) {
   return (
     <div>
       <div className="grid min-w-0 grid-cols-1 items-start gap-6 lg:grid-cols-[288px_minmax(0,1fr)]">
-        <div className="lg:sticky lg:top-20">
+        <div className="min-w-0 lg:sticky lg:top-20 lg:max-h-[calc(100dvh-6rem)] lg:overflow-y-auto">
           <button
             type="button"
             className="btn btn-ghost w-full justify-between lg:!hidden"
@@ -85,10 +119,24 @@ export function ExtendedSearch({ mode }: { mode: Exclude<Modo, 'general'> }) {
             }
           >
             <label className="block">
-              <span className="label">{t('nav.buscar')}</span>
-              <input
-                value={q}
+              <span className="label">{t('buscar.juego')}</span>
+              <select
                 className="input"
+                value={juego}
+                onChange={(e) => change({ juego: e.target.value, reg: '', evento: '', torneo: '' })}
+              >
+                <option value="todos">{es ? 'Todos los juegos' : 'All games'}</option>
+                {grupos.map(({ juego: j }) => (
+                  <option key={j.id} value={j.id}>
+                    {juegoName(j, lang)}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="block">
+              <span className="label">{t('nav.buscar')}</span>
+              <DebouncedInput
+                value={q}
                 type="search"
                 placeholder={
                   mode === 'ampliado'
@@ -99,7 +147,7 @@ export function ExtendedSearch({ mode }: { mode: Exclude<Modo, 'general'> }) {
                       ? 'Jugador, código o movimiento'
                       : 'Player, code or move'
                 }
-                onChange={(e) => change({ q: e.target.value })}
+                onChange={(q) => change({ q })}
               />
             </label>
             <label className="block">
@@ -110,20 +158,31 @@ export function ExtendedSearch({ mode }: { mode: Exclude<Modo, 'general'> }) {
                 onChange={(e) => change({ reg: e.target.value, evento: '' })}
               >
                 <option value="">{es ? 'Todas las regulaciones' : 'All regulations'}</option>
+                {regs.length > 1 && <option value={reg}>{reg.toUpperCase()}</option>}
                 {grupos.map(({ juego, regs }) => {
-                  const choices = regs.filter((r) => disponibles.some((g) => r.id === g.reg));
+                  const choices = regs.filter(
+                    (r) => delJuego(r.id) && disponibles.some((g) => r.id === g.reg),
+                  );
                   return choices.length ? (
                     <optgroup key={juego.id} label={juegoName(juego, lang)}>
                       {choices.map((r) => (
                         <option key={r.id} value={r.id}>
-                          {r.corto} · {disponibles.find((g) => g.reg === r.id)?.modos[mode]}
+                          {r.corto} ·{' '}
+                          {mode === 'general'
+                            ? r.equipos
+                            : mode === 'todos'
+                              ? disponibles.find((g) => g.reg === r.id)?.total
+                              : disponibles.find((g) => g.reg === r.id)?.modos[mode]}
                         </option>
                       ))}
                     </optgroup>
                   ) : null;
                 })}
                 {disponibles
-                  .filter((g) => !grupos.some((gr) => gr.regs.some((r) => r.id === g.reg)))
+                  .filter(
+                    (g) =>
+                      delJuego(g.reg) && !grupos.some((gr) => gr.regs.some((r) => r.id === g.reg)),
+                  )
                   .map((g) => (
                     <option key={g.reg} value={g.reg}>
                       {g.reg === 'otros'
@@ -141,8 +200,54 @@ export function ExtendedSearch({ mode }: { mode: Exclude<Modo, 'general'> }) {
               max={6}
               options={options}
               values={(params.get('pk') ?? '').split(',').filter(Boolean)}
-              onChange={(values) => change({ pk: values.join(',') })}
+              onChange={(values) => change({ pk: values.slice(0, 6).join(',') })}
             />
+            <Combobox
+              label={es ? 'Excluir Pokémon' : 'Exclude Pokémon'}
+              placeholder={es ? 'No mostrar equipos con…' : 'Exclude teams with…'}
+              options={options}
+              values={(params.get('sin') ?? params.get('excluir') ?? '').split(',').filter(Boolean)}
+              onChange={(v) => change({ sin: v.join(','), excluir: '' })}
+            />
+            <label className="block">
+              <span className="label">{t('buscar.jugador')}</span>
+              <DebouncedInput
+                value={params.get('jugador') ?? ''}
+                onChange={(jugador) => change({ jugador })}
+              />
+            </label>
+            <Combobox
+              label={es ? 'Aplicar la build a' : 'Match build on'}
+              placeholder={es ? 'Cualquier integrante' : 'Any member'}
+              options={options}
+              values={params.get('sp') ? [params.get('sp')!] : []}
+              multiple={false}
+              onChange={(v) => change({ sp: v[0] ?? '' })}
+            />
+            <p className="text-xs text-[var(--text-muted)]">
+              {es
+                ? 'Nombres exactos del set de un mismo Pokémon. Separa los movimientos con comas.'
+                : 'Exact names on one Pokémon. Separate moves with commas.'}
+            </p>
+            <div className="grid grid-cols-2 gap-2">
+              {(
+                [
+                  ['mov', es ? 'Movimientos' : 'Moves'],
+                  ['obj', es ? 'Objeto' : 'Item'],
+                  ['hab', es ? 'Habilidad' : 'Ability'],
+                  ['nat', es ? 'Naturaleza' : 'Nature'],
+                  ['tera', 'Tera'],
+                ] as const
+              ).map(([key, label]) => (
+                <label key={key}>
+                  <span className="label">{label}</span>
+                  <DebouncedInput
+                    value={params.get(key) ?? ''}
+                    onChange={(v) => change({ [key]: v })}
+                  />
+                </label>
+              ))}
+            </div>
             <label className="block">
               <span className="label">{es ? 'Evento o temporada' : 'Event or season'}</span>
               <select
@@ -156,7 +261,26 @@ export function ExtendedSearch({ mode }: { mode: Exclude<Modo, 'general'> }) {
                 ))}
               </select>
             </label>
-            {mode !== 'alquiler' && (
+            {['torneo', 'div', 'puesto', 'desde', 'hasta']
+              .filter((k) => params.has(k))
+              .map((k) => (
+                <button key={k} className="chip" onClick={() => change({ [k]: '' })}>
+                  {k}: {params.get(k)} ×
+                </button>
+              ))}
+            <label className="block">
+              <span className="label">{t('buscar.orden')}</span>
+              <select
+                className="input"
+                value={params.get('orden') ?? 'reciente'}
+                onChange={(e) => change({ orden: e.target.value })}
+              >
+                <option value="reciente">{t('buscar.orden.reciente')}</option>
+                <option value="antiguo">{t('buscar.orden.antiguo')}</option>
+                <option value="puesto">{t('buscar.orden.puesto')}</option>
+              </select>
+            </label>
+            {
               <label className="block">
                 <span className="label">{es ? 'Clasificación' : 'Placement'}</span>
                 <select
@@ -172,8 +296,8 @@ export function ExtendedSearch({ mode }: { mode: Exclude<Modo, 'general'> }) {
                   ))}
                 </select>
               </label>
-            )}
-            {mode !== 'alquiler' && (
+            }
+            {
               <label className="flex gap-2 items-center text-sm">
                 <input
                   className="accent-[var(--accent)]"
@@ -183,7 +307,7 @@ export function ExtendedSearch({ mode }: { mode: Exclude<Modo, 'general'> }) {
                 />
                 {es ? 'Solo con datos del set' : 'Only teams with set details'}
               </label>
-            )}
+            }
             <button
               className="btn btn-ghost w-full justify-center"
               onClick={() => {
@@ -294,12 +418,16 @@ function ExternalTeam({ r }: { r: Registro }) {
           <h3 className="truncate font-display text-base font-semibold" title={principal}>
             {principal}
           </h3>
+          {r.aliasAutor?.length && (
+            <p className="truncate text-xs text-[var(--text-muted)]">{r.aliasAutor.join(' · ')}</p>
+          )}
           <p title={secundario} className="truncate text-sm text-[var(--text-muted)]">
             {secundario}
           </p>
         </div>
         {r.reg && <span className="chip text-xs">{r.reg.toUpperCase()}</span>}
       </div>
+      {r.clase === 'ladder' && <p className="mt-1 text-xs text-[var(--text-muted)]">Ladder</p>}
       <div className="grid grid-cols-6 gap-0.5 my-4">
         {r.pokemon.map((n) => (
           <span key={n} className="plate flex min-w-0 justify-center" title={n}>
@@ -308,9 +436,15 @@ function ExternalTeam({ r }: { r: Registro }) {
         ))}
       </div>
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--text-muted)]">
-        <a className="hover:underline" href={r.url} target="_blank" rel="noreferrer">
-          {marcas[r.origen]} ↗
-        </a>
+        {r.interno ? (
+          <Link className="hover:underline" to={'/' + r.interno}>
+            {marcas[r.origen]} ↗
+          </Link>
+        ) : (
+          <a className="hover:underline" href={r.url} target="_blank" rel="noreferrer">
+            {marcas[r.origen]} ↗
+          </a>
+        )}
         {r.tabla && (
           <a href={r.tabla} className="underline" target="_blank" rel="noreferrer">
             {es ? 'Clasificación' : 'Standings'} ↗
@@ -355,7 +489,7 @@ function ExternalTeam({ r }: { r: Registro }) {
         {open &&
           r.pokemon.map((name, i) => {
             const set = details?.[i],
-              value = (k: string) => set?.[k + suffix];
+              value = (k: string) => set?.[k + suffix] ?? set?.[k];
             return (
               <div className="mt-3 flex items-start gap-3" key={name}>
                 <Sprite especie={name} size={38} animated={false} />
@@ -365,7 +499,13 @@ function ExternalTeam({ r }: { r: Registro }) {
                   {set && (
                     <>
                       <p className="text-xs text-[var(--text-muted)]">
-                        {[value('ability'), value('nature')].filter(Boolean).join(' · ')}
+                        {[
+                          value('ability'),
+                          value('nature'),
+                          value('tera') && 'Tera: ' + value('tera'),
+                        ]
+                          .filter(Boolean)
+                          .join(' · ')}
                       </p>
                       <p className="text-[13px]">{value('moves')}</p>
                     </>

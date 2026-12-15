@@ -1,6 +1,6 @@
 # PokeHall
 
-**PokeHall** es un buscador de los equipos que quedaron en el **top 5 de cada torneo de VGC**, organizado por juego y regulación, con el uso de cada Pokémon y un perfil automático por jugador. Incluye web, PWA instalable y bot de Discord.
+**PokeHall** es un buscador de equipos de VGC por juego y regulación. Incluye resultados, alquileres, equipos compartidos, estadísticas, herramientas competitivas y perfiles basados en el Top 5. Incluye web, PWA instalable y bot de Discord.
 
 > 📘 **¿Eres el propietario?** Todo lo que tienes que hacer tú (desplegar desde cero, secrets, bot, mantenimiento) está en **[docs/GUIA-USUARIO.md](docs/GUIA-USUARIO.md)**.
 > 🧩 **¿Sale una regulación o un juego nuevo?** Ver **[docs/AÑADIR-FORMATOS.md](docs/AÑADIR-FORMATOS.md)** (normalmente se detecta solo).
@@ -16,7 +16,9 @@
 ## Dónde buscar
 
 - **Buscar → Top 5** mantiene los resultados de torneo que alimentan los perfiles. **Más puestos** permite consultar las listas completas disponibles por evento y filtrar por corte. **Alquileres** reúne códigos copiables. **Japón** incluye resultados e informes, con filtro por temporada, regulación, Pokémon, jugador y disponibilidad de sets.
-- **Meta** reúne todas las estadísticas. Selecciona juego y regulación, después la muestra. Las tasas de uso son comparables en porcentaje, con la diferencia en puntos porcentuales cuando coincide la forma. Bo1, Bo3 y Japón siguen separados para evitar dobles conteos. Las tasas de victoria de torneos son otra métrica.
+- **Buscar → Todos** abre todo el archivo, incluidos equipos sin premio o código. Los filtros de build se aplican al mismo integrante.
+- **Meta** muestra Top 5, Ladder y Japón por regulación. Bo1 y Bo3 comparten vista, sin promediar tasas. Las victorias de Limitless corresponden a torneos.
+- **Herramientas** permite calcular daño, comparar velocidades, revisar coberturas y guardar un borrador local por formato para exportarlo a Showdown. Champions se identifica como estimación.
 - [Cobertura y fuentes](docs/FUENTES.md) · [Metodología](docs/METODOLOGIA.md) · [Guía de despliegue](docs/GUIA-USUARIO.md)
 
 ## Qué incluye

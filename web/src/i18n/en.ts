@@ -6,6 +6,7 @@ export const en: Record<keyof typeof es, string> = {
   'nav.torneos': 'Tournaments',
   'nav.jugadores': 'Players',
   'nav.meta': 'Meta',
+  'nav.herramientas': 'Tools',
   'nav.acerca': 'About',
   'nav.menu': 'Open menu',
   'nav.cerrar': 'Close menu',
@@ -235,7 +236,7 @@ export const en: Record<keyof typeof es, string> = {
   'jugadores.resultado': '{n} player|{n} players',
   'jugadores.limpiar': 'Clear filters',
   'jugadores.vacio': 'No player matches these filters.',
-  'footer.descripcion': 'The top 5 of VGC tournaments, collected automatically from Limitless, VGCPastes, pokedata.ovh, Bulbapedia and PokéPaste.',
+  'footer.descripcion': 'VGC teams, results and rentals. Profiles and prestige are based on Top 5 finishes.',
   'footer.explorar': 'Explore',
   'footer.proyecto': 'Project',
 };

@@ -11,6 +11,7 @@ interface ShowdownSpecies {
   num: number;
   types: string[];
   baseStats?: Record<string, number>;
+  abilities?: Record<string, string>;
   baseSpecies?: string;
   forme?: string;
   battleOnly?: string | string[];
@@ -48,6 +49,7 @@ export async function loadDex(
         num: s.num,
         types: s.types,
         baseStats: s.baseStats,
+        abilities: s.abilities,
         baseSpecies: s.baseSpecies,
         forme: s.forme,
         battleOnly: s.battleOnly,
@@ -99,7 +101,7 @@ export async function loadDex(
 
 /** Datos que necesita la normalización (formas de combate, megapiedras, formas cosméticas). */
 export function toDexLite(cache: DexCache): DexLite {
-  const megaStones: Record<string, string> = {};
+  const megaStones: DexLite['megaStones'] = {};
   const species: DexLite['species'] = {};
   for (const [id, s] of Object.entries(cache.species)) {
     species[id] = {
@@ -110,8 +112,11 @@ export function toDexLite(cache: DexCache): DexLite {
       requiredItem: s.requiredItem,
       cosmeticOf: s.cosmeticOf,
     };
-    if (s.requiredItem && /(^|-)(Mega|Primal)/.test(s.forme ?? ''))
-      megaStones[toId(s.requiredItem)] = s.name;
+    if (s.requiredItem && /(^|-)(Mega|Primal)/.test(s.forme ?? '')) {
+      const key = toId(s.requiredItem),
+        prev = megaStones[key];
+      megaStones[key] = prev ? [...[prev].flat(), s.name] : s.name;
+    }
   }
   return { species, megaStones };
 }
@@ -144,6 +149,7 @@ export function buildDexData(
         t: s.types,
         num: s.num,
         ...(s.baseStats ? { bs: s.baseStats } : {}),
+        ...(s.abilities ? { a: Object.values(s.abilities) } : {}),
       };
     else if (provisionales.has(toId(name))) {
       // Número de la especie base si es una forma nueva («Raichu-Mega-Z»), para ordenarla junto a ella.

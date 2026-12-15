@@ -133,7 +133,7 @@ function Plaque({ d }: { d: JugadorDetalle }) {
             const info = regInfo(manifest, pr.regulacion);
             return (
               <li key={pr.regulacion}>
-                <Link to={`/buscar?reg=${pr.regulacion}&jugador=${encodeURIComponent(j.nombre)}`} className="panel lift flex items-center gap-4 rounded-2xl p-4">
+                <Link to={`/buscar?vista=general&reg=${pr.regulacion}&jugador=${encodeURIComponent(j.nombre)}`} className="panel lift flex items-center gap-4 rounded-2xl p-4">
                   <Medal puesto={pr.mejor} size={40} />
                   <div className="min-w-0">
                     <p className="font-display text-lg font-semibold text-[var(--text-strong)]">{info ? regName(info, lang) : pr.regulacion}</p>

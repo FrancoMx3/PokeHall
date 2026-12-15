@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { type DexLite, type Registro, toId } from '@pokehall/shared';
+import { type DexLite, type Registro, toId, normalizeSpecies } from '@pokehall/shared';
+import { toDexLite } from '../src/dex';
 import { victoryRoad } from '../src/adapters/victory';
 import { libertyIndex, libertyTeams, traducir } from '../src/adapters/liberty';
 import { ladder, sinPorcentajes } from '../src/adapters/pikalytics';
@@ -15,6 +16,40 @@ const jp = 'https://liberty-note.com/2026/12/02/champions-seasonm8-top100/';
 const vr = 'https://victoryroad.pro/champions-replica/';
 
 describe('Resultados externos', () => {
+  it('resuelve piedras compartidas según la forma previa, en cualquier orden de Pokédex', () => {
+    for (const forms of [
+      ['Curly', 'Stretchy', 'Droopy'],
+      ['Stretchy', 'Droopy', 'Curly'],
+    ]) {
+      const dex = toDexLite({
+        descargado: '',
+        moves: {},
+        species: Object.fromEntries(
+          forms.map((f) => {
+            const name = `Tatsugiri-${f}-Mega`;
+            return [
+              toId(name),
+              {
+                name,
+                num: 978,
+                types: ['Dragon', 'Water'],
+                baseSpecies: 'Tatsugiri',
+                forme: f + '-Mega',
+                requiredItem: 'Tatsugirinite',
+                battleOnly: f === 'Curly' ? 'Tatsugiri' : 'Tatsugiri-' + f,
+              },
+            ];
+          }),
+        ),
+      });
+      const opts = { dex, item: 'Tatsugirinite' };
+      expect(normalizeSpecies('Tatsugiri', opts).display).toBe('Tatsugiri-Curly-Mega');
+      expect(normalizeSpecies('Tatsugiri-Droopy', opts).display).toBe('Tatsugiri-Droopy-Mega');
+      expect(normalizeSpecies('Tatsugiri-Stretchy-Mega', opts).display).toBe(
+        'Tatsugiri-Stretchy-Mega',
+      );
+    }
+  });
   it('descubre solo páginas permitidas y clasifica por la etiqueta real, no por el slug', () => {
     const index = libertyIndex(
       '<article><a href="' +
@@ -95,7 +130,7 @@ describe('Resultados externos', () => {
     const lista: Registro = {
       origen: 'victory',
       clase: 'alquiler',
-      codigo: 'TESTABC1',
+      codigo: 'TESTABC123',
       titulo: 'Evento',
       puesto: null,
       autor: 'Ana',
@@ -109,9 +144,48 @@ describe('Resultados externos', () => {
       ...rows,
       { ...lista, pokemon: ['Blastoise', ...pokemon.slice(1)] },
     ]);
-    expect(conflicting.conflictos.has('TESTABC1')).toBe(true);
+    expect(conflicting.conflictos.has('m-c::TESTABC123')).toBe(true);
+    expect(
+      validarCodigos([lista, { ...lista, reg: 'm-b' }]).registros.every(
+        (r) => r.codigo === 'TESTABC123',
+      ),
+    ).toBe(true);
+    expect(validarCodigos([{ ...lista, reg: 'sv-g' }]).registros[0]?.codigo).toBeNull();
+    expect(validarCodigos([lista, { ...lista, reg: null }]).conflictos.size).toBe(0);
     expect(alquileres(conflicting.registros)).toHaveLength(0);
     expect(conflicting.registros).toHaveLength(3);
+    const mega = (suffix: string) => ({
+      ...lista,
+      pokemon: ['Charizard-Mega-' + suffix, ...pokemon.slice(1)],
+    });
+    expect(validarCodigos([lista, mega('X')]).conflictos.size).toBe(0);
+    expect(validarCodigos([lista, mega('X'), mega('Y')]).conflictos.size).toBe(1);
+  });
+  it('conserva la identidad del Top 5 y reordena el detalle de otra fuente por especie', () => {
+    const principal: Registro = {
+      origen: 'top5',
+      clase: 'resultado',
+      url: vr,
+      interno: 'equipo/m-c/123456789abc',
+      autor: 'Ana',
+      puesto: 1,
+      codigo: null,
+      pokemon,
+      reg: 'm-c',
+      titulo: 'Liga',
+      torneo: 'liga',
+    };
+    const extra: Registro = {
+      ...principal,
+      interno: undefined,
+      origen: 'limitless',
+      pokemon: [...pokemon].reverse(),
+      datos: [...pokemon].reverse().map((name) => ({ item: name })),
+    };
+    const rows = unicos([principal, extra, { ...extra, torneo: 'otra' }]);
+    expect(rows).toHaveLength(2);
+    expect(rows[0]?.interno).toBe(principal.interno);
+    expect(rows[0]?.datos?.map((d) => d.item)).toEqual(pokemon);
   });
   it('un archivo de posiciones o legalidad no aporta porcentajes', () => {
     for (const text of ['Legal', '#1']) {

@@ -293,14 +293,14 @@ Mantén el despliegue de Pages en main y el Worker con la misma URL de datos. Ni
 
 Para reconstruir índices sin internet ni alterar la fecha de recolección ejecuta desde la raíz npm run reindex -w scraper y luego npm run check. Para volver al respaldo consulta RESTAURACION.md.
 
-## Actualización del 14 de diciembre de 2026 · Buscar y Meta v7
+## Actualización del 15 de diciembre de 2026 · Buscar y Meta v8
 
 No hay servicios, tokens ni pasos de pago nuevos. Mantén la raíz del repositorio, Node 22, el comando `npm run build:web` y la salida `web/dist` en Pages. El bot sigue leyendo la misma URL. No hace falta registrar comandos nuevos por este cambio.
 
 1. En GitHub abre **Actions → Recolectar datos**. Comprueba que la ejecución más reciente validó los datos. Puedes iniciar una con **Run workflow → main**. La siguiente tarea automática se intenta cada tres horas. La consulta de detalles es incremental.
 2. Cuando Pages termine de construir el commit de datos, abre la PWA con conexión. Comprueba **Buscar → Japón**, marca M-C y prueba **Solo con datos del set**. Abre **Ver sets** para consultar movimientos, objetos y habilidades traducidos. Se mantienen los nombres de jugador. El enlace de traducción de la publicación completa abre un servicio externo solo al pulsarlo.
 3. En **Más puestos** elige evento y corte. En **Alquileres** toca el código para copiarlo. Los códigos los controla su autor. Si uno resulta contradictorio, el proceso lo aparta hasta que se corrija en origen.
-4. En **Meta** cambia de juego y regulación. Prueba **Japón** en M-C o **Bo1** y **Bo3** en M-D. Las opciones aparecen solo cuando hay una muestra válida. Revisa el recuento, la fecha de consulta y la diferencia de uso. [Cómo interpretar las tasas](METODOLOGIA.md).
+4. En **Meta** cambia de juego y regulación. Prueba **Japón** en M-C y **Ladder** en M-D. Las tres opciones permanecen visibles aunque falten datos. Bo1 y Bo3 aparecen en una misma vista con cifras independientes. Revisa la fecha de cada tabla y [cómo interpretar las tasas](METODOLOGIA.md).
 5. Si una fuente deja de actualizarse, abre los logs de **Ejecutar el recolector** y busca su nombre. En [Fuentes](FUENTES.md) se indican los archivos y cómo repetir una lectura o regenerar sin red. No borres la caché para forzar una actualización.
 
 El contacto público se gestiona en config/site.json y en README.md. Si cambias el correo, revisa ambos antes del push.
@@ -310,5 +310,13 @@ El contacto público se gestiona en config/site.json y en README.md. Si cambias 
 1. En **Jugadores** deja **Títulos** para el ranking oficial del archivo o selecciona **Prestigio PokeHall**. Sus puntos son propios (5/3/1 según puesto) y se recalculan con cada filtro.
 2. En **Meta**, dentro del Top 5, selecciona **Parejas**, **Tríos** o **Cuartetos**. Abre una tarjeta: debe mostrar únicamente equipos que contienen todas esas formas.
 3. Abre una ficha de M-C o de SV y pulsa **Repartos, velocidad y cobertura**. Cada cifra incluye su muestra y no se deben sumar como si tuvieran el mismo denominador.
-4. En SV elige atacante y defensor para consultar daño. La herramienta solo ofrece sets reconocidos y ataques de un golpe. En Champions no se ofrece ese cálculo porque el motor general de novena generación no reproduce todas sus reglas.
+4. En una ficha de SV elige atacante y defensor para consultar daño con sets publicados. Para editar libremente un set o estimar daño en Champions, pulsa **Abrir en Herramientas**.
 5. Estas herramientas son cliente, sin API ni credenciales. El fragmento de Smogon se descarga la primera vez que se abre el análisis; la PWA actual guarda sus recursos para una visita sin conexión después de haberlo abierto.
+
+## Buscar en todo el archivo y crear un equipo
+
+**Todos** es la vista inicial. En móvil abre **Filtros**. Elige un juego o una regulación antes de buscar si quieres reducir la descarga. Puedes incluir o excluir formas distintas y buscar por autor, torneo o código. Para buscar un set elige **Aplicar la build a** y escribe los nombres exactos que figuran en la fuente, por ejemplo `Rillaboom` y `Fake Out, Grassy Glide`. Sin especie seleccionada, un solo integrante debe cumplir todas las condiciones de la build. Para filtrar por división, fechas y puestos concretos utiliza **Top 5**. Comparte la URL para conservar la consulta.
+
+En **Herramientas**, selecciona primero el juego. Quita la especie actual con la cruz para sustituirla. Configura ambos sets y el campo. El intervalo de daño supone que el ataque impacta. En Champions se indica qué motor aproxima la regulación. **Velocidad** compara los dos sets, sin decidir orden por prioridad ni Espacio Raro. En **Coberturas** añade hasta seis formas y sus ataques; una columna cuenta cuántas pueden atacar de manera supereficaz a cada monotipo.
+
+**Constructor** guarda un borrador por formato en el navegador. Cambiar de formato recupera su propio borrador. Vaciarlo o eliminar los datos del navegador lo borra. Selecciona al menos un movimiento por integrante; para una mega comprueba la piedra y la habilidad previa. El botón de copia aparece cuando los campos pasan las validaciones básicas. Pega el texto en Import/Export de Showdown y valida la legalidad allí. Estos equipos no se envían al archivo público.

@@ -113,7 +113,9 @@ describe('pokedata.ovh + Bulbapedia con fixtures', () => {
 
   it('agrupa las regulaciones por juego en el manifest', async () => {
     const manifest = await readOut<{ juegos: { id: string }[] }>('public/data/manifest.json');
-    expect(manifest.juegos.map((j) => j.id)).toEqual(['champions', 'sv', 'pt']);
+    expect(manifest.juegos.map((j) => j.id).sort()).toEqual(
+      ['champions', 'sv', 'swsh', 'usum', 'sm', 'oras', 'xy', 'b2w2', 'bw', 'hgss', 'pt'].sort(),
+    );
   });
 
   it('es idempotente', async () => {

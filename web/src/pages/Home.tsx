@@ -38,7 +38,7 @@ export function HomePage() {
       {actual && <MetaActual reg={actual.id} corto={actual.corto} />}
 
       <section aria-labelledby="campeones">
-        <SectionHeader id="campeones" title={t('home.campeones')} subtitle={t('home.campeones.sub')} to="/buscar?puesto=1" />
+        <SectionHeader id="campeones" title={t('home.campeones')} subtitle={t('home.campeones.sub')} to="/buscar?vista=general&puesto=1" />
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {recientes
             ? resto.slice(0, 9).map((c, i) => <TeamCard key={c.id} data={fromRef(c)} index={i} />)

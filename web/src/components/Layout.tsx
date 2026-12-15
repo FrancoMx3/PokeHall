@@ -17,6 +17,7 @@ const NAV: { to: string; key: Key }[] = [
   { to: '/torneos', key: 'nav.torneos' },
   { to: '/jugadores', key: 'nav.jugadores' },
   { to: '/meta', key: 'nav.meta' },
+  { to: '/herramientas', key: 'nav.herramientas' },
   { to: '/acerca', key: 'nav.acerca' },
 ];
 

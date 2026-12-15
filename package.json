@@ -25,12 +25,20 @@
     "check": "npm run lint && npm run typecheck && npm run test && npm run build",
     "format": "prettier --write ."
   },
+  "overrides": {
+    "css-what": "$css-what",
+    "glob": "$glob",
+    "minimatch": "$minimatch"
+  },
   "devDependencies": {
     "@eslint/js": "^10.0.0",
     "@types/node": "^24.0.0",
+    "css-what": "^8.1.0",
     "eslint": "^10.17.0",
     "eslint-plugin-react-hooks": "^7.0.0",
+    "glob": "^15.0.5",
     "globals": "^16.0.0",
+    "minimatch": "^11.0.13",
     "prettier": "^3.6.0",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.75.0",

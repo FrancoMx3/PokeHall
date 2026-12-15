@@ -11,7 +11,7 @@ const diccionario: Record<string, string> = {
   技: 'moves',
 };
 const categoria =
-  /^\/category\/pokemon-champions\/double-battle-champions\/(?:team-report-champions|top-result-champions)(?:\/page\/\d+)?\/$/;
+  /^\/category\/(?:pokemon-champions\/double-battle-champions\/(?:team-report-champions|top-result-champions)|scarlet-violet\/double-battle-sv\/(?:team-report-sv|top-result-sv)|sword-shield\/double-battle\/(?:team-report|top-result))(?:\/page\/\d+)?\/$/;
 
 export function libertyIndex(html: string, url: string) {
   const $ = load(html);
@@ -38,7 +38,17 @@ function regulation($: CheerioAPI) {
     .get()
     .join(' ')
     .normalize('NFKC');
-  return tag.match(/レギュレーション\s*(M-[A-Z])\b/i)?.[1]?.toLowerCase() ?? null;
+  const champions = tag.match(/レギュレーション\s*(M-[A-Z])\b/i)?.[1]?.toLowerCase();
+  if (champions) return champions;
+  const sv = tag.match(/レギュレーション\s*([A-J])\b/i)?.[1]?.toLowerCase();
+  if (sv) return 'sv-' + sv;
+  const svArticle =
+    $('.dateList__item a[href*="scarlet-violet"], .breadcrumb a[href*="scarlet-violet"]').length >
+      0 || /スカーレット|バイオレット|ポケモンSV/i.test(tag);
+  if (svArticle && /シリーズ1(?!\d)/.test(tag)) return 'sv-a';
+  if (svArticle && /シリーズ2(?!\d)/.test(tag)) return 'sv-b';
+  if (/シリーズ12/.test(tag)) return 'vgc22';
+  return null;
 }
 export function traducir(campo: string, valor: string, idioma: 'es' | 'en') {
   const name = campo === 'moves' ? 'move' : campo;
@@ -68,7 +78,7 @@ function evento(url: string) {
   if (cup) return 'Terurun Challenge #' + cup[1];
   if (slug.includes('warm-up')) return 'Warm-Up Challenge';
   if (slug.includes('poke_times')) return 'Poké Times Cup';
-  return 'Combates dobles · Champions';
+  return 'Combates dobles · archivo';
 }
 
 export function libertyTeams(html: string, url: string, dex: DexLite): Registro[] {

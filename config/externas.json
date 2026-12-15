@@ -2,9 +2,15 @@
   "victory": "https://victoryroad.pro/champions-replica/",
   "liberty": "https://liberty-note.com/category/pokemon-champions/double-battle-champions/team-report-champions/",
   "pikalytics": "https://www.pikalytics.com/",
+  "libertyExtra": [
+    "https://liberty-note.com/category/scarlet-violet/double-battle-sv/team-report-sv/",
+    "https://liberty-note.com/category/scarlet-violet/double-battle-sv/top-result-sv/",
+    "https://liberty-note.com/category/sword-shield/double-battle/team-report/",
+    "https://liberty-note.com/category/sword-shield/double-battle/top-result/"
+  ],
   "maxEventos": 6,
-  "maxArticulos": 30,
-  "maxPaginas": 8,
-  "maxLimitless": 6,
+  "maxArticulos": 20,
+  "maxPaginas": 100,
+  "maxLimitless": 35,
   "horasDetalle": 168
 }

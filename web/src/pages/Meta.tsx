@@ -61,7 +61,7 @@ export default function MetaPage() {
     setSel((data?.especies.find((e) => e.id === pk) ?? data?.especies[0])?.id ?? null);
   }, [data, pk]);
 
-  const grupos = useMemo(() => groupRegs(manifest.data), [manifest.data]);
+  const grupos = useMemo(() => groupRegs(manifest.data, () => true), [manifest.data]);
   const selected = data?.especies.find((e) => e.id === sel) ?? null;
   const maxPct = data?.especies[0]?.pct ?? 100;
   // Los ids de compañeros y núcleos conservan la forma: se traducen con el propio ranking.
@@ -100,7 +100,12 @@ export default function MetaPage() {
           aria-label={t('buscar.juego')}
           onChange={(event) => {
             const r = grupos.find((g) => g.juego.id === event.target.value)?.regs[0];
-            if (r) navigate('/meta/' + r.id);
+            if (r)
+              navigate(
+                '/meta/' +
+                  r.id +
+                  (samples.selected === 'top' ? '' : '?muestra=' + samples.selected),
+              );
           }}
         >
           {grupos.map(({ juego }) => (
@@ -113,11 +118,7 @@ export default function MetaPage() {
           {grupos
             .find((g) => g.juego.id === actual?.juego)
             ?.regs.map((r) => {
-              const sameSample =
-                samples.selected === 'japon'
-                  ? samples.doc?.grupos.some((g) => g.reg === r.id && g.japon.muestra)
-                  : samples.ladder.length > 0 &&
-                    samples.doc?.ladder.some((s) => s.reg === r.id && s.modo === samples.selected);
+              const sameSample = samples.selected !== 'top';
               return (
                 <button
                   key={r.id}
@@ -152,6 +153,11 @@ export default function MetaPage() {
           <p className="mb-6 text-center text-sm text-[var(--text-muted)]">
             {t('meta.nEquipos', { n: formatNumber(data.equipos, lang) })} ·{' '}
             {t('meta.nTorneos', { n: formatNumber(data.torneos, lang) })}
+            <span className="block mt-1">
+              {lang === 'es'
+                ? 'Victorias por combate: sin datos. Los títulos cuentan torneos ganados.'
+                : 'Match win rate unavailable. Titles count tournament wins.'}
+            </span>
           </p>
           {data.equipos < MUESTRA_PEQUENA && (
             <p
@@ -338,7 +344,7 @@ function Core({
   return (
     <li>
       <Link
-        to={`/buscar?reg=${reg}&pk=${ids.join(',')}`}
+        to={`/buscar?vista=general&reg=${reg}&pk=${ids.join(',')}`}
         className="panel flex h-full flex-wrap items-center gap-3 rounded-2xl p-3 transition hover:border-[var(--border-strong)]"
       >
         <span className="flex -space-x-3">
@@ -418,6 +424,12 @@ function SpeciesDetail({
 
       <Cifras e={e} meta={meta} comparacion={comparacion} />
       <UsageSources id={e.id} meta={meta} />
+      <Link
+        to={'/herramientas?pk=' + e.id + '&reg=' + (game === 'champions' ? reg : game)}
+        className="btn btn-ghost mt-3 w-full justify-center"
+      >
+        {lang === 'es' ? 'Abrir en Herramientas' : 'Open in Tools'}
+      </Link>
       {(game === 'sv' || game === 'champions') && (
         <Strategy key={`${reg}-${e.id}`} game={game} id={e.id} reg={reg} />
       )}
@@ -456,7 +468,7 @@ function SpeciesDetail({
             return (
               <li key={c.n}>
                 <Link
-                  to={`/buscar?reg=${reg}&pk=${e.id},${c.n}`}
+                  to={`/buscar?vista=general&reg=${reg}&pk=${e.id},${c.n}`}
                   title={t('meta.companeroAyuda', { especie: name, pct, base: e.especie })}
                   className="flex flex-col items-center rounded-xl border border-[var(--border)] px-1 pb-1 transition hover:border-[var(--border-strong)] hover:bg-[var(--hover)]"
                 >
@@ -470,7 +482,7 @@ function SpeciesDetail({
       </section>
 
       <Link
-        to={`/buscar?reg=${reg}&pk=${e.id}`}
+        to={`/buscar?vista=general&reg=${reg}&pk=${e.id}`}
         className="btn btn-primary mt-6 w-full justify-center"
       >
         <IconSearch size={16} /> {t('meta.verEquipos')}

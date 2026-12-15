@@ -1,18 +1,17 @@
 # Continuidad de PokeHall
 
-## 14 de diciembre de 2026 · fase 5, contrato v7
+## 15 de diciembre de 2026 · fase 5, contrato v8
 
 La rama y la etiqueta version-claude conservan f0dadb73. Consultar [Restauración](RESTAURACION.md) antes de cualquier vuelta atrás. Mantener el coste cero y sincronizar antes de publicar cualquier dato generado por el cron.
 
 - **v6** cerró formas competitivas, auditoría de Meta, tendencias y renovación de sprites.
-- **v7** integra equipos complementarios en Buscar y muestras de uso en Meta. El contrato permanece en 7. Biblioteca redirige al buscador; el nombre sigue solo en índices internos y el comando de mantenimiento.
-- **Fase 5 implementada**: ranking Prestigio PokeHall opcional (5/3/1, todos los torneos con el mismo peso); parejas, tríos y cuartetos enlazados al buscador; fichas por forma con naturalezas, repartos, velocidades, cobertura defensiva y daño real de SV. El análisis descarga @smogon/calc 0.12.0 bajo demanda. Champions no ofrece daño: requiere un motor adaptado a su mecánica. Ver [metodología](METODOLOGIA.md) y bitácora §17.
+- **v7** integra equipos complementarios en Buscar y muestras de uso en Meta. El contrato permanece en 7.
+- **v8** (esta sesión): Buscar abre **Todos** por defecto; constructor de equipos local por formato y exportación a Showdown; calculadora, velocidad y coberturas. DATA_VERSION = 8, contrato publicado y PWA `pokehall-datos-v8`. Eliminado `@pkmn/sim`; sin fragmento experimental de 6,56 MB. `npm audit`: 0 vulnerabilidades.
+- **Archivo actual (15/12/2026)**: 1.667 torneos, 7.910 equipos, 3.743 jugadores, 478 especies. Biblioteca: 124.564 registros (Top 5 7.910, VGCPastes 8.721, Victory Road 1.306, Liberty Note 1.144, Limitless 105.483). Japón: 1.144 listas. Ladder: 25 filas por modalidad (10 modalidades). Códigos de alquiler: 5.926 (44 omitidos por ambigüedad o longitud incorrecta).
+- **Pruebas**: 295 pruebas unitarias en 29 archivos; lint, tipos, build y `npm audit` en verde. Verificación de Chrome previa a 320, 390 y 1280 px, ambos idiomas y temas, PWA offline, formularios de daño/velocidad/cobertura, constructor, Meta y buscador.
 - Estándares permanentes de calidad, seguridad, continuidad y autonomía guardados en AGENTS.md sin sustituir las reglas originales.
-- Auditoría del archivo actual: perfiles 3.741 y totales por_reg coherentes. Las 7.712 combinaciones ataque/defensa del archivo de SV devolvieron un resultado válido (ataques elegibles de un golpe). Rillaboom M-C: 455 usos, 455 naturalezas reconocidas y 46 repartos y velocidades completos; no confundir denominadores.
-- Verificación de Chrome sobre build real a 320, 390 y 1280: análisis de Champions, daño SV, núcleo de cuatro especies con 77 equipos y ranking de prestigio. Sin overflow ni errores de página. Hay 282 pruebas en 28 archivos; lint, tipos y build verificados. El renderizado muestra un aviso informativo de tiempos de hooks, no un fallo.
-- `npm audit` informa cuatro vulnerabilidades moderadas en css-what 6.2.2 mediante cheerio-select del recolector. Se validan HTML remotos, no selectores de usuarios. Evaluar una actualización compatible de Cheerio/css-what sin forzar un downgrade; no ocultar el riesgo. La web no tiene vulnerabilidades conocidas en npm audit de producción.
-- Verificado también el acceso sin conexión al análisis de Champions y SV después de abrirlo. Publicado en main como 14d07840. CI remota 49464279352 verificada con éxito. El respaldo version-claude no se modifica. No cambiar DATA_VERSION si no cambian los JSON.
+- El respaldo version-claude (rama y etiqueta en f0dadb73) no se modifica. No cambiar DATA_VERSION si no cambian los JSON publicados.
 
 ## Para la siguiente sesión
 
-Leer bitácora §16-17, fuentes, metodología, guía del propietario, formatos y roadmap. Revisar Git y GitHub Actions. Siguiente fase: auditoría final, mantenimiento de dependencias, optimización selectiva del fragmento de cálculo, despliegue sin pago y otras mejoras de fiabilidad. El constructor se reserva al final. Las antiguas generaciones no tienen análisis de tipos o daño específico; documentarlo si se amplía.
+Revisar Git y GitHub Actions. Siguiente fase: despliegue sin pago, verificación de publicación remota (Cloudflare Pages) y otros mejoras de fiabilidad. Mantener sincronizado con origin/main antes de publicar cualquier dato generado por el cron.

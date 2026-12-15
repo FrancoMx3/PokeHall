@@ -1,6 +1,6 @@
 import { it, expect } from 'vitest';
 import type { Registro, MetaStats, Ladder } from '@pokehall/shared';
-import { filtrarListas, metricas } from './explore';
+import { filtrarListas, metricas, combinarLadder } from './explore';
 
 const row: Registro = {
   autor: 'れん',
@@ -14,6 +14,42 @@ const row: Registro = {
   pokemon: ['Raichu-Mega-Y', 'Garchomp', 'Politoed', 'Clefable', 'Farigiraf', 'Metagross'],
   datos: [{ moves: 'Protección' }],
 };
+it('vincula la build al mismo integrante incluso con el detalle sin descargar', () => {
+  const team: Registro = {
+    ...row,
+    datos: undefined,
+    busqueda: [{ moves: 'Protect / Thunderbolt' }, { item: 'Focus Sash' }],
+  };
+  expect(filtrarListas([team], new URLSearchParams('mov=protect&obj=focussash'))).toHaveLength(0);
+  expect(
+    filtrarListas(
+      [team],
+      new URLSearchParams('mov=protect,thunderbolt&sp=raichumegay&jugador=れん'),
+    ),
+  ).toHaveLength(1);
+  expect(filtrarListas([team], new URLSearchParams('mov=protect&sp=garchomp'))).toHaveLength(0);
+  expect(filtrarListas([row], new URLSearchParams('excluir=raichumegay'))).toHaveLength(0);
+  expect(filtrarListas([row], new URLSearchParams('mov=proteccion'))).toEqual([row]);
+  const alias = { ...row, aliasAutor: ['Álex VGC'] };
+  expect(filtrarListas([alias], new URLSearchParams('jugador=alex'))).toEqual([alias]);
+});
+it('no promedia modos sin denominadores compatibles', () => {
+  const info = {
+    reg: 'm-c' as const,
+    url: 'https://www.pikalytics.com/' as const,
+    filas: [{ nombre: 'Raichu', uso: 20, victorias: null }],
+  };
+  expect(
+    combinarLadder(
+      [
+        { ...info, modo: 'bo1' as const },
+        { ...info, modo: 'bo3' as const, filas: [{ nombre: 'Raichu', uso: 30, victorias: 51 }] },
+      ],
+      null,
+      new Set(),
+    )[0],
+  ).toMatchObject({ usage: null, detail: 'BO1 20.0% · BO3 30.0%', winsText: 'BO1 — · BO3 51.0%' });
+});
 it('combina filtros en Japón y conserva distinciones entre formas', () => {
   for (const q of ['q=れん', 'pk=garchomp,raichumegay&sets=1&reg=m-c&top=16&q=proteccion'])
     expect(filtrarListas([row], new URLSearchParams('vista=japon&' + q))).toEqual([row]);

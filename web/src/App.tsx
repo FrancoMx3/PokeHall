@@ -15,6 +15,7 @@ const TournamentPage = lazy(() => import('./pages/Tournament'));
 const TournamentsPage = lazy(() => import('./pages/Tournaments'));
 const AboutPage = lazy(() => import('./pages/About'));
 const MetaPage = lazy(() => import('./pages/Meta'));
+const ToolsPage = lazy(() => import('./pages/Tools'));
 
 export function App() {
   return (
@@ -35,6 +36,7 @@ export function App() {
                 <Route path="/biblioteca" element={<Navigate to="/buscar" replace />} />
                 <Route path="/meta" element={<MetaPage />} />
                 <Route path="/meta/:reg" element={<MetaPage />} />
+                <Route path="/herramientas" element={<ToolsPage />} />
                 <Route path="/acerca" element={<AboutPage />} />
                 {/* El comparador se retiró: los enlaces antiguos llevan al buscador. */}
                 <Route path="/comparar" element={<Navigate to="/buscar" replace />} />
