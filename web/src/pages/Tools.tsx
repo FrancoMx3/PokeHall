@@ -697,6 +697,7 @@ function Coverage({
   const { lang } = useI18n(),
     es = lang === 'es';
   const [attacks, setAttacks] = useState<Record<string, string[]>>({});
+  const [modoCobertura, setModoCobertura] = useState<'defensiva' | 'ofensiva'>('defensiva');
   const rows = coverage(team, dex, rules.gen, attacks);
   const g = generation(rules);
   const moveOptions = [...g.moves]
@@ -726,15 +727,39 @@ function Coverage({
           </div>
         ))}
       </div>
+      <div className="mb-3 flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          onClick={() => setModoCobertura('defensiva')}
+          className={`px-3 py-1.5 rounded-lg text-sm font-medium transition ${modoCobertura === 'defensiva' ? 'bg-[var(--accent)] text-white' : 'bg-[var(--surface)] text-[var(--text-muted)] hover:bg-[var(--hover)]'}`}
+        >
+          {es ? 'Cobertura defensiva' : 'Defensive coverage'}
+        </button>
+        <button
+          type="button"
+          onClick={() => setModoCobertura('ofensiva')}
+          className={`px-3 py-1.5 rounded-lg text-sm font-medium transition ${modoCobertura === 'ofensiva' ? 'bg-[var(--accent)] text-white' : 'bg-[var(--surface)] text-[var(--text-muted)] hover:bg-[var(--hover)]'}`}
+        >
+          {es ? 'Cobertura ofensiva' : 'Offensive coverage'}
+        </button>
+      </div>
       <div className="panel overflow-x-auto rounded-2xl p-4">
         <table className="w-full min-w-[500px] text-center text-sm">
           <thead>
             <tr>
               <th>{es ? 'Tipo atacante' : 'Attacking type'}</th>
-              <th>{es ? 'Débiles' : 'Weak'}</th>
-              <th>{es ? 'Resisten' : 'Resist'}</th>
-              <th>{es ? 'Inmunes' : 'Immune'}</th>
-              <th>{es ? 'Cobertura ofensiva' : 'Offensive coverage'}</th>
+              <th
+                className={modoCobertura === 'defensiva' ? 'bg-[var(--accent)]/10' : ''}
+              >{es ? 'Débiles' : 'Weak'}</th>
+              <th
+                className={modoCobertura === 'defensiva' ? 'bg-[var(--accent)]/10' : ''}
+                >{es ? 'Resisten' : 'Resist'}</th>
+              <th
+                className={modoCobertura === 'defensiva' ? 'bg-[var(--accent)]/10' : ''}
+                >{es ? 'Inmunes' : 'Immune'}</th>
+              <th
+                className={modoCobertura === 'ofensiva' ? 'bg-[var(--accent)]/10' : ''}
+              >{es ? 'Cobertura ofensiva' : 'Offensive coverage'}</th>
             </tr>
           </thead>
           <tbody>
