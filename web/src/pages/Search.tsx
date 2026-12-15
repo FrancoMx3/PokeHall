@@ -30,43 +30,30 @@ import { groupRegs, juegoName, regName } from '../lib/regs';
 const PAGE = 24;
 
 export default function SearchPage() {
-  const [params] = useSearchParams();
+  const [params, setParams] = useSearchParams();
   const { lang, t } = useI18n(),
     es = lang === 'es';
-  const tabs = [
-    ['todos', es ? 'Todos' : 'All'],
-    ['general', 'Top 5'],
-    ['ampliado', es ? 'Más puestos' : 'Full standings'],
-    ['alquiler', es ? 'Alquileres' : 'Rentals'],
-    ['japon', es ? 'Japón' : 'Japan'],
-  ] as const;
-  const mode = tabs.find(([k]) => params.get('vista') === k)?.[0] ?? 'todos';
+  const vistaSeleccionada: 'todos' | 'general' | 'ampliado' | 'alquiler' | 'japon' =
+    (params.get('vista') ?? 'todos') as 'todos' | 'general' | 'ampliado' | 'alquiler' | 'japon';
+
+  const panels: ReactNode =
+    vistaSeleccionada === 'general' ? <TournamentSearch vista={vistaSeleccionada} /> : <ExtendedSearch vista={vistaSeleccionada} />;
+
   return (
     <>
       <PageTitle title={t('buscar.titulo')} />
-      <nav className="explore-tabs" aria-label={es ? 'Tipo de equipo' : 'Team category'}>
-        {tabs.map(([id, label]) => {
-          const q = new URLSearchParams(params);
-          if (id === 'todos') q.delete('vista');
-          else q.set('vista', id);
-          if (id === mode)
-            return (
-              <Link key={id} aria-current="page" to={'/buscar?' + params}>
-                {label}
-              </Link>
-            );
-          return (
-            <Link key={id} to={'/buscar?' + q}>
-              {label}
-            </Link>
-          );
-        })}
-      </nav>
-      {mode === 'general' ? <TournamentSearch /> : <ExtendedSearch key={mode} mode={mode} />}
+      {panels}
     </>
   );
 }
-function TournamentSearch() {
+
+function setVista(params: URLSearchParams, setParams: (p: URLSearchParams) => void, vista: string) {
+  const p = new URLSearchParams(params);
+  p.set('vista', vista);
+  setParams(p);
+}
+
+function TournamentSearch({ vista }: { vista: 'todos' | 'general' | 'ampliado' | 'alquiler' | 'japon' }) {
   const { t, lang } = useI18n();
   const [params, setParams] = useSearchParams();
   const filters = useMemo(() => filtersFromParams(params), [params]);
@@ -149,7 +136,13 @@ function TournamentSearch() {
       juegoActivo={juegoActivo}
       options={options}
       torneoNombre={torneoNombre}
-      onClear={() => setParams({ vista: 'general' })}
+      onClear={() => setVista(params, setParams, vista)}
+      vista={vista}
+      onVistaChange={(v) => {
+        const p = new URLSearchParams(params);
+        p.set('vista', v);
+        setParams(p);
+      }}
     />
   );
 
@@ -324,9 +317,19 @@ function FilterPanel(props: {
   juegoActivo: string | null;
   options: ReturnType<typeof buildOptions>;
   torneoNombre: Map<string, string>;
+  vista: 'todos' | 'general' | 'ampliado' | 'alquiler' | 'japon';
+  onVistaChange: (v: string) => void;
 }) {
   const { t, lang } = useI18n();
-  const { filters: f, update: up, updateSet: upSet, manifest: m, options: o } = props;
+  const {
+    filters: f,
+    update: up,
+    updateSet: upSet,
+    manifest: m,
+    options: o,
+    vista,
+    onVistaChange,
+  } = props;
   const speciesOpts = o.especies.map((s) => ({
     value: s.value,
     label: s.label,
@@ -338,6 +341,19 @@ function FilterPanel(props: {
   return (
     <div className="panel space-y-5 rounded-2xl p-4">
       <GameRegPicker filters={f} update={up} manifest={m} juegoActivo={props.juegoActivo} />
+      <Group title={t('buscar.tipo')}>
+        <select
+          className="input"
+          value={vista}
+          onChange={(e) => onVistaChange(e.target.value)}
+        >
+          <option value="todos">{t('buscar.tipo.todos')}</option>
+          <option value="general">{t('buscar.tipo.top5')}</option>
+          <option value="ampliado">{t('buscar.tipo.ampliado')}</option>
+          <option value="alquiler">{t('buscar.tipo.alquiler')}</option>
+          <option value="japon">{t('buscar.tipo.japon')}</option>
+        </select>
+      </Group>
       <Group title={t('buscar.puesto')}>
         <div className="flex gap-2">
           {[1, 2, 3, 4, 5].map((p) => {

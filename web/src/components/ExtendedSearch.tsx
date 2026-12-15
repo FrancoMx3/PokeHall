@@ -27,7 +27,11 @@ const marcas = {
   top5: 'Top 5',
 };
 const BATCH = 18;
-export function ExtendedSearch({ mode }: { mode: Modo | 'todos' }) {
+export function ExtendedSearch({
+  vista,
+}: {
+  vista: 'todos' | 'general' | 'ampliado' | 'alquiler' | 'japon';
+}) {
   const { lang, t } = useI18n(),
     es = lang === 'es';
   const [params, set] = useSearchParams();
@@ -53,7 +57,8 @@ export function ExtendedSearch({ mode }: { mode: Modo | 'todos' }) {
     grupos.some((g) => g.juego.id === juego && g.regs.some((r) => r.id === id));
   const disponibles =
     data?.grupos.filter(
-      (g) => g.modos.todos > 0 && (mode === 'todos' || mode === 'general' || g.modos[mode] > 0),
+      (g) =>
+        g.modos.todos > 0 && (vista === 'todos' || vista === 'general' || g.modos[vista] > 0),
     ) ?? [];
   const paths = disponibles
     .filter((g) => delJuego(g.reg) && (!reg || regs.includes(g.reg)))
@@ -61,18 +66,18 @@ export function ExtendedSearch({ mode }: { mode: Modo | 'todos' }) {
   const items = useDataMany<IndiceEquipos>(paths);
   const todos = useMemo(() => {
     const rows = items.data?.flatMap(expandir) ?? [];
-    return mode === 'todos'
+    return vista === 'todos'
       ? rows
       : rows.filter((r) =>
-          mode === 'ampliado'
+          vista === 'ampliado'
             ? r.clase === 'resultado'
-            : mode === 'alquiler'
+            : vista === 'alquiler'
               ? r.alquiler
-              : mode === 'japon'
+              : vista === 'japon'
                 ? r.origen === 'liberty'
                 : r.origen === 'top5',
         );
-  }, [items.data, mode]);
+  }, [items.data, vista]);
   const resultados = useMemo(() => filtrarListas(todos, params), [todos, params]);
   const eventos = useMemo(() => [...new Set(todos.map((r) => r.titulo))], [todos]);
   const options = useMemo(() => {
@@ -90,7 +95,7 @@ export function ExtendedSearch({ mode }: { mode: Modo | 'todos' }) {
   if (error) return <ErrorState error={error} />;
   if (loading || manifest.loading || !data) return <Loading />;
   if (manifest.error) return <ErrorState error={manifest.error} />;
-  const japanese = mode === 'japon';
+  const japanese = vista === 'japon';
   const metaReg = disponibles.find(
     (g) => g.japon.muestra && g.reg !== 'otros' && (!reg || g.reg === reg),
   )?.reg;
@@ -139,7 +144,7 @@ export function ExtendedSearch({ mode }: { mode: Modo | 'todos' }) {
                 value={q}
                 type="search"
                 placeholder={
-                  mode === 'ampliado'
+                  vista === 'ampliado'
                     ? es
                       ? 'Jugador, torneo o Pokémon'
                       : 'Player, tournament or Pokémon'
@@ -168,11 +173,11 @@ export function ExtendedSearch({ mode }: { mode: Modo | 'todos' }) {
                       {choices.map((r) => (
                         <option key={r.id} value={r.id}>
                           {r.corto} ·{' '}
-                          {mode === 'general'
+                          {vista === 'general'
                             ? r.equipos
-                            : mode === 'todos'
+                            : vista === 'todos'
                               ? disponibles.find((g) => g.reg === r.id)?.total
-                              : disponibles.find((g) => g.reg === r.id)?.modos[mode]}
+                              : disponibles.find((g) => g.reg === r.id)?.modos[vista]}
                         </option>
                       ))}
                     </optgroup>
@@ -281,23 +286,6 @@ export function ExtendedSearch({ mode }: { mode: Modo | 'todos' }) {
               </select>
             </label>
             {
-              <label className="block">
-                <span className="label">{es ? 'Clasificación' : 'Placement'}</span>
-                <select
-                  className="input"
-                  value={params.get('top') ?? ''}
-                  onChange={(e) => change({ top: e.target.value })}
-                >
-                  <option value="">{es ? 'Cualquier puesto' : 'Any placement'}</option>
-                  {[5, 8, 16, 32, 64, 100, 150].map((n) => (
-                    <option key={n} value={n}>
-                      Top {n}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            }
-            {
               <label className="flex gap-2 items-center text-sm">
                 <input
                   className="accent-[var(--accent)]"
@@ -311,7 +299,7 @@ export function ExtendedSearch({ mode }: { mode: Modo | 'todos' }) {
             <button
               className="btn btn-ghost w-full justify-center"
               onClick={() => {
-                set({ vista: mode });
+                set({ vista: vista });
                 more(BATCH);
               }}
             >
@@ -340,14 +328,14 @@ export function ExtendedSearch({ mode }: { mode: Modo | 'todos' }) {
               </Link>
             )}
           </div>
-          {mode === 'ampliado' && (
+          {vista === 'ampliado' && (
             <p className="mb-5 text-sm text-[var(--text-muted)]">
               {es
                 ? 'Listas publicadas por torneo, incluidos los puestos posteriores al Top 5. La cobertura depende del evento.'
                 : 'Published tournament teams including finishes beyond the Top 5. Coverage varies by event.'}
             </p>
           )}
-          {mode === 'alquiler' && (
+          {vista === 'alquiler' && (
             <p className="mb-5 text-sm text-[var(--text-muted)]">
               {es
                 ? 'Toca el código para copiarlo. El autor puede retirarlo en cualquier momento.'

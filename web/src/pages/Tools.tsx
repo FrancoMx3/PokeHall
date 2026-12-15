@@ -8,6 +8,7 @@ import { TypeBadge } from '../components/TypeBadge';
 import { TeamBuilder } from '../components/TeamBuilder';
 import { useI18n } from '../i18n';
 import { useData } from '../lib/data';
+import type { MetaStats } from '@pokehall/shared';
 import {
   RULES,
   abilities,
@@ -21,6 +22,15 @@ import {
   type ToolField,
   type ToolSet,
 } from '../lib/tools-engine';
+
+/** Movimientos publicados por especie (id -> nombres), para priorizarlos en la calculadora. */
+function movimientosPorEspecie(meta: MetaStats | null): Map<string, string[]> {
+  const mapa = new Map<string, string[]>();
+  for (const e of meta?.especies ?? []) {
+    mapa.set(e.id, e.movimientos.map((m) => m.n));
+  }
+  return mapa;
+}
 
 const STATS_ES: Record<StatKey, string> = {
   hp: 'PS',
@@ -71,13 +81,10 @@ export default function ToolsPage() {
     moves: ['Thunderbolt'],
   }));
   const [b, setB] = useState(() => emptySet('Gyarados'));
-  const [move, setMove] = useState('Thunderbolt');
   const [team, setTeam] = useState<string[]>([]);
   const g = generation(rules);
-  const moves = [...g.moves]
-    .filter((m) => m.category && m.category !== 'Status' && !m.multihit && !m.isZ && !m.isMax)
-    .map((m) => m.name)
-    .sort();
+  const meta = useData<MetaStats>(rules.reg ? 'meta/' + rules.reg + '.json' : null);
+  const movimientosMap = movimientosPorEspecie(meta.data);
   const [result, setResult] = useState<ReturnType<typeof damageRange>>(null);
   const [speedResult, setSpeedResult] = useState<
     [ReturnType<typeof speedStats>, ReturnType<typeof speedStats>]
@@ -94,7 +101,7 @@ export default function ToolsPage() {
     const timer = setTimeout(() => {
       const next =
         tool === 'damage'
-          ? damageRange({ attacker: a, defender: b, move, rules, field, dex: dex.data! })
+          ? damageRange({ attacker: a, defender: b, move: a.moves[0] ?? '', rules, field, dex: dex.data! })
           : null;
       const speeds: typeof speedResult =
         tool === 'speed'
@@ -113,7 +120,7 @@ export default function ToolsPage() {
       active = false;
       clearTimeout(timer);
     };
-  }, [a, b, move, rules, field, tool, dex.data]);
+  }, [a, b, rules, field, tool, dex.data]);
   const [speedA, speedB] = speedResult;
   if (dex.loading) return <Loading />;
   if (dex.error) return <ErrorState error={dex.error} />;
@@ -129,12 +136,14 @@ export default function ToolsPage() {
     setRule(index);
     const next = RULES[index]!,
       gen = generation(next);
-    const reset = (s: ToolSet) =>
-      emptySet([...gen.species].some((x) => x.id === toId(s.species)) ? s.species : '');
+    const reset = (s: ToolSet) => {
+      const r = emptySet([...gen.species].some((x) => x.id === toId(s.species)) ? s.species : '');
+      const mv = movimientosMap.get(toId(r.species))?.[0];
+      return mv ? { ...r, moves: [mv] } : r;
+    };
     setA(reset);
     setB(reset);
     setTeam([]);
-    setMove('Thunderbolt');
     setField(INITIAL_FIELD);
     const p = new URLSearchParams(params);
     p.set('reg', next.reg);
@@ -237,6 +246,7 @@ export default function ToolsPage() {
               rules={rules}
               options={options}
               dex={dex.data}
+              movimientosEspecie={movimientosMap.get(toId(a.species)) ?? []}
             />
             <SetEditor
               title={tool === 'speed' ? (es ? 'Rival' : 'Opponent') : es ? 'Defensor' : 'Defender'}
@@ -245,6 +255,7 @@ export default function ToolsPage() {
               rules={rules}
               options={options}
               dex={dex.data}
+              movimientosEspecie={movimientosMap.get(toId(b.species)) ?? []}
             />
           </div>
           <FieldEditor field={field} setField={setField} speed={tool === 'speed'} gen={rules.gen} />
@@ -254,18 +265,6 @@ export default function ToolsPage() {
               aria-live="polite"
               aria-busy={calculating}
             >
-              <label className="label">
-                {es ? 'Movimiento' : 'Move'}
-                <select
-                  className="input mt-1"
-                  value={move}
-                  onChange={(e) => setMove(e.target.value)}
-                >
-                  {moves.map((m) => (
-                    <option key={m}>{m}</option>
-                  ))}
-                </select>
-              </label>
               {calculating ? (
                 <p className="mt-4" role="status">
                   {es
@@ -357,6 +356,7 @@ function SetEditor({
   rules,
   options,
   dex,
+  movimientosEspecie,
 }: {
   title: string;
   value: ToolSet;
@@ -364,6 +364,7 @@ function SetEditor({
   rules: Rules;
   options: { value: string; label: string }[];
   dex: DexData;
+  movimientosEspecie?: string[];
 }) {
   const { lang } = useI18n(),
     es = lang === 'es',
@@ -381,7 +382,13 @@ function SetEditor({
         options={options}
         values={value.species ? [toId(value.species)] : []}
         multiple={false}
-        onChange={(v) => onChange(emptySet(dex.species[v[0]!]?.n ?? ''))}
+        onChange={(v) => {
+    const entrada = dex.species[v[0]!];
+    const especie = entrada ? entrada.n : '';
+    const mv = emptySet(especie);
+    if (movimientosEspecie?.length) mv.moves = [movimientosEspecie[0]!];
+    onChange(mv);
+  }}
       />
       {value.species && (
         <div className="mt-3 flex justify-center">

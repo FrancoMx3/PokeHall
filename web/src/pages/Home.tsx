@@ -1,4 +1,4 @@
-import type { EquipoRef, Manifest, MetaStats, Recientes } from '@pokehall/shared';
+import type { Biblioteca, EquipoRef, Manifest, MetaStats, Recientes } from '@pokehall/shared';
 import { motion } from 'framer-motion';
 import type { CSSProperties, ReactNode } from 'react';
 import { Link } from 'react-router';
@@ -28,12 +28,14 @@ export function HomePage() {
   const { t } = useI18n();
   const manifest = useData<Manifest>('manifest.json').data;
   const recientes = useData<Recientes>('recientes.json').data;
-  const [destacado, ...resto] = recientes?.campeones ?? [];
+  const biblioteca = useData<Biblioteca>('biblioteca/index.json').data;
+  const totalArchivo = biblioteca?.grupos.reduce((a, g) => a + (g.modos.todos ?? 0), 0) ?? 0;
+  const destacado = recientes?.campeones?.[0] ?? null;
   const actual = manifest?.regulaciones.find((r) => r.actual && r.equipos > 0) ?? manifest?.regulaciones.find((r) => r.equipos > 0);
 
   return (
     <div className="space-y-20 sm:space-y-24">
-      <Hero manifest={manifest} destacado={destacado ?? null} />
+      <Hero manifest={manifest} destacado={destacado ?? null} totalArchivo={totalArchivo} />
 
       {actual && <MetaActual reg={actual.id} corto={actual.corto} />}
 
@@ -41,7 +43,7 @@ export function HomePage() {
         <SectionHeader id="campeones" title={t('home.campeones')} subtitle={t('home.campeones.sub')} to="/buscar?vista=general&puesto=1" />
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {recientes
-            ? resto.slice(0, 9).map((c, i) => <TeamCard key={c.id} data={fromRef(c)} index={i} />)
+            ? recientes.campeones.slice(0, 9).map((c, i) => <TeamCard key={c.id} data={fromRef(c)} index={i} />)
             : Array.from({ length: 6 }, (_, i) => <TeamCardSkeleton key={i} />)}
         </div>
       </section>
@@ -76,14 +78,23 @@ export function HomePage() {
 
 /* ------------------------------------------------------------------ */
 
-function Hero({ manifest, destacado }: { manifest: Manifest | null; destacado: EquipoRef | null }) {
+function Hero({
+  manifest,
+  destacado,
+  totalArchivo,
+}: {
+  manifest: Manifest | null;
+  destacado: EquipoRef | null;
+  totalArchivo: number;
+}) {
   const { t, lang } = useI18n();
   const stats = manifest
     ? [
-        { n: manifest.totales.equipos, l: t('home.stats.equipos') },
+        { n: manifest.totales.equipos, l: t('home.stats.equiposTop5') },
         { n: manifest.totales.torneos, l: t('home.stats.torneos') },
         { n: manifest.totales.jugadores, l: t('home.stats.jugadores') },
         { n: manifest.totales.especies, l: t('home.stats.especies') },
+        { n: totalArchivo, l: t('home.stats.equiposArchivo') },
       ]
     : [];
   return (
