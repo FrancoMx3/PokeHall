@@ -31,7 +31,13 @@ export default function PlayersPage() {
   const set = (cambios: Record<string, string | null>) => {
     const p = new URLSearchParams(params);
     for (const [k, v] of Object.entries(cambios)) {
-      if (v === null || v === '' || (k === 'div' && v === 'masters') || (k === 'orden' && v === 'titulos')) p.delete(k);
+      if (
+        v === null ||
+        v === '' ||
+        (k === 'div' && v === 'masters') ||
+        (k === 'orden' && v === 'titulos')
+      )
+        p.delete(k);
       else p.set(k, v);
     }
     // «Todas las divisiones» se guarda explícitamente para distinguirla del valor por defecto.
@@ -41,26 +47,42 @@ export default function PlayersPage() {
   };
   const div = division === 'todas' ? '' : division;
 
-  const corto = useMemo(() => new Map(manifest?.regulaciones.map((r) => [r.id, r.corto])), [manifest]);
-  const lista = useMemo(() => rankPlayers(data ?? [], { regs, paises: paisesSel, division: div, q, orden }), [data, regs.join(), paisesSel.join(), div, q, orden]); // eslint-disable-line react-hooks/exhaustive-deps
+  const corto = useMemo(
+    () => new Map(manifest?.regulaciones.map((r) => [r.id, r.corto])),
+    [manifest],
+  );
+  const lista = useMemo(
+    () => rankPlayers(data ?? [], { regs, paises: paisesSel, division: div, q, orden }),
+    [data, regs, paisesSel, div, q, orden],
+  );
 
   // Países con jugadores en la división elegida, con su número de jugadores.
   const paises = useMemo(() => {
     const n = new Map<string, number>();
-    for (const j of data ?? []) if (j.pais && (!div || j.division === div)) n.set(j.pais, (n.get(j.pais) ?? 0) + 1);
+    for (const j of data ?? [])
+      if (j.pais && (!div || j.division === div)) n.set(j.pais, (n.get(j.pais) ?? 0) + 1);
     const otro = lang === 'es' ? 'en' : 'es';
     return [...n]
       .map(([cc, c]) => ({ cc, c, nombre: countryName(cc, lang), otro: countryName(cc, otro) }))
       .sort((a, b) => a.nombre.localeCompare(b.nombre, lang));
   }, [data, div, lang]);
   const opcionesPais = useMemo(
-    () => paises.map((p) => ({ value: p.cc, label: p.nombre, hint: String(p.c), icon: <span aria-hidden>{flag(p.cc)}</span>, buscar: `${p.otro} ${p.cc}` })),
+    () =>
+      paises.map((p) => ({
+        value: p.cc,
+        label: p.nombre,
+        hint: String(p.c),
+        icon: <span aria-hidden>{flag(p.cc)}</span>,
+        buscar: `${p.otro} ${p.cc}`,
+      })),
     [paises],
   );
 
   if (loading) return <Loading />;
   if (error) return <ErrorState error={error} />;
-  const hayFiltros = Boolean(paisesSel.length || regs.length || q || division !== 'masters' || orden !== 'titulos');
+  const hayFiltros = Boolean(
+    paisesSel.length || regs.length || q || division !== 'masters' || orden !== 'titulos',
+  );
 
   return (
     <div>
@@ -91,18 +113,34 @@ export default function PlayersPage() {
           <Campo titulo={t('buscar.division')}>
             <div className="flex flex-wrap gap-1.5">
               {DIVISIONES.map((d) => (
-                <button key={d || 'todas'} type="button" className="chip cursor-pointer" aria-pressed={div === d} onClick={() => set({ div: d })}>
+                <button
+                  key={d || 'todas'}
+                  type="button"
+                  className="chip cursor-pointer"
+                  aria-pressed={div === d}
+                  onClick={() => set({ div: d })}
+                >
                   {d ? t(`division.${d}` as 'division.masters') : t('buscar.todas')}
                 </button>
               ))}
             </div>
           </Campo>
           <Campo titulo={t('jugadores.formatos')}>
-            <p className="-mt-1 mb-2.5 text-xs text-[var(--text-faint)]">{t('jugadores.formatos.ayuda')}</p>
-            <RegMultiPicker manifest={manifest} value={regs} onChange={(r) => set({ regs: r.join(',') })} />
+            <p className="-mt-1 mb-2.5 text-xs text-[var(--text-faint)]">
+              {t('jugadores.formatos.ayuda')}
+            </p>
+            <RegMultiPicker
+              manifest={manifest}
+              value={regs}
+              onChange={(r) => set({ regs: r.join(',') })}
+            />
           </Campo>
           {hayFiltros && (
-            <button type="button" className="btn btn-ghost w-full justify-center" onClick={() => setParams(new URLSearchParams(), { replace: true })}>
+            <button
+              type="button"
+              className="btn btn-ghost w-full justify-center"
+              onClick={() => setParams(new URLSearchParams(), { replace: true })}
+            >
               {t('jugadores.limpiar')}
             </button>
           )}
@@ -111,7 +149,9 @@ export default function PlayersPage() {
         <section aria-live="polite">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
             <p className="text-sm text-[var(--text-muted)]">
-              <span className="font-semibold text-[var(--text-strong)]">{t('jugadores.resultado', { n: formatNumber(lista.length, lang) })}</span>
+              <span className="font-semibold text-[var(--text-strong)]">
+                {t('jugadores.resultado', { n: formatNumber(lista.length, lang) })}
+              </span>
               {paisesSel.length > 0 && (
                 <>
                   {' · '}
@@ -119,20 +159,36 @@ export default function PlayersPage() {
                 </>
               )}
             </p>
-            <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label={t('jugadores.orden')}>
+            <div
+              className="flex flex-wrap items-center gap-1.5"
+              role="group"
+              aria-label={t('jugadores.orden')}
+            >
               <span className="mr-1 text-xs text-[var(--text-faint)]">{t('jugadores.orden')}</span>
               {ORDENES.map((o) => (
-                <button key={o} type="button" className="chip cursor-pointer" aria-pressed={orden === o} onClick={() => set({ orden: o })}>
+                <button
+                  key={o}
+                  type="button"
+                  className="chip cursor-pointer"
+                  aria-pressed={orden === o}
+                  onClick={() => set({ orden: o })}
+                >
                   {t(`jugadores.orden.${o}` as 'jugadores.orden.titulos')}
                 </button>
               ))}
             </div>
           </div>
+          {orden === 'prestigio' && (
+            <p className="mb-4 text-sm text-[var(--text-muted)]">{t('jugadores.prestigio')}</p>
+          )}
           {lista.length === 0 ? (
             <EmptyState title={t('jugadores.vacio')} />
           ) : (
             <ol className="panel divide-y divide-[var(--border)] overflow-hidden rounded-2xl">
-              <li aria-hidden className="hidden items-center gap-3 bg-[var(--surface-sunken)] px-4 py-2 text-[11px] font-semibold uppercase tracking-wider text-[var(--text-faint)] sm:flex">
+              <li
+                aria-hidden
+                className="hidden items-center gap-3 bg-[var(--surface-sunken)] px-4 py-2 text-[11px] font-semibold uppercase tracking-wider text-[var(--text-faint)] sm:flex"
+              >
                 <span className="w-7" />
                 <span className="flex-1" />
                 <span className="w-[134px]" />
@@ -144,7 +200,11 @@ export default function PlayersPage() {
                 const { j } = f;
                 const fila = (
                   <>
-                    <span className={`dex-no w-7 shrink-0 text-right text-sm font-semibold ${i < 3 && f.titulos > 0 ? '!text-[var(--accent)]' : ''}`}>{i + 1}</span>
+                    <span
+                      className={`dex-no w-7 shrink-0 text-right text-sm font-semibold ${i < 3 && f.titulos > 0 ? '!text-[var(--accent)]' : ''}`}
+                    >
+                      {i + 1}
+                    </span>
                     <span className="min-w-0 flex-1">
                       <span className="block truncate font-semibold text-[var(--text-strong)]">
                         {j.pais && (
@@ -155,14 +215,27 @@ export default function PlayersPage() {
                         {j.nombre}
                       </span>
                       <span className="mt-1 flex flex-wrap items-center gap-1">
+                        {orden === 'prestigio' && (
+                          <strong className="text-sm tabular-nums text-[var(--accent)]">
+                            {formatNumber(f.prestigio, lang)} pts
+                          </strong>
+                        )}
                         {f.ganadas.length > 0 ? (
                           f.ganadas.slice(0, 8).map((r) => (
-                            <span key={r} className="inline-flex items-center gap-0.5 rounded-md bg-[var(--hover)] px-1.5 py-px text-[11px] font-semibold text-[var(--accent)]">
+                            <span
+                              key={r}
+                              className="inline-flex items-center gap-0.5 rounded-md bg-[var(--hover)] px-1.5 py-px text-[11px] font-semibold text-[var(--accent)]"
+                            >
                               <Crown size={10} /> {corto.get(r) ?? r.toUpperCase()}
                             </span>
                           ))
                         ) : (
-                          <span className="text-xs text-[var(--text-faint)]">{j.regulaciones.slice(0, 5).map((r) => corto.get(r) ?? r.toUpperCase()).join(' · ')}</span>
+                          <span className="text-xs text-[var(--text-faint)]">
+                            {j.regulaciones
+                              .slice(0, 5)
+                              .map((r) => corto.get(r) ?? r.toUpperCase())
+                              .join(' · ')}
+                          </span>
                         )}
                       </span>
                     </span>
@@ -179,11 +252,17 @@ export default function PlayersPage() {
                 return (
                   <li key={j.id}>
                     {j.perfil ? (
-                      <Link to={`/jugador/${j.id}`} className="flex items-center gap-3 px-4 py-2.5 transition-colors hover:bg-[var(--hover)]">
+                      <Link
+                        to={`/jugador/${j.id}`}
+                        className="flex items-center gap-3 px-4 py-2.5 transition-colors hover:bg-[var(--hover)]"
+                      >
                         {fila}
                       </Link>
                     ) : (
-                      <div className="flex items-center gap-3 px-4 py-2.5" title={t('jugador.limitado')}>
+                      <div
+                        className="flex items-center gap-3 px-4 py-2.5"
+                        title={t('jugador.limitado')}
+                      >
                         {fila}
                       </div>
                     )}
@@ -192,10 +271,16 @@ export default function PlayersPage() {
               })}
             </ol>
           )}
-          <p className="mt-3 text-xs text-[var(--text-faint)]">{t('jugadores.ranking')}</p>
+          {orden === 'titulos' && (
+            <p className="mt-3 text-xs text-[var(--text-faint)]">{t('jugadores.ranking')}</p>
+          )}
           {visible < lista.length && (
             <div className="mt-6 text-center">
-              <button type="button" className="btn btn-primary" onClick={() => setVisible((v) => v + PAGE)}>
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={() => setVisible((v) => v + PAGE)}
+              >
                 {t('buscar.masResultados')} ({formatNumber(lista.length - visible, lang)})
               </button>
             </div>
@@ -206,7 +291,17 @@ export default function PlayersPage() {
   );
 }
 
-function Campo({ titulo, htmlFor, oculto = false, children }: { titulo: string; htmlFor?: string; oculto?: boolean; children: ReactNode }) {
+function Campo({
+  titulo,
+  htmlFor,
+  oculto = false,
+  children,
+}: {
+  titulo: string;
+  htmlFor?: string;
+  oculto?: boolean;
+  children: ReactNode;
+}) {
   const Etiqueta = htmlFor ? 'label' : 'p';
   return (
     <div role={htmlFor ? undefined : 'group'} aria-label={htmlFor ? undefined : titulo}>
@@ -220,7 +315,17 @@ function Campo({ titulo, htmlFor, oculto = false, children }: { titulo: string; 
   );
 }
 
-function Num({ v, titulo, fuerte = false, lang }: { v: number; titulo: string; fuerte?: boolean; lang: 'es' | 'en' }) {
+function Num({
+  v,
+  titulo,
+  fuerte = false,
+  lang,
+}: {
+  v: number;
+  titulo: string;
+  fuerte?: boolean;
+  lang: 'es' | 'en';
+}) {
   return (
     <span
       title={titulo}

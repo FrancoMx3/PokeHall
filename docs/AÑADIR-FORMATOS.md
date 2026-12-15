@@ -1,5 +1,7 @@
 # Añadir regulaciones, juegos y fuentes
 
+**Herramientas estratégicas:** Champions y SV se identifican por el juego de la regulación, no por la letra del formato. Sus repartos se validan con límites distintos. No actives el motor de daño de Smogon para Champions ni lo extrapoles a generaciones antiguas: requiere una revisión mecánica específica. La cobertura defensiva usa actualmente la tabla de tipos de novena generación.
+
 Guía para mantener PokeHall al día cuando salga una regulación nueva (por ejemplo **M-E** de Pokémon Champions) o un juego nuevo. Está escrita para que la pueda seguir una persona o cualquier IA (otra versión de Claude, otro asistente…) sin conocer el proyecto.
 
 > **Resumen corto:** en la mayoría de los casos **no hay que hacer nada**.

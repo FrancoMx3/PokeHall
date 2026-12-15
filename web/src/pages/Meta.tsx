@@ -1,5 +1,7 @@
 import { toId } from '@pokehall/shared';
-import type { EspecieStats, Manifest, MetaStats } from '@pokehall/shared';
+import type { Equipo, EspecieStats, Manifest, MetaStats } from '@pokehall/shared';
+import { frequentCores } from '../lib/cores';
+import { Strategy } from '../components/Strategy';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
@@ -248,6 +250,7 @@ export default function MetaPage() {
                     <SpeciesDetail
                       e={selected}
                       meta={data}
+                      game={actual?.juego}
                       reg={reg!}
                       names={names}
                       comparacion={comparacion}
@@ -263,19 +266,7 @@ export default function MetaPage() {
               <h2 id="nucleos" className="ink mb-4 text-2xl font-semibold">
                 {t('meta.nucleos')}
               </h2>
-              <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                {data.nucleos.slice(0, 12).map((n) => (
-                  <Core
-                    key={`${n.a}-${n.b}`}
-                    a={n.a}
-                    b={n.b}
-                    pct={n.pct}
-                    usos={n.usos}
-                    reg={reg!}
-                    names={names}
-                  />
-                ))}
-              </ul>
+              <CoreList key={data.regulacion} meta={data} names={names} />
             </section>
           )}
         </>
@@ -284,16 +275,58 @@ export default function MetaPage() {
   );
 }
 
+function CoreList({ meta, names }: { meta: MetaStats; names: Map<string, string> }) {
+  const { lang } = useI18n();
+  const [size, setSize] = useState<2 | 3 | 4>(2);
+  const teams = useData<Equipo[]>(size === 2 ? null : `equipos/${meta.regulacion}.json`);
+  const rows = useMemo(
+    () =>
+      size === 2
+        ? meta.nucleos.slice(0, 12).map(({ a, b, usos, pct }) => ({ ids: [a, b], usos, pct }))
+        : frequentCores(teams.data ?? [], size),
+    [meta, size, teams.data],
+  );
+  return (
+    <>
+      <div className="mb-4 flex flex-wrap gap-2">
+        {([2, 3, 4] as const).map((n, i) => (
+          <button
+            key={n}
+            className="chip cursor-pointer"
+            aria-pressed={n === size}
+            onClick={() => setSize(n)}
+          >
+            {
+              (lang === 'es' ? ['Parejas', 'Tríos', 'Cuartetos'] : ['Pairs', 'Trios', 'Quartets'])[
+                i
+              ]
+            }
+          </button>
+        ))}
+      </div>
+      {size !== 2 && teams.error ? (
+        <ErrorState error={teams.error} />
+      ) : size !== 2 && !teams.data ? (
+        <Loading />
+      ) : (
+        <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {rows.map((row) => (
+            <Core key={row.ids.join()} {...row} reg={meta.regulacion} names={names} />
+          ))}
+        </ul>
+      )}
+    </>
+  );
+}
+
 function Core({
-  a,
-  b,
+  ids,
   pct,
   usos,
   reg,
   names,
 }: {
-  a: string;
-  b: string;
+  ids: string[];
   pct: number;
   usos: number;
   reg: string;
@@ -301,22 +334,20 @@ function Core({
 }) {
   const dex = useDex();
   const { lang } = useI18n();
-  const na = names.get(a) ?? dex?.species[a]?.n ?? a;
-  const nb = names.get(b) ?? dex?.species[b]?.n ?? b;
+  const labels = ids.map((id) => names.get(id) ?? dex?.species[id]?.n ?? id);
   return (
     <li>
       <Link
-        to={`/buscar?reg=${reg}&pk=${a},${b}`}
-        className="panel flex items-center gap-3 rounded-2xl p-3 transition hover:border-[var(--border-strong)]"
+        to={`/buscar?reg=${reg}&pk=${ids.join(',')}`}
+        className="panel flex h-full flex-wrap items-center gap-3 rounded-2xl p-3 transition hover:border-[var(--border-strong)]"
       >
         <span className="flex -space-x-3">
-          <Sprite especie={na} size={44} animated={false} />
-          <Sprite especie={nb} size={44} animated={false} />
+          {labels.map((name, i) => (
+            <Sprite key={ids[i]} especie={name} size={44} animated={false} />
+          ))}
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-sm font-medium">
-            {na} + {nb}
-          </span>
+          <span className="block break-words text-sm font-medium">{labels.join(' + ')}</span>
           <span className="text-xs text-[var(--text-muted)]">
             {formatNumber(pct, lang)}% · {usos}
           </span>
@@ -339,12 +370,14 @@ interface Comparacion {
  * y las secciones de sets se deciden por regulación (no por especie).
  */
 function SpeciesDetail({
+  game,
   e,
   meta,
   reg,
   names,
   comparacion,
 }: {
+  game: string | undefined;
   e: EspecieStats;
   meta: MetaStats;
   reg: string;
@@ -385,6 +418,9 @@ function SpeciesDetail({
 
       <Cifras e={e} meta={meta} comparacion={comparacion} />
       <UsageSources id={e.id} meta={meta} />
+      {(game === 'sv' || game === 'champions') && (
+        <Strategy key={`${reg}-${e.id}`} game={game} id={e.id} reg={reg} />
+      )}
 
       <section className="mt-6" aria-labelledby={`tendencia-${e.id}`}>
         {serie.length >= 2 ? (

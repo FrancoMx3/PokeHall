@@ -304,3 +304,11 @@ No hay servicios, tokens ni pasos de pago nuevos. Mantén la raíz del repositor
 5. Si una fuente deja de actualizarse, abre los logs de **Ejecutar el recolector** y busca su nombre. En [Fuentes](FUENTES.md) se indican los archivos y cómo repetir una lectura o regenerar sin red. No borres la caché para forzar una actualización.
 
 El contacto público se gestiona en config/site.json y en README.md. Si cambias el correo, revisa ambos antes del push.
+
+## Comprobar las herramientas estratégicas (fase 5)
+
+1. En **Jugadores** deja **Títulos** para el ranking oficial del archivo o selecciona **Prestigio PokeHall**. Sus puntos son propios (5/3/1 según puesto) y se recalculan con cada filtro.
+2. En **Meta**, dentro del Top 5, selecciona **Parejas**, **Tríos** o **Cuartetos**. Abre una tarjeta: debe mostrar únicamente equipos que contienen todas esas formas.
+3. Abre una ficha de M-C o de SV y pulsa **Repartos, velocidad y cobertura**. Cada cifra incluye su muestra y no se deben sumar como si tuvieran el mismo denominador.
+4. En SV elige atacante y defensor para consultar daño. La herramienta solo ofrece sets reconocidos y ataques de un golpe. En Champions no se ofrece ese cálculo porque el motor general de novena generación no reproduce todas sus reglas.
+5. Estas herramientas son cliente, sin API ni credenciales. El fragmento de Smogon se descarga la primera vez que se abre el análisis; la PWA actual guarda sus recursos para una visita sin conexión después de haberlo abierto.

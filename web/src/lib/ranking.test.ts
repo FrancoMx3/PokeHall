@@ -34,6 +34,11 @@ const jugadores = [
 const base: FiltroJugadores = { regs: [], paises: [], division: 'masters', q: '', orden: 'titulos' };
 
 describe('ranking de jugadores', () => {
+  it('pondera puestos excluyentes sin duplicar regulaciones ni leer propiedades heredadas', () => {
+    const rows = rankPlayers([j('a', null, {sv:[1,2,3]}),j('b',null,{sv:[0,4,4]})],
+      {...base, orden:'prestigio', regs:['sv','sv','constructor','__proto__']});
+    expect(rows.map(r=>[r.j.id,r.prestigio])).toEqual([['b',12],['a',9]]);
+  });
   it('por defecto ordena por títulos en todo el archivo', () => {
     expect(rankPlayers(jugadores, base).map((f) => f.j.id)).toEqual(['extranjero', 'veterano', 'especialista', 'versatil']);
   });

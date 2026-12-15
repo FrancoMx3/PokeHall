@@ -227,6 +227,8 @@ export const en: Record<keyof typeof es, string> = {
   'jugadores.formatos.todas': 'All',
   'jugadores.orden': 'Sort by',
   'jugadores.orden.titulos': 'Titles',
+  'jugadores.orden.prestigio': 'PokeHall Prestige',
+  'jugadores.prestigio': 'Custom index · 5 points for first, 3 for second and 1 for third through fifth. All events have equal weight. Ties: titles, then finals.',
   'jugadores.orden.regs': 'Regulations won',
   'jugadores.orden.top5': 'Top 5 appearances',
   'jugadores.regsGanadas': '{n} regulation won|{n} regulations won',

@@ -1,15 +1,18 @@
 # Continuidad de PokeHall
 
-## 14 de diciembre de 2026 · v7
+## 14 de diciembre de 2026 · fase 5, contrato v7
 
-La rama y la etiqueta version-claude conservan f0dadb73. Consultar [Restauración](RESTAURACION.md) antes de cualquier vuelta atrás. En main ya se sustituyó el contacto de la web y el README por el correo autorizado. Mantener el coste cero y comprobar siempre los cambios de datos que el cron pueda haber subido en paralelo.
+La rama y la etiqueta version-claude conservan f0dadb73. Consultar [Restauración](RESTAURACION.md) antes de cualquier vuelta atrás. Mantener el coste cero y sincronizar antes de publicar cualquier dato generado por el cron.
 
-- v6 cerró formas competitivas, auditoría de Meta, tendencias y renovación de sprites.
-- v7 integra los resultados en Buscar y todas las tasas en Meta. La anterior ruta /biblioteca lleva al buscador. El nombre permanece en rutas internas, cachés y comando de mantenimiento. Las clasificaciones ampliadas, réplicas e informes no aportan títulos.
-- Referencia de la prueba local, antes de que se amplíe el archivo automáticamente. 688 equipos publicados en Japón, incluidos 202 de M-C. De estos, 199 participan en el cálculo de uso de M-C y 4 tienen sets, uno compartido con la clasificación. No sumar ambos totales. Hay 55 equipos sin regulación confirmada. Los resultados de más puestos crecen por lotes.
-- Los equipos con datos de sets se pueden abrir en la propia tarjeta. En Más puestos los detalles se cargan bajo demanda. La lista de Pikalytics que solo indica puestos se omite. Los porcentajes disponibles de Bo1 y Bo3 se interpretan por separado. Consultar [metodología](METODOLOGIA.md).
-- Verificado en Chrome a 1280 y 390 px en ambos temas y a 320 px para desbordamiento. Verificar de nuevo si cambia la UI. El comando de reconstrucción local es `npm run reindex -w scraper`. Antes de subir a main, ejecutar `npm run check`. Tras el push, comprobar CI y el recolector en Actions.
+- **v6** cerró formas competitivas, auditoría de Meta, tendencias y renovación de sprites.
+- **v7** integra equipos complementarios en Buscar y muestras de uso en Meta. El contrato permanece en 7. Biblioteca redirige al buscador; el nombre sigue solo en índices internos y el comando de mantenimiento.
+- **Fase 5 implementada**: ranking Prestigio PokeHall opcional (5/3/1, todos los torneos con el mismo peso); parejas, tríos y cuartetos enlazados al buscador; fichas por forma con naturalezas, repartos, velocidades, cobertura defensiva y daño real de SV. El análisis descarga @smogon/calc 0.12.0 bajo demanda. Champions no ofrece daño: requiere un motor adaptado a su mecánica. Ver [metodología](METODOLOGIA.md) y bitácora §17.
+- Estándares permanentes de calidad, seguridad, continuidad y autonomía guardados en AGENTS.md sin sustituir las reglas originales.
+- Auditoría del archivo actual: perfiles 3.741 y totales por_reg coherentes. Las 7.712 combinaciones ataque/defensa del archivo de SV devolvieron un resultado válido (ataques elegibles de un golpe). Rillaboom M-C: 455 usos, 455 naturalezas reconocidas y 46 repartos y velocidades completos; no confundir denominadores.
+- Verificación de Chrome sobre build real a 320, 390 y 1280: análisis de Champions, daño SV, núcleo de cuatro especies con 77 equipos y ranking de prestigio. Sin overflow ni errores de página. Hay 282 pruebas en 28 archivos; lint, tipos y build verificados. El renderizado muestra un aviso informativo de tiempos de hooks, no un fallo.
+- `npm audit` informa cuatro vulnerabilidades moderadas en css-what 6.2.2 mediante cheerio-select del recolector. Se validan HTML remotos, no selectores de usuarios. Evaluar una actualización compatible de Cheerio/css-what sin forzar un downgrade; no ocultar el riesgo. La web no tiene vulnerabilidades conocidas en npm audit de producción.
+- Verificado también el acceso sin conexión al análisis de Champions y SV después de abrirlo. Publicación en GitHub pendiente al escribir este estado. Tras el push: comprobar CI, recolector automático y estado de version-claude. No cambiar DATA_VERSION si no cambian los JSON.
 
 ## Para la siguiente sesión
 
-Leer [bitácora](BITACORA.md), [fuentes](FUENTES.md), [guía del propietario](GUIA-USUARIO.md), [formatos](AÑADIR-FORMATOS.md) y [hoja de ruta](ROADMAP.md). Revisar el estado de Git y de GitHub Actions antes de retomar. La prioridad sigue siendo la precisión del dato. No generar porcentajes a partir de posiciones, imputar nacionalidades o dar por conocidas las formas si el proveedor las agrupa. Mantener el constructor para la última fase.
+Leer bitácora §16-17, fuentes, metodología, guía del propietario, formatos y roadmap. Revisar Git y GitHub Actions. Siguiente fase: auditoría final, mantenimiento de dependencias, optimización selectiva del fragmento de cálculo, despliegue sin pago y otras mejoras de fiabilidad. El constructor se reserva al final. Las antiguas generaciones no tienen análisis de tipos o daño específico; documentarlo si se amplía.

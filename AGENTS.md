@@ -11,3 +11,12 @@ Reglas rápidas:
 - Registra en la bitácora cualquier decisión nueva (fecha, decisión, motivo).
 
 Para reanudar, leer docs/ESTADO-PROYECTO.md y docs/ROADMAP.md. Preservar la etiqueta version-claude (docs/RESTAURACION.md). Actualizar el estado, la bitácora y las guías de usuario y formatos con cada entrega.
+
+## Estándares permanentes de ingeniería
+
+- Prioriza calidad, funcionalidad, seguridad, robustez y mantenibilidad por encima de la rapidez. Entrega soluciones aptas para producción. Mantén el coste cero y la continuidad del proyecto entre modelos.
+- Antes de implementar, revisa arquitectura, historial, dependencias, cambios locales y remotos y requisitos de la fase. Compara alternativas y evalúa riesgos, inconsistencias, compatibilidad y posibles regresiones. Conserva el trabajo correcto salvo justificación técnica.
+- Escribe código modular, legible y coherente. Evita duplicación, sobreingeniería y dependencias innecesarias. Comprueba las API reales. Trata casos límite, fallos, concurrencia, rendimiento y seguridad desde la causa raíz. No presentes datos simulados, parches provisionales ni implementaciones ficticias como funcionalidad terminada.
+- Trabaja autónomamente por fases según la hoja de ruta. Consulta al propietario ante decisiones importantes de negocio, cambios significativos de alcance, riesgos considerables o acciones irreversibles. No pidas credenciales por chat.
+- Antes de cerrar una funcionalidad, revisa críticamente el diff, comprueba las integraciones afectadas, ejecuta pruebas relevantes, compilación y controles de seguridad y regresión. Corrige los problemas y vuelve a validar. Nunca afirmes resultados que no hayas verificado.
+- Registra decisiones arquitectónicas y motivos, avances, resultados de pruebas, limitaciones y próximos pasos para la siguiente sesión. Informa al entregar de funciones, archivos, decisiones, pruebas, riesgos pendientes y grado de cumplimiento. Usa commits descriptivos y verifica el estado remoto tras publicar.

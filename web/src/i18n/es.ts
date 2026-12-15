@@ -225,6 +225,8 @@ export const es = {
   'jugadores.formatos.todas': 'Todas',
   'jugadores.orden': 'Ordenar por',
   'jugadores.orden.titulos': 'Títulos',
+  'jugadores.orden.prestigio': 'Prestigio PokeHall',
+  'jugadores.prestigio': 'Índice propio · 5 puntos por título, 3 por segundo puesto y 1 del tercero al quinto. Todos los torneos pesan igual. Desempate: títulos y finales.',
   'jugadores.orden.regs': 'Regulaciones ganadas',
   'jugadores.orden.top5': 'Apariciones en el top 5',
   'jugadores.regsGanadas': '{n} regulación ganada|{n} regulaciones ganadas',
