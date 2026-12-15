@@ -9,7 +9,7 @@ PokeHall es un buscador de equipos competitivos de Pokémon (top 5 de cada torne
 Costo $0: **sin servidor, sin base de datos con escrituras y sin login**.
 
 ```
-GitHub Actions (cron 6 h) ──► scraper/ ──► data/ (BD versionada en Git) + web/public/data/ (índices JSON)
+GitHub Actions (cron 3 h) ──► scraper/ ──► data/ (BD versionada en Git) + web/public/data/ (índices JSON)
                                                      │
                      Cloudflare Pages (estática) ◄───┘──► Cloudflare Worker "pokehall-bot" (lee los JSON por URL)
 ```
@@ -62,7 +62,7 @@ Garantía: **un resultado (persona + evento + equipo) se publica una sola vez**,
 - Puestos repetidos (dos campeones) ⇒ `puesto_duplicado`. Mismo nombre con países distintos ⇒ `posible_homonimo`. Especie que no está en la Pokédex ⇒ `especie_desconocida`.
 
 ## 4. Contrato de datos publicados (`web/public/data/`)
-Tipos en `packages/shared/src/contract.ts` (`DATA_VERSION = 4`; historial en §12, §13 y §14).
+Tipos en `packages/shared/src/contract.ts` (`DATA_VERSION = 7`, historial en §12–16).
 
 | Archivo | Contenido | Lo usa |
 |---|---|---|
@@ -225,3 +225,14 @@ Ver la sección "Pasos pendientes" del README y los issues del repo.
 - Cada forma tiene serie y muestras propias. Se cortan las líneas en huecos temporales, se muestran proporciones si faltan periodos y se usa caché separada por versión.
 - Los GIF provisionales esperan la animación de Showdown sin movimiento artificial. Se comprueban a partir de 20 h, faltantes a partir de 24 h, conservando lo último válido ante errores. Las pruebas usan copias fijas de los recursos acreditados.
 - Especies provisionales solo con dos jugadores y dos torneos, señaladas sin tipos inventados. Rechazar caídas de más de 5 % en el tamaño de la Pokédex para evitar borrar especies por una respuesta parcial.
+
+## 16. Búsqueda y estadísticas integradas · 2026-12-14
+
+- El correo de contacto autorizado ya figura en README y en la web. Se verificó el README remoto de main. La etiqueta y la rama version-claude siguen intactas.
+- Contrato v7 y caché de PWA v7. Los nuevos índices por regulación y vista viven en web/public/data/biblioteca por compatibilidad interna. El enlace antiguo redirige a Buscar. El buscador mantiene Top 5 como vista inicial. Meta agrupa las estadísticas por juego, regulación y muestra para evitar una página por proveedor.
+- La ampliación se ejecuta después del recolector principal y reutiliza el cron de tres horas. Se conservan la última tabla válida y el historial de intentos. No hay claves nuevas. Se descargan también los sprites ausentes de equipos externos.
+- Liberty Note aporta clasificaciones y artículos. Se exigen seis iconos identificados. Una coincidencia única de evento, regulación, jugador, equipo y puesto compatible permite completar la fila con los sets del artículo. El autor conserva su nombre. El léxico local de PokéAPI permite buscar movimientos y objetos en español e inglés.
+- Una réplica solo figura una vez por código y regulación. Si el mismo código identifica dos composiciones, se omite el código en todas las vistas y se conservan los resultados. Las tablas de divisiones menores quedan excluidas.
+- Se validan cobertura, unidades, recuento japonés independiente y unicidad por modalidad antes de publicar. Los porcentajes por forma sin correspondencia segura quedan sin comparación. Se unifican las diferencias de mayúsculas en objetos, habilidades, tipos y movimientos.
+- Pruebas de navegación en Chrome, temas claro y oscuro, y verificación de anchos móviles. Ver FUENTES.md, METODOLOGIA.md y GUIA-USUARIO.md para repetir las comprobaciones.
+- Los resúmenes públicos se dividen en bloques de 500 y los sets ampliados en grupos de hasta 200 con hash. La caché de Limitless se fragmenta por sufijo de evento para evitar un único archivo creciente en Git. Se redujo la cabecera por debajo de 360 px para eliminar el desbordamiento.

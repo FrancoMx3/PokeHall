@@ -13,6 +13,12 @@
 
 ---
 
+## Dónde buscar
+
+- **Buscar → Top 5** mantiene los resultados de torneo que alimentan los perfiles. **Más puestos** permite consultar las listas completas disponibles por evento y filtrar por corte. **Alquileres** reúne códigos copiables. **Japón** incluye resultados e informes, con filtro por temporada, regulación, Pokémon, jugador y disponibilidad de sets.
+- **Meta** reúne todas las estadísticas. Selecciona juego y regulación, después la muestra. Las tasas de uso son comparables en porcentaje, con la diferencia en puntos porcentuales cuando coincide la forma. Bo1, Bo3 y Japón siguen separados para evitar dobles conteos. Las tasas de victoria de torneos son otra métrica.
+- [Cobertura y fuentes](docs/FUENTES.md) · [Metodología](docs/METODOLOGIA.md) · [Guía de despliegue](docs/GUIA-USUARIO.md)
+
 ## Qué incluye
 
 | Pieza | Dónde | Qué hace |

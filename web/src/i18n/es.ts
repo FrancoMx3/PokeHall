@@ -132,7 +132,7 @@ export const es = {
   'torneos.campeon': 'Campeón',
 
   'meta.titulo': "Meta",
-  'meta.sub': 'Uso de cada Pokémon en el top 5, por regulación.',
+  'meta.sub': 'Compara el uso de cada Pokémon por regulación y tipo de competición.',
   'meta.uso': 'Uso',
   'meta.ranking': "Ranking de uso",
   'meta.objetos': "Objetos",

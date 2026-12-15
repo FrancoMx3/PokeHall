@@ -62,7 +62,7 @@ export default defineConfig({
             urlPattern: ({ url }) => url.pathname.startsWith('/data/'),
             handler: 'NetworkFirst',
             options: {
-              cacheName: 'pokehall-datos-v6',
+              cacheName: 'pokehall-datos-v7',
               networkTimeoutSeconds: 4,
               expiration: { maxEntries: 400, maxAgeSeconds: 60 * 60 * 24 * 30 },
               cacheableResponse: { statuses: [200] },

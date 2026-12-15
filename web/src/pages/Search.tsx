@@ -1,4 +1,11 @@
-import type { Equipo, Manifest, RegResumen, TeamFilters, TorneoResumen } from '@pokehall/shared';
+import type {
+  Biblioteca,
+  Equipo,
+  Manifest,
+  RegResumen,
+  TeamFilters,
+  TorneoResumen,
+} from '@pokehall/shared';
 import {
   countActiveFilters,
   EMPTY_FILTERS,
@@ -10,7 +17,8 @@ import {
 } from '@pokehall/shared';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { useSearchParams } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
+import { ExtendedSearch } from '../components/ExtendedSearch';
 import { Combobox } from '../components/Combobox';
 import { IconCheck, IconClose, IconFilter, IconLink } from '../components/Icons';
 import { Medal } from '../components/Medal';
@@ -28,6 +36,51 @@ import { groupRegs, juegoName, regName } from '../lib/regs';
 const PAGE = 24;
 
 export default function SearchPage() {
+  const [params] = useSearchParams();
+  const { lang, t } = useI18n(),
+    es = lang === 'es';
+  const archive = useData<Biblioteca>('biblioteca/index.json');
+  const tabs = [
+    ['general', 'Top 5'],
+    ['ampliado', es ? 'Más puestos' : 'Full standings'],
+    ['alquiler', es ? 'Alquileres' : 'Rentals'],
+    ['japon', es ? 'Japón' : 'Japan'],
+  ] as const;
+  const mode = tabs.find(([k]) => params.get('vista') === k)?.[0] ?? 'general';
+  return (
+    <>
+      <PageTitle title={t('buscar.titulo')} />
+      <nav className="explore-tabs" aria-label={es ? 'Tipo de equipo' : 'Team category'}>
+        {tabs.map(([id, label]) => {
+          const q = new URLSearchParams();
+          if (id !== 'general') q.set('vista', id);
+          if (params.get('pk')) q.set('pk', params.get('pk')!);
+          const reg = params.get('reg');
+          if (
+            reg &&
+            !reg.includes(',') &&
+            reg !== 'otros' &&
+            (id === 'general' || archive.data?.grupos.some((g) => g.reg === reg && g.modos[id]))
+          )
+            q.set('reg', reg);
+          if (id === mode)
+            return (
+              <Link key={id} aria-current="page" to={'/buscar?' + params}>
+                {label}
+              </Link>
+            );
+          return (
+            <Link key={id} to={'/buscar?' + q}>
+              {label}
+            </Link>
+          );
+        })}
+      </nav>
+      {mode === 'general' ? <TournamentSearch /> : <ExtendedSearch key={mode} mode={mode} />}
+    </>
+  );
+}
+function TournamentSearch() {
   const { t, lang } = useI18n();
   const [params, setParams] = useSearchParams();
   const filters = useMemo(() => filtersFromParams(params), [params]);
@@ -39,7 +92,9 @@ export default function SearchPage() {
 
   // Alcance: regulaciones elegidas > juego elegido > juego actual por defecto ("todos" = todo el archivo).
   // Así la búsqueda inicial no descarga la historia completa.
-  const juegoActivo = filters.regulaciones.length ? null : (filters.juego ?? manifest.data?.juegos[0]?.id ?? JUEGO_TODOS);
+  const juegoActivo = filters.regulaciones.length
+    ? null
+    : (filters.juego ?? manifest.data?.juegos[0]?.id ?? JUEGO_TODOS);
   const juegoDe = useMemo(() => juegoDeFactory(manifest.data), [manifest.data]);
   const regsToLoad = useMemo(() => {
     const all = manifest.data?.regulaciones.filter((r) => r.equipos > 0) ?? [];
@@ -52,9 +107,15 @@ export default function SearchPage() {
   const equipos = useMemo(() => (teamsState.data ?? []).flat(), [teamsState.data]);
   const options = useMemo(() => buildOptions(equipos), [equipos]);
   const torneoNombre = useMemo(() => new Map(torneos?.map((x) => [x.id, x.nombre])), [torneos]);
-  const results = useMemo(() => filterTeams(equipos, { ...filters, juego: juegoActivo }, { juegoDe }), [equipos, filters, juegoActivo, juegoDe]);
+  const results = useMemo(
+    () => filterTeams(equipos, { ...filters, juego: juegoActivo }, { juegoDe }),
+    [equipos, filters, juegoActivo, juegoDe],
+  );
   const active = countActiveFilters(filters);
-  const juegoPorDefecto = !filters.juego && !filters.regulaciones.length ? juegoInfo(manifest.data, juegoActivo) : undefined;
+  const juegoPorDefecto =
+    !filters.juego && !filters.regulaciones.length
+      ? juegoInfo(manifest.data, juegoActivo)
+      : undefined;
 
   useEffect(() => setVisible(PAGE), [params]);
 
@@ -85,19 +146,26 @@ export default function SearchPage() {
 
   return (
     <div>
-      <PageTitle title={t('buscar.titulo')} />
       <div className="lg:grid lg:grid-cols-[320px_1fr] lg:gap-8">
         <aside className="hidden lg:block" aria-label={t('buscar.filtros')}>
-          <div className="sticky top-24 max-h-[calc(100dvh-7rem)] overflow-y-auto pr-1">{panel}</div>
+          <div className="sticky top-24 max-h-[calc(100dvh-7rem)] overflow-y-auto pr-1">
+            {panel}
+          </div>
         </aside>
 
         <section aria-live="polite" aria-busy={teamsState.loading}>
           <div className="mb-4 flex flex-wrap items-center gap-2">
-            <button type="button" className="btn btn-ghost lg:hidden" onClick={() => setDrawer(true)}>
+            <button
+              type="button"
+              className="btn btn-ghost lg:hidden"
+              onClick={() => setDrawer(true)}
+            >
               <IconFilter size={16} /> {t('buscar.verFiltros', { n: active })}
             </button>
             <p className="num font-display text-2xl font-semibold text-[var(--text-strong)]">
-              {results.length === 1 ? t('buscar.resultado') : t('buscar.resultados', { n: formatNumber(results.length, lang) })}
+              {results.length === 1
+                ? t('buscar.resultado')
+                : t('buscar.resultados', { n: formatNumber(results.length, lang) })}
             </p>
             <div className="ml-auto flex items-center gap-2">
               <label className="sr-only" htmlFor="orden">
@@ -113,9 +181,16 @@ export default function SearchPage() {
                 <option value="antiguo">{t('buscar.orden.antiguo')}</option>
                 <option value="puesto">{t('buscar.orden.puesto')}</option>
               </select>
-              <button type="button" className="btn btn-ghost !py-1.5 text-sm" onClick={share} title={t('buscar.compartir')}>
+              <button
+                type="button"
+                className="btn btn-ghost !py-1.5 text-sm"
+                onClick={share}
+                title={t('buscar.compartir')}
+              >
                 {copied ? <IconCheck size={16} /> : <IconLink size={16} />}
-                <span className="hidden sm:inline">{copied ? t('buscar.copiado') : t('buscar.compartir')}</span>
+                <span className="hidden sm:inline">
+                  {copied ? t('buscar.copiado') : t('buscar.compartir')}
+                </span>
               </button>
             </div>
           </div>
@@ -123,7 +198,11 @@ export default function SearchPage() {
           {juegoPorDefecto && (
             <p className="mb-4 flex flex-wrap items-center gap-x-2 gap-y-1 rounded-xl border border-dashed border-[var(--border-strong)] px-4 py-2.5 text-sm text-[var(--text-muted)]">
               {t('buscar.alcance', { juego: juegoName(juegoPorDefecto, lang) })}
-              <button type="button" className="link-grow font-semibold text-[var(--accent)]" onClick={() => update({ juego: JUEGO_TODOS })}>
+              <button
+                type="button"
+                className="link-grow font-semibold text-[var(--accent)]"
+                onClick={() => update({ juego: JUEGO_TODOS })}
+              >
                 {t('buscar.ampliar')}
               </button>
             </p>
@@ -152,12 +231,20 @@ export default function SearchPage() {
             <>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
                 {results.slice(0, visible).map((e, i) => (
-                  <TeamCard key={e.id} data={fromEquipo(e, torneoNombre.get(e.torneo_id) ?? e.torneo_id)} index={i % PAGE} />
+                  <TeamCard
+                    key={e.id}
+                    data={fromEquipo(e, torneoNombre.get(e.torneo_id) ?? e.torneo_id)}
+                    index={i % PAGE}
+                  />
                 ))}
               </div>
               {visible < results.length && (
                 <div className="mt-8 text-center">
-                  <button type="button" className="btn btn-primary" onClick={() => setVisible((v) => v + PAGE)}>
+                  <button
+                    type="button"
+                    className="btn btn-primary"
+                    onClick={() => setVisible((v) => v + PAGE)}
+                  >
                     {t('buscar.masResultados')} ({formatNumber(results.length - visible, lang)})
                   </button>
                 </div>
@@ -170,8 +257,17 @@ export default function SearchPage() {
       {/* Cajón de filtros en móvil */}
       <AnimatePresence>
         {drawer && (
-          <motion.div className="fixed inset-0 z-50 lg:hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-            <div className="absolute inset-0 bg-black/60" onClick={() => setDrawer(false)} aria-hidden />
+          <motion.div
+            className="fixed inset-0 z-50 lg:hidden"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+          >
+            <div
+              className="absolute inset-0 bg-black/60"
+              onClick={() => setDrawer(false)}
+              aria-hidden
+            />
             <motion.div
               role="dialog"
               aria-modal="true"
@@ -184,12 +280,19 @@ export default function SearchPage() {
             >
               <div className="mb-4 flex items-center justify-between">
                 <h2 className="font-display text-lg">{t('buscar.filtros')}</h2>
-                <button className="btn btn-ghost !p-2" onClick={() => setDrawer(false)} aria-label={t('nav.cerrar')}>
+                <button
+                  className="btn btn-ghost !p-2"
+                  onClick={() => setDrawer(false)}
+                  aria-label={t('nav.cerrar')}
+                >
                   <IconClose />
                 </button>
               </div>
               {panel}
-              <button className="btn btn-primary sticky bottom-0 mt-4 w-full justify-center" onClick={() => setDrawer(false)}>
+              <button
+                className="btn btn-primary sticky bottom-0 mt-4 w-full justify-center"
+                onClick={() => setDrawer(false)}
+              >
                 {t('buscar.aplicar')} ({formatNumber(results.length, lang)})
               </button>
             </motion.div>
@@ -198,7 +301,6 @@ export default function SearchPage() {
       </AnimatePresence>
     </div>
   );
-
 }
 
 function FilterPanel(props: {
@@ -234,7 +336,9 @@ function FilterPanel(props: {
                 type="button"
                 aria-pressed={on}
                 aria-label={t(`puesto.${p}` as 'puesto.1')}
-                onClick={() => up({ puestos: on ? f.puestos.filter((x) => x !== p) : [...f.puestos, p] })}
+                onClick={() =>
+                  up({ puestos: on ? f.puestos.filter((x) => x !== p) : [...f.puestos, p] })
+                }
                 className={`rounded-full p-0.5 transition ${on ? 'ring-2 ring-[var(--accent)]' : 'opacity-60 hover:opacity-100'}`}
               >
                 <Medal puesto={p} size={32} />
@@ -247,7 +351,12 @@ function FilterPanel(props: {
         <label className="label" htmlFor="filtro-torneo">
           {t('buscar.torneo')}
         </label>
-        <select id="filtro-torneo" className="input" value={f.torneo ?? ''} onChange={(e) => up({ torneo: e.target.value || null })}>
+        <select
+          id="filtro-torneo"
+          className="input"
+          value={f.torneo ?? ''}
+          onChange={(e) => up({ torneo: e.target.value || null })}
+        >
           <option value="">{t('buscar.todos')}</option>
           {o.torneos.map((x) => (
             <option key={x.value} value={x.value}>
@@ -260,7 +369,12 @@ function FilterPanel(props: {
         <label className="label" htmlFor="filtro-jugador">
           {t('buscar.jugador')}
         </label>
-        <DebouncedInput id="filtro-jugador" value={f.jugador ?? ''} placeholder={t('buscar.jugador.placeholder')} onChange={(v) => up({ jugador: v || null })} />
+        <DebouncedInput
+          id="filtro-jugador"
+          value={f.jugador ?? ''}
+          placeholder={t('buscar.jugador.placeholder')}
+          onChange={(v) => up({ jugador: v || null })}
+        />
       </div>
       <Combobox
         label={t('buscar.pokemon')}
@@ -282,26 +396,55 @@ function FilterPanel(props: {
         <div className="space-y-3">
           <Combobox
             label={t('buscar.set.especie')}
-            options={o.especies.map((s) => ({ value: s.label, label: s.label, hint: String(s.count), icon: <Sprite especie={s.label} size={24} animated={false} /> }))}
+            options={o.especies.map((s) => ({
+              value: s.label,
+              label: s.label,
+              hint: String(s.count),
+              icon: <Sprite especie={s.label} size={24} animated={false} />,
+            }))}
             values={f.set.especie ? [f.set.especie] : []}
             onChange={(v) => upSet({ especie: v[0] ?? null })}
             multiple={false}
-              placeholder={t('buscar.cualquiera')}
+            placeholder={t('buscar.cualquiera')}
           />
-          <Combobox label={t('buscar.set.objeto')} options={simple(o.objetos)} values={f.set.objeto ? [f.set.objeto] : []} onChange={(v) => upSet({ objeto: v[0] ?? null })} multiple={false}
-              placeholder={t('buscar.cualquiera')} />
-          <Combobox label={t('buscar.set.habilidad')} options={simple(o.habilidades)} values={f.set.habilidad ? [f.set.habilidad] : []} onChange={(v) => upSet({ habilidad: v[0] ?? null })} multiple={false}
-              placeholder={t('buscar.cualquiera')} />
+          <Combobox
+            label={t('buscar.set.objeto')}
+            options={simple(o.objetos)}
+            values={f.set.objeto ? [f.set.objeto] : []}
+            onChange={(v) => upSet({ objeto: v[0] ?? null })}
+            multiple={false}
+            placeholder={t('buscar.cualquiera')}
+          />
+          <Combobox
+            label={t('buscar.set.habilidad')}
+            options={simple(o.habilidades)}
+            values={f.set.habilidad ? [f.set.habilidad] : []}
+            onChange={(v) => upSet({ habilidad: v[0] ?? null })}
+            multiple={false}
+            placeholder={t('buscar.cualquiera')}
+          />
           <Combobox
             label={t('buscar.set.tera')}
-            options={o.teratipos.map((x) => ({ value: x.label, label: x.label, hint: String(x.count), icon: <TypeBadge type={x.label} small /> }))}
+            options={o.teratipos.map((x) => ({
+              value: x.label,
+              label: x.label,
+              hint: String(x.count),
+              icon: <TypeBadge type={x.label} small />,
+            }))}
             values={f.set.teratipo ? [f.set.teratipo] : []}
             onChange={(v) => upSet({ teratipo: v[0] ?? null })}
             multiple={false}
-              placeholder={t('buscar.cualquiera')}
+            placeholder={t('buscar.cualquiera')}
             renderChip={(x) => <TypeBadge type={x.label} small />}
           />
-          <Combobox label={t('buscar.set.movimientos')} options={simple(o.movimientos)} values={f.set.movimientos} onChange={(v) => upSet({ movimientos: v })} max={4 * 12} placeholder={t('buscar.cualquiera')} />
+          <Combobox
+            label={t('buscar.set.movimientos')}
+            options={simple(o.movimientos)}
+            values={f.set.movimientos}
+            onChange={(v) => upSet({ movimientos: v })}
+            max={4 * 12}
+            placeholder={t('buscar.cualquiera')}
+          />
         </div>
       </fieldset>
       <Group title={t('buscar.division')}>
@@ -310,7 +453,11 @@ function FilterPanel(props: {
             {t('buscar.todas')}
           </Toggle>
           {(['masters', 'senior', 'junior'] as const).map((d) => (
-            <Toggle key={d} pressed={f.division === d} onClick={() => up({ division: f.division === d ? null : d })}>
+            <Toggle
+              key={d}
+              pressed={f.division === d}
+              onClick={() => up({ division: f.division === d ? null : d })}
+            >
               {t(`division.${d}`)}
             </Toggle>
           ))}
@@ -320,16 +467,30 @@ function FilterPanel(props: {
         <div className="grid grid-cols-2 gap-2">
           <label className="text-xs text-[var(--text-muted)]">
             {t('buscar.desde')}
-            <input type="date" className="input mt-1" value={f.desde ?? ''} onChange={(e) => up({ desde: e.target.value || null })} />
+            <input
+              type="date"
+              className="input mt-1"
+              value={f.desde ?? ''}
+              onChange={(e) => up({ desde: e.target.value || null })}
+            />
           </label>
           <label className="text-xs text-[var(--text-muted)]">
             {t('buscar.hasta')}
-            <input type="date" className="input mt-1" value={f.hasta ?? ''} onChange={(e) => up({ hasta: e.target.value || null })} />
+            <input
+              type="date"
+              className="input mt-1"
+              value={f.hasta ?? ''}
+              onChange={(e) => up({ hasta: e.target.value || null })}
+            />
           </label>
         </div>
       </Group>
       {countActiveFilters(f) > 0 && (
-        <button type="button" className="btn btn-ghost w-full justify-center" onClick={props.onClear}>
+        <button
+          type="button"
+          className="btn btn-ghost w-full justify-center"
+          onClick={props.onClear}
+        >
           {t('buscar.limpiar')}
         </button>
       )}
@@ -357,12 +518,18 @@ function GameRegPicker({
   const grupos = groupRegs(manifest);
   const toggleReg = (r: RegResumen) => {
     const on = f.regulaciones.includes(r.id);
-    up({ juego: null, regulaciones: on ? f.regulaciones.filter((x) => x !== r.id) : [...f.regulaciones, r.id] });
+    up({
+      juego: null,
+      regulaciones: on ? f.regulaciones.filter((x) => x !== r.id) : [...f.regulaciones, r.id],
+    });
   };
   return (
     <Group title={t('buscar.juego')}>
       <div className="space-y-2">
-        <Toggle pressed={juegoActivo === JUEGO_TODOS} onClick={() => up({ juego: JUEGO_TODOS, regulaciones: [] })}>
+        <Toggle
+          pressed={juegoActivo === JUEGO_TODOS}
+          onClick={() => up({ juego: JUEGO_TODOS, regulaciones: [] })}
+        >
           {t('buscar.todosJuegos')}
         </Toggle>
         {grupos.map(({ juego, regs }) => {
@@ -379,14 +546,23 @@ function GameRegPicker({
                 onClick={() => up({ juego: juego.id, regulaciones: [] })}
                 className="group flex w-full items-baseline justify-between gap-2 text-left"
               >
-                <span className={`font-display text-[1.05rem] font-semibold leading-tight transition-colors ${on ? 'text-[var(--accent)]' : 'text-[var(--text-strong)] group-hover:text-[var(--accent)]'}`}>
+                <span
+                  className={`font-display text-[1.05rem] font-semibold leading-tight transition-colors ${on ? 'text-[var(--accent)]' : 'text-[var(--text-strong)] group-hover:text-[var(--accent)]'}`}
+                >
                   {juegoName(juego, lang)}
                 </span>
-                <span className="num shrink-0 text-[11px] text-[var(--text-faint)]">{formatNumber(juego.equipos, lang)}</span>
+                <span className="num shrink-0 text-[11px] text-[var(--text-faint)]">
+                  {formatNumber(juego.equipos, lang)}
+                </span>
               </button>
               <div className="mt-2 flex flex-wrap gap-1.5">
                 {regs.map((r) => (
-                  <Toggle key={r.id} pressed={f.regulaciones.includes(r.id)} title={regName(r, lang)} onClick={() => toggleReg(r)}>
+                  <Toggle
+                    key={r.id}
+                    pressed={f.regulaciones.includes(r.id)}
+                    title={regName(r, lang)}
+                    onClick={() => toggleReg(r)}
+                  >
                     {r.corto}
                   </Toggle>
                 ))}
@@ -408,16 +584,42 @@ function Group({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-function Toggle({ pressed, onClick, children, title }: { pressed: boolean; onClick: () => void; children: ReactNode; title?: string }) {
+function Toggle({
+  pressed,
+  onClick,
+  children,
+  title,
+}: {
+  pressed: boolean;
+  onClick: () => void;
+  children: ReactNode;
+  title?: string;
+}) {
   return (
-    <button type="button" className="chip cursor-pointer" aria-pressed={pressed} onClick={onClick} title={title}>
+    <button
+      type="button"
+      className="chip cursor-pointer"
+      aria-pressed={pressed}
+      onClick={onClick}
+      title={title}
+    >
       {children}
     </button>
   );
 }
 
 /** Campo de texto que actualiza la URL tras una pausa al escribir. */
-function DebouncedInput({ id, value, placeholder, onChange }: { id: string; value: string; placeholder: string; onChange: (v: string) => void }) {
+function DebouncedInput({
+  id,
+  value,
+  placeholder,
+  onChange,
+}: {
+  id: string;
+  value: string;
+  placeholder: string;
+  onChange: (v: string) => void;
+}) {
   const [local, setLocal] = useState(value);
   useEffect(() => setLocal(value), [value]);
   useEffect(() => {
@@ -425,7 +627,15 @@ function DebouncedInput({ id, value, placeholder, onChange }: { id: string; valu
     const h = setTimeout(() => onChange(local.trim()), 300);
     return () => clearTimeout(h);
   }, [local, value, onChange]);
-  return <input id={id} className="input" value={local} placeholder={placeholder} onChange={(e) => setLocal(e.target.value)} />;
+  return (
+    <input
+      id={id}
+      className="input"
+      value={local}
+      placeholder={placeholder}
+      onChange={(e) => setLocal(e.target.value)}
+    />
+  );
 }
 
 /** Resumen de filtros activos como chips removibles encima de los resultados. */
@@ -448,32 +658,85 @@ function ActiveFilters({
   const name = (id: string) => options.especies.find((s) => s.value === id)?.label ?? id;
   const chips: { key: string; label: ReactNode; remove: () => void }[] = [];
   const juego = juegoInfo(manifest, f.juego);
-  if (juego) chips.push({ key: 'g', label: juegoName(juego, lang), remove: () => update({ juego: null }) });
+  if (juego)
+    chips.push({ key: 'g', label: juegoName(juego, lang), remove: () => update({ juego: null }) });
   for (const r of f.regulaciones)
     chips.push({
       key: `r${r}`,
       label: manifest?.regulaciones.find((x) => x.id === r)?.corto ?? r.toUpperCase(),
       remove: () => update({ regulaciones: f.regulaciones.filter((x) => x !== r) }),
     });
-  if (f.torneo) chips.push({ key: 't', label: torneoNombre.get(f.torneo) ?? f.torneo, remove: () => update({ torneo: null }) });
-  for (const p of f.puestos) chips.push({ key: `p${p}`, label: t(`puesto.${p}` as 'puesto.1'), remove: () => update({ puestos: f.puestos.filter((x) => x !== p) }) });
-  if (f.jugador) chips.push({ key: 'j', label: `“${f.jugador}”`, remove: () => update({ jugador: null }) });
+  if (f.torneo)
+    chips.push({
+      key: 't',
+      label: torneoNombre.get(f.torneo) ?? f.torneo,
+      remove: () => update({ torneo: null }),
+    });
+  for (const p of f.puestos)
+    chips.push({
+      key: `p${p}`,
+      label: t(`puesto.${p}` as 'puesto.1'),
+      remove: () => update({ puestos: f.puestos.filter((x) => x !== p) }),
+    });
+  if (f.jugador)
+    chips.push({ key: 'j', label: `“${f.jugador}”`, remove: () => update({ jugador: null }) });
   for (const p of f.pokemon)
-    chips.push({ key: `pk${p}`, label: <><Sprite especie={name(p)} size={22} animated={false} />{name(p)}</>, remove: () => update({ pokemon: f.pokemon.filter((x) => x !== p) }) });
+    chips.push({
+      key: `pk${p}`,
+      label: (
+        <>
+          <Sprite especie={name(p)} size={22} animated={false} />
+          {name(p)}
+        </>
+      ),
+      remove: () => update({ pokemon: f.pokemon.filter((x) => x !== p) }),
+    });
   for (const p of f.excluir)
-    chips.push({ key: `x${p}`, label: <s>{name(p)}</s>, remove: () => update({ excluir: f.excluir.filter((x) => x !== p) }) });
-  if (f.set.especie) chips.push({ key: 'se', label: f.set.especie, remove: () => updateSet({ especie: null }) });
-  if (f.set.objeto) chips.push({ key: 'so', label: `@ ${f.set.objeto}`, remove: () => updateSet({ objeto: null }) });
-  if (f.set.habilidad) chips.push({ key: 'sh', label: f.set.habilidad, remove: () => updateSet({ habilidad: null }) });
-  if (f.set.teratipo) chips.push({ key: 'st', label: <>Tera <TypeBadge type={f.set.teratipo} small /></>, remove: () => updateSet({ teratipo: null }) });
-  for (const m of f.set.movimientos) chips.push({ key: `m${m}`, label: `– ${m}`, remove: () => updateSet({ movimientos: f.set.movimientos.filter((x) => x !== m) }) });
+    chips.push({
+      key: `x${p}`,
+      label: <s>{name(p)}</s>,
+      remove: () => update({ excluir: f.excluir.filter((x) => x !== p) }),
+    });
+  if (f.set.especie)
+    chips.push({ key: 'se', label: f.set.especie, remove: () => updateSet({ especie: null }) });
+  if (f.set.objeto)
+    chips.push({
+      key: 'so',
+      label: `@ ${f.set.objeto}`,
+      remove: () => updateSet({ objeto: null }),
+    });
+  if (f.set.habilidad)
+    chips.push({ key: 'sh', label: f.set.habilidad, remove: () => updateSet({ habilidad: null }) });
+  if (f.set.teratipo)
+    chips.push({
+      key: 'st',
+      label: (
+        <>
+          Tera <TypeBadge type={f.set.teratipo} small />
+        </>
+      ),
+      remove: () => updateSet({ teratipo: null }),
+    });
+  for (const m of f.set.movimientos)
+    chips.push({
+      key: `m${m}`,
+      label: `– ${m}`,
+      remove: () => updateSet({ movimientos: f.set.movimientos.filter((x) => x !== m) }),
+    });
   if (!chips.length) return null;
   return (
     <ul className="mb-5 flex flex-wrap gap-1.5">
       {chips.map((c) => (
         <li key={c.key} className="chip !pr-1">
           {c.label}
-          <button type="button" className="grid h-5 w-5 place-items-center rounded-full hover:bg-[var(--tint)]" onClick={c.remove} aria-label={t('buscar.quitar', { nombre: typeof c.label === 'string' ? c.label : c.key })}>
+          <button
+            type="button"
+            className="grid h-5 w-5 place-items-center rounded-full hover:bg-[var(--tint)]"
+            onClick={c.remove}
+            aria-label={t('buscar.quitar', {
+              nombre: typeof c.label === 'string' ? c.label : c.key,
+            })}
+          >
             <IconClose size={12} />
           </button>
         </li>

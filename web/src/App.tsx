@@ -32,6 +32,7 @@ export function App() {
                 <Route path="/jugadores" element={<PlayersPage />} />
                 <Route path="/torneo/:id" element={<TournamentPage />} />
                 <Route path="/torneos" element={<TournamentsPage />} />
+                <Route path="/biblioteca" element={<Navigate to="/buscar" replace />} />
                 <Route path="/meta" element={<MetaPage />} />
                 <Route path="/meta/:reg" element={<MetaPage />} />
                 <Route path="/acerca" element={<AboutPage />} />

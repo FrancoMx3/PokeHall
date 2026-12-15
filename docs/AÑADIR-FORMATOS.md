@@ -196,3 +196,12 @@ Si eres una IA a la que le han pedido añadir un formato:
 ## 2026-12-14 · Formas en v6
 
 Añade la forma de Showdown con su nombre completo. El mapa requiredItem identifica la piedra tras fusionar los sets. Para excepciones sin piedra revisa scraper/src/competitive.ts y añade casos positivos y negativos en scraper/test/competitive.test.ts. No generalices la regla de Rayquaza a todas las regulaciones. El recolector reconoce una especie aún ausente como provisional tras observarla en dos torneos y dos jugadores. Comprueba data/revisar.json, el índice de forma y su presencia en Meta antes de publicar.
+
+## Fuentes ampliadas y nuevas regulaciones · v7 (2026-12-14)
+
+El catálogo general y las muestras externas se actualizan de manera independiente. El cron conserva los datos de uso de regulaciones anteriores. La existencia de una M-E en la configuración no implica que las fuentes externas ya ofrezcan su cobertura.
+
+1. Comprueba que la regulación tiene el mismo id en el manifiesto y en los registros externos, por ejemplo `m-e`. En Champions se lee la etiqueta M seguida de una letra en Liberty Note y el encabezado de regulación en Victory Road. Las filas sin etiqueta segura quedan en Sin confirmar.
+2. Comprueba el identificador real de la lista de uso. El adaptador reconoce los códigos de Champions de la familia regm y las variantes bo3. Una tabla de posiciones sin porcentajes queda fuera. En juegos con otro patrón añade un caso de prueba y actualiza los parsers en scraper/src/adapters, el esquema LadderSchema y la selección de páginas en scraper/src/library.ts.
+3. Si hay nuevos términos japoneses, añade los nombres oficiales al diccionario config/lexico-ja.json. Comprueba las traducciones de los sets y la separación de formas con una fila conocida.
+4. Ejecuta `npm run biblioteca -w scraper`, revisa las fechas y cantidades en web/public/data/biblioteca/index.json y termina con `npm run check`. Prueba /buscar?vista=japon y /meta con la nueva regulación. Consulta [Fuentes y límites](FUENTES.md).

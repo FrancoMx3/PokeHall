@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
 import { Crown, IconSearch } from '../components/Icons';
+import { SamplePicker, SampleRanking, useSamples, UsageSources } from '../components/MetaSamples';
 import { Sprite } from '../components/Sprite';
 import { EmptyState, ErrorState, Loading, NotFound, PageTitle } from '../components/States';
 import { TypeBadge } from '../components/TypeBadge';
@@ -50,6 +51,7 @@ export default function MetaPage() {
   const manifest = useData<Manifest>('manifest.json');
   const reg = regParam ?? defaultReg(manifest.data);
   const { data, error, loading } = useData<MetaStats>(reg ? `meta/${reg}.json` : null);
+  const samples = useSamples(reg);
   const [sel, setSel] = useState<string | null>(null);
 
   // Al cambiar de regulación se selecciona el Pokémon pedido en ?pk= o, si no, el más usado.
@@ -86,43 +88,61 @@ export default function MetaPage() {
   return (
     <div>
       <PageTitle title={t('meta.titulo')} subtitle={t('meta.sub')} />
-      {/* Regulaciones agrupadas por juego */}
       <nav
+        className="mx-auto mb-5 flex max-w-4xl flex-wrap items-center justify-center gap-3"
         aria-label={t('buscar.regulacion')}
-        className="mb-10 flex flex-wrap justify-center gap-x-8 gap-y-4"
       >
-        {grupos.map(({ juego, regs }) => (
-          <div
-            key={juego.id}
-            role="group"
-            aria-label={juegoName(juego, lang)}
-            className="text-center"
-          >
-            <p className="eyebrow mb-2 text-[var(--text-faint)]">{juego.corto}</p>
-            <div className="flex flex-wrap justify-center gap-1.5">
-              {regs.map((r) => (
+        <select
+          className="input !w-auto max-w-full"
+          value={actual?.juego ?? ''}
+          aria-label={t('buscar.juego')}
+          onChange={(event) => {
+            const r = grupos.find((g) => g.juego.id === event.target.value)?.regs[0];
+            if (r) navigate('/meta/' + r.id);
+          }}
+        >
+          {grupos.map(({ juego }) => (
+            <option key={juego.id} value={juego.id}>
+              {juegoName(juego, lang)}
+            </option>
+          ))}
+        </select>
+        <div className="flex flex-wrap justify-center gap-1.5">
+          {grupos
+            .find((g) => g.juego.id === actual?.juego)
+            ?.regs.map((r) => {
+              const sameSample =
+                samples.selected === 'japon'
+                  ? samples.doc?.grupos.some((g) => g.reg === r.id && g.japon.muestra)
+                  : samples.ladder.length > 0 &&
+                    samples.doc?.ladder.some((s) => s.reg === r.id && s.modo === samples.selected);
+              return (
                 <button
                   key={r.id}
                   type="button"
                   className="chip cursor-pointer"
                   aria-pressed={r.id === reg}
-                  onClick={() => navigate(`/meta/${r.id}`)}
-                  title={`${regName(r, lang)} · ${juegoName(juego, lang)}`}
+                  onClick={() =>
+                    navigate('/meta/' + r.id + (sameSample ? '?muestra=' + samples.selected : ''))
+                  }
+                  title={regName(r, lang)}
                 >
                   {r.corto}
                 </button>
-              ))}
-            </div>
-          </div>
-        ))}
+              );
+            })}
+        </div>
       </nav>
 
+      <SamplePicker sources={samples} />
       {manifest.loading || loading || (data && data.regulacion !== reg) ? (
         <Loading />
       ) : error?.name === 'NotFoundError' ? (
         <NotFound message={t('meta.sinDatos')} />
       ) : error ? (
         <ErrorState error={error} />
+      ) : data && samples.selected !== 'top' ? (
+        <SampleRanking key={reg + samples.selected} sources={samples} meta={data} />
       ) : !data || data.especies.length === 0 ? (
         <EmptyState title={t('meta.sinDatos')} />
       ) : (
@@ -364,6 +384,7 @@ function SpeciesDetail({
       </header>
 
       <Cifras e={e} meta={meta} comparacion={comparacion} />
+      <UsageSources id={e.id} meta={meta} />
 
       <section className="mt-6" aria-labelledby={`tendencia-${e.id}`}>
         {serie.length >= 2 ? (
@@ -492,10 +513,7 @@ function Cifra({
       <dd className="num mt-1 font-display text-base sm:text-xl font-semibold leading-tight text-[var(--text-strong)]">
         {children}
       </dd>
-      <dd
-        className="mt-0.5 text-[11px] leading-snug text-[var(--text-muted)]"
-        title={sub}
-      >
+      <dd className="mt-0.5 text-[11px] leading-snug text-[var(--text-muted)]" title={sub}>
         {sub}
       </dd>
     </div>

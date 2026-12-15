@@ -134,7 +134,7 @@ export const en: Record<keyof typeof es, string> = {
   'torneos.campeon': 'Champion',
 
   'meta.titulo': "Meta",
-  'meta.sub': 'Usage of each Pokémon in the top 5, by regulation.',
+  'meta.sub': 'Compare Pokémon usage by regulation and competition type.',
   'meta.uso': 'Usage',
   'meta.ranking': "Usage ranking",
   'meta.objetos': "Items",

@@ -57,12 +57,12 @@ function Header() {
     `relative rounded-full px-3 py-2 text-sm font-medium transition-colors hover:text-[var(--text-strong)] ${isActive ? 'text-[var(--text-strong)]' : 'text-[var(--text-muted)]'}`;
   return (
     <header className="sticky top-0 z-40 border-b border-[var(--border)] bg-[color-mix(in_srgb,var(--bg)_88%,transparent)] backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-7xl items-center gap-4 px-4 sm:px-6 lg:px-10">
+      <div className="mx-auto flex h-16 max-w-7xl items-center gap-2 px-3 min-[360px]:gap-4 min-[360px]:px-4 sm:px-6 lg:px-10">
         <Link to="/" className="group flex items-center gap-2.5" aria-label={`${SITE.nombre} — ${t('nav.inicio')}`}>
           <span className="transition-transform duration-500 [transition-timing-function:var(--ease-spring)] group-hover:-rotate-3 group-hover:scale-105">
             <LogoMark size={32} />
           </span>
-          <Wordmark />
+          <Wordmark className="max-[359px]:!text-xl" />
         </Link>
         <nav aria-label="Principal" className="ml-4 hidden items-center gap-1 lg:flex">
           {NAV.map((n) => (
@@ -90,7 +90,7 @@ function Header() {
             aria-label={t('idioma.cambiar')}
             title={t('idioma.cambiar')}
           >
-            <IconGlobe size={16} />
+            <span className="hidden min-[360px]:inline"><IconGlobe size={16} /></span>
             <span className="text-[11px] font-semibold tracking-wider">{lang === 'es' ? 'EN' : 'ES'}</span>
           </button>
           <button

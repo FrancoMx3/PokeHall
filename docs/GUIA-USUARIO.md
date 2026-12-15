@@ -292,3 +292,15 @@ Para pedir cambios a una IA (Claude u otra), dile que lea primero `CLAUDE.md` y 
 Mantén el despliegue de Pages en main y el Worker con la misma URL de datos. Ninguna clave adicional. Publica código e índices juntos. Tras el despliegue, vuelve a abrir la PWA con conexión para llenar la nueva caché. En Meta busca Raichu para ver cada forma por separado. Una ficha con pocos periodos muestra uso total y el motivo de la ausencia de línea. La etiqueta «provisional» identifica especies pendientes de Showdown. El cron las vuelve a comprobar.
 
 Para reconstruir índices sin internet ni alterar la fecha de recolección ejecuta desde la raíz npm run reindex -w scraper y luego npm run check. Para volver al respaldo consulta RESTAURACION.md.
+
+## Actualización del 14 de diciembre de 2026 · Buscar y Meta v7
+
+No hay servicios, tokens ni pasos de pago nuevos. Mantén la raíz del repositorio, Node 22, el comando `npm run build:web` y la salida `web/dist` en Pages. El bot sigue leyendo la misma URL. No hace falta registrar comandos nuevos por este cambio.
+
+1. En GitHub abre **Actions → Recolectar datos**. Comprueba que la ejecución más reciente validó los datos. Puedes iniciar una con **Run workflow → main**. La siguiente tarea automática se intenta cada tres horas. La consulta de detalles es incremental.
+2. Cuando Pages termine de construir el commit de datos, abre la PWA con conexión. Comprueba **Buscar → Japón**, marca M-C y prueba **Solo con datos del set**. Abre **Ver sets** para consultar movimientos, objetos y habilidades traducidos. Se mantienen los nombres de jugador. El enlace de traducción de la publicación completa abre un servicio externo solo al pulsarlo.
+3. En **Más puestos** elige evento y corte. En **Alquileres** toca el código para copiarlo. Los códigos los controla su autor. Si uno resulta contradictorio, el proceso lo aparta hasta que se corrija en origen.
+4. En **Meta** cambia de juego y regulación. Prueba **Japón** en M-C o **Bo1** y **Bo3** en M-D. Las opciones aparecen solo cuando hay una muestra válida. Revisa el recuento, la fecha de consulta y la diferencia de uso. [Cómo interpretar las tasas](METODOLOGIA.md).
+5. Si una fuente deja de actualizarse, abre los logs de **Ejecutar el recolector** y busca su nombre. En [Fuentes](FUENTES.md) se indican los archivos y cómo repetir una lectura o regenerar sin red. No borres la caché para forzar una actualización.
+
+El contacto público se gestiona en config/site.json y en README.md. Si cambias el correo, revisa ambos antes del push.
