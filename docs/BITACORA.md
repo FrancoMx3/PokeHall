@@ -258,3 +258,14 @@ Ver la sección "Pasos pendientes" del README y los issues del repo.
 - Índices compactos: 5589 archivos, ~39,6 MB sin comprimir (~6,99 MB gzipped), bloques de hasta 200 sets con hash de contenido. 124.564 registros en biblioteca (Top 5, VGCPastes, Victory Road, Limitless, Liberty Note).
 - 295 pruebas unitarias pasan; lint, tipos y build verificados. Recolección automática cada 3 horas sin claves nuevas. `npm.cmd run reindex -w scraper` regenera índices sin red.
 - Ejecución del 15/12/2026: victory 1.306, liberty 1.144, limitless 105.483, vgcpastes 8.721 equipos; pikalytics 0 equipos (2 avisos de tiempo de espera).
+
+## 19. Correcciones y funcionalidades pendientes · 2026-12-15
+
+- **CI Lint fallido**: los commits `9150154e`, `122ab66d` rompieron el CI por imports/variables no usados en `TeamLab.tsx` y `BuildFilter.tsx`. Corregido y publicado en `baa5c8a1`. Verificar que el CI pase en verde.
+- **Buscar**: el selector "Tipo de equipo" (todos/top5/ampliado/alquiler/japon) ahora es un filtro a la izquierda en `ExtendedSearch.tsx`, no tabs superiores.
+- **Buscar**: nuevo componente `BuildFilter.tsx` con sugerencias ordenadas por uso para movimientos (máx 4), objeto, habilidad y tera del Pokémon seleccionado en la regulación. Naturaleza no incluida porque los datos publicados de Meta no tienen ese campo.
+- **Herramientas**: `Tools.tsx` ahora acepta `'laboratorio'` como vista válida, haciendo accesible el Laboratorio de equipos (`TeamLab.tsx`).
+- **Herramientas**: velocidad muestra resultado primero (estadística efectiva grande) antes de los formularios de entrada.
+- **Pendiente crítico**: calculadora de daño "no se ve" según el usuario. Revisar `web/src/pages/Tools.tsx` sección `tool === 'damage'` y el render del resultado.
+- **Pendiente**: comparador de velocidad sigue teniendo datos innecesarios según el usuario. Revisar `FieldEditor` y `SetEditor`.
+- **Pendiente**: despliegue Cloudflare Pages (`pokehall.pages.dev` no resolvía `ENOTFOUND`). Configuración externa pendiente.
