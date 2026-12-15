@@ -1,6 +1,6 @@
 {
-  "fecha": "2026-12-14T13:47:19.386Z",
-  "duracion_ms": 80382,
+  "fecha": "2026-12-15T02:39:37.556Z",
+  "duracion_ms": 90746,
   "torneos_revisados": 940,
   "torneos_nuevos": 0,
   "equipos_nuevos": 0,
@@ -312,6 +312,7 @@
       "nuevos": 0,
       "errores": [],
       "avisos": [
+        "Tabla de campeones desde la caché: HTTP 403 en https://bulbapedia.bulbagarden.net/w/api.php?action=parse&page=World%20Championships&prop=wikitext&format=json&redirects=1",
         "Mundial 2026: HTTP 403 en https://bulbapedia.bulbagarden.net/w/api.php?action=parse&page=2026%20Pok%C3%A9mon%20World%20Championships&prop=wikitext&format=json&redirects=1&section=0"
       ]
     },
