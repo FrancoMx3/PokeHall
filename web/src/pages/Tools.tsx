@@ -1,18 +1,16 @@
 import { STAT_KEYS, toId, type DexData, type StatKey } from '@pokehall/shared';
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router';
-import { Combobox } from '../components/Combobox';
 import { PageTitle, Loading, ErrorState } from '../components/States';
 import { Sprite } from '../components/Sprite';
-import { TypeBadge } from '../components/TypeBadge';
-import { TeamBuilder } from '../components/TeamBuilder';
+import { TeamLab } from '../components/TeamLab';
+import { Combobox } from '../components/Combobox';
 import { useI18n } from '../i18n';
 import { useData } from '../lib/data';
 import type { MetaStats } from '@pokehall/shared';
 import {
   RULES,
   abilities,
-  coverage,
   damageRange,
   emptySet,
   generation,
@@ -64,7 +62,7 @@ export default function ToolsPage() {
   const { lang } = useI18n(),
     es = lang === 'es';
   const [params, setParams] = useSearchParams();
-  const tool = ['damage', 'speed', 'coverage', 'builder'].includes(params.get('vista') ?? '')
+  const tool = ['damage', 'speed'].includes(params.get('vista') ?? '')
     ? params.get('vista')!
     : 'damage';
   const dex = useData<DexData>('tools-dex.json');
@@ -81,7 +79,6 @@ export default function ToolsPage() {
     moves: ['Thunderbolt'],
   }));
   const [b, setB] = useState(() => emptySet('Gyarados'));
-  const [team, setTeam] = useState<string[]>([]);
   const g = generation(rules);
   const meta = useData<MetaStats>(rules.reg ? 'meta/' + rules.reg + '.json' : null);
   const movimientosMap = movimientosPorEspecie(meta.data);
@@ -91,7 +88,7 @@ export default function ToolsPage() {
   >([null, null]);
   const [calculating, setCalculating] = useState(false);
   useEffect(() => {
-    if (!dex.data || tool === 'coverage' || tool === 'builder') {
+    if (!dex.data || tool !== 'damage' && tool !== 'speed') {
       setResult(null);
       setSpeedResult([null, null]);
       return;
@@ -143,7 +140,6 @@ export default function ToolsPage() {
     };
     setA(reset);
     setB(reset);
-    setTeam([]);
     setField(INITIAL_FIELD);
     const p = new URLSearchParams(params);
     p.set('reg', next.reg);
@@ -164,8 +160,7 @@ export default function ToolsPage() {
         {[
           ['damage', es ? 'Calculadora de daño' : 'Damage calculator'],
           ['speed', es ? 'Comparador de velocidad' : 'Speed comparison'],
-          ['coverage', es ? 'Coberturas del equipo' : 'Team coverage'],
-          ['builder', es ? 'Constructor' : 'Team builder'],
+          ['laboratorio', es ? 'Laboratorio de equipos' : 'Team lab'],
         ].map(([id, label]) => (
           <button
             key={id}
@@ -225,41 +220,7 @@ export default function ToolsPage() {
           </label>
         )}
       </section>
-      {tool === 'builder' ? (
-        <TeamBuilder key={rules.reg} rules={rules} dex={dex.data} />
-      ) : tool === 'coverage' ? (
-        <Coverage
-          key={rules.reg}
-          dex={dex.data}
-          team={team}
-          setTeam={setTeam}
-          options={options}
-          rules={rules}
-        />
-      ) : (
-        <>
-          <div className="grid gap-5 xl:grid-cols-2">
-            <SetEditor
-              title={es ? 'Atacante' : 'Attacker'}
-              value={a}
-              onChange={setA}
-              rules={rules}
-              options={options}
-              dex={dex.data}
-              movimientosEspecie={movimientosMap.get(toId(a.species)) ?? []}
-            />
-            <SetEditor
-              title={tool === 'speed' ? (es ? 'Rival' : 'Opponent') : es ? 'Defensor' : 'Defender'}
-              value={b}
-              onChange={setB}
-              rules={rules}
-              options={options}
-              dex={dex.data}
-              movimientosEspecie={movimientosMap.get(toId(b.species)) ?? []}
-            />
-          </div>
-          <FieldEditor field={field} setField={setField} speed={tool === 'speed'} gen={rules.gen} />
-          {tool === 'damage' ? (
+      {tool === 'damage' ? (
             <section
               className="panel mt-5 rounded-2xl p-5"
               aria-live="polite"
@@ -302,7 +263,7 @@ export default function ToolsPage() {
                 </p>
               )}
             </section>
-          ) : (
+          ) : tool === 'speed' ? (
             <>
               {/* Resultado de velocidad primero, prominentemente */}
               <section
@@ -370,9 +331,9 @@ export default function ToolsPage() {
               </div>
               <FieldEditor field={field} setField={setField} speed={true} gen={rules.gen} />
             </>
+          ) : (
+            <TeamLab key={rules.reg} rules={rules} dex={dex.data} />
           )}
-        </>
-      )}
     </div>
   );
 }
@@ -709,111 +670,4 @@ function FieldEditor({
   );
 }
 
-function Coverage({
-  dex,
-  team,
-  setTeam,
-  options,
-  rules,
-}: {
-  dex: DexData;
-  team: string[];
-  setTeam: (t: string[]) => void;
-  options: { value: string; label: string }[];
-  rules: Rules;
-}) {
-  const { lang } = useI18n(),
-    es = lang === 'es';
-  const [attacks, setAttacks] = useState<Record<string, string[]>>({});
-  const [modoCobertura, setModoCobertura] = useState<'defensiva' | 'ofensiva'>('defensiva');
-  const rows = coverage(team, dex, rules.gen, attacks);
-  const g = generation(rules);
-  const moveOptions = [...g.moves]
-    .filter((m) => m.category && m.category !== 'Status')
-    .map((m) => ({ value: m.id, label: m.name }));
-  return (
-    <div>
-      <Combobox
-        label={es ? 'Equipo (hasta 6)' : 'Team (up to 6)'}
-        values={team}
-        options={options}
-        onChange={(v) => setTeam(v.slice(0, 6))}
-      />
-      <div className="my-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {team.map((id) => (
-          <div className="panel rounded-xl p-3" key={id}>
-            <div className="flex items-center gap-2">
-              <Sprite especie={dex.species[id]?.n ?? id} size={52} />
-              <strong>{dex.species[id]?.n ?? id}</strong>
-            </div>
-            <Combobox
-              label={es ? 'Movimientos de ataque' : 'Attacking moves'}
-              values={attacks[id] ?? []}
-              options={moveOptions}
-              onChange={(v) => setAttacks({ ...attacks, [id]: v.slice(0, 4) })}
-            />
-          </div>
-        ))}
-      </div>
-      <div className="mb-3 flex flex-wrap items-center gap-2">
-        <button
-          type="button"
-          onClick={() => setModoCobertura('defensiva')}
-          className={`px-3 py-1.5 rounded-lg text-sm font-medium transition ${modoCobertura === 'defensiva' ? 'bg-[var(--accent)] text-white' : 'bg-[var(--surface)] text-[var(--text-muted)] hover:bg-[var(--hover)]'}`}
-        >
-          {es ? 'Cobertura defensiva' : 'Defensive coverage'}
-        </button>
-        <button
-          type="button"
-          onClick={() => setModoCobertura('ofensiva')}
-          className={`px-3 py-1.5 rounded-lg text-sm font-medium transition ${modoCobertura === 'ofensiva' ? 'bg-[var(--accent)] text-white' : 'bg-[var(--surface)] text-[var(--text-muted)] hover:bg-[var(--hover)]'}`}
-        >
-          {es ? 'Cobertura ofensiva' : 'Offensive coverage'}
-        </button>
-      </div>
-      <div className="panel overflow-x-auto rounded-2xl p-4">
-        <table className="w-full min-w-[500px] text-center text-sm">
-          <thead>
-            <tr>
-              <th>{es ? 'Tipo atacante' : 'Attacking type'}</th>
-              <th
-                className={modoCobertura === 'defensiva' ? 'bg-[var(--accent)]/10' : ''}
-              >{es ? 'Débiles' : 'Weak'}</th>
-              <th
-                className={modoCobertura === 'defensiva' ? 'bg-[var(--accent)]/10' : ''}
-                >{es ? 'Resisten' : 'Resist'}</th>
-              <th
-                className={modoCobertura === 'defensiva' ? 'bg-[var(--accent)]/10' : ''}
-                >{es ? 'Inmunes' : 'Immune'}</th>
-              <th
-                className={modoCobertura === 'ofensiva' ? 'bg-[var(--accent)]/10' : ''}
-              >{es ? 'Cobertura ofensiva' : 'Offensive coverage'}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((r) => (
-              <tr key={r.type} className="border-t border-[var(--border)]">
-                <td className="py-2 text-left">
-                  <TypeBadge type={r.type} small />
-                </td>
-                <td>{r.weak}</td>
-                <td>{r.resist}</td>
-                <td>{r.immune}</td>
-                <td
-                  title={r.cubiertoPor.map((id) => dex.species[id]?.n ?? id).join(', ')}
-                >
-                  {r.cubiertoPor.length}/{team.length}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        <p className="mt-3 text-xs text-[var(--text-muted)]">
-          {es
-            ? 'Defensa por tipos, sin objetos ni habilidades. En ataque se cuenta una vez a cada integrante con un movimiento de tipo supereficaz frente a ese monotipo.'
-            : 'Type-only defense, without items or abilities. Offense counts each member with a super-effective move type against that single type once.'}
-        </p>
-      </div>
-    </div>
-  );
-}
+
