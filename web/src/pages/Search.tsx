@@ -9,7 +9,7 @@ import {
 } from '@pokehall/shared';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { Link, useSearchParams } from 'react-router';
+import { useSearchParams } from 'react-router';
 import { ExtendedSearch } from '../components/ExtendedSearch';
 import { filtrarListas } from '../lib/explore';
 import { Combobox } from '../components/Combobox';
@@ -21,8 +21,8 @@ import { Sprite } from '../components/Sprite';
 import { EmptyState, ErrorState, PageTitle } from '../components/States';
 import { TeamCard, TeamCardSkeleton, fromEquipo } from '../components/TeamCard';
 import { TypeBadge } from '../components/TypeBadge';
-import { useI18n } from '../i18n';
 import { useData, useDataMany } from '../lib/data';
+import { useI18n } from '../i18n';
 import { formatDate, formatNumber } from '../lib/format';
 import { buildOptions } from '../lib/options';
 import { groupRegs, juegoName, regName } from '../lib/regs';
@@ -30,9 +30,8 @@ import { groupRegs, juegoName, regName } from '../lib/regs';
 const PAGE = 24;
 
 export default function SearchPage() {
-  const [params, setParams] = useSearchParams();
-  const { lang, t } = useI18n(),
-    es = lang === 'es';
+  const [params] = useSearchParams();
+  const { t } = useI18n();
   const vistaSeleccionada: 'todos' | 'general' | 'ampliado' | 'alquiler' | 'japon' =
     (params.get('vista') ?? 'todos') as 'todos' | 'general' | 'ampliado' | 'alquiler' | 'japon';
 
@@ -45,12 +44,6 @@ export default function SearchPage() {
       {panels}
     </>
   );
-}
-
-function setVista(params: URLSearchParams, setParams: (p: URLSearchParams) => void, vista: string) {
-  const p = new URLSearchParams(params);
-  p.set('vista', vista);
-  setParams(p);
 }
 
 function TournamentSearch({ vista }: { vista: 'todos' | 'general' | 'ampliado' | 'alquiler' | 'japon' }) {
@@ -136,7 +129,11 @@ function TournamentSearch({ vista }: { vista: 'todos' | 'general' | 'ampliado' |
       juegoActivo={juegoActivo}
       options={options}
       torneoNombre={torneoNombre}
-      onClear={() => setVista(params, setParams, vista)}
+      onClear={() => {
+        const p = new URLSearchParams(params);
+        p.set('vista', 'general');
+        setParams(p);
+      }}
       vista={vista}
       onVistaChange={(v) => {
         const p = new URLSearchParams(params);

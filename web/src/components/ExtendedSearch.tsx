@@ -16,7 +16,7 @@ import { Sprite } from './Sprite';
 import { Combobox } from './Combobox';
 import { DebouncedInput } from './DebouncedInput';
 import { CopyButton } from './CopyButton';
-import { filtrarListas, type Modo } from '../lib/explore';
+import { filtrarListas } from '../lib/explore';
 import { groupRegs, juegoName } from '../lib/regs';
 
 const marcas = {
