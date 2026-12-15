@@ -1,5 +1,4 @@
 import { useMemo, useState } from 'react';
-import { Link, useSearchParams } from 'react-router';
 import {
   STAT_KEYS,
   toId,
@@ -9,35 +8,18 @@ import {
 import {
   abilities,
   coverage,
-  damageRange,
   emptySet,
   generation,
-  natures,
-  speedStats,
   type Rules,
-  type ToolField,
   type ToolSet,
 } from '../lib/tools-engine';
-import { exportTeam, entrySpecies, stoneFor } from '../lib/team-export';
+import { exportTeam, stoneFor } from '../lib/team-export';
 import { toID } from '@smogon/calc';
 import { Combobox } from './Combobox';
 import { CopyButton } from './CopyButton';
 import { Sprite } from './Sprite';
 import { TypeBadge } from './TypeBadge';
 import { useI18n } from '../i18n';
-
-const INITIAL_FIELD: ToolField = {
-  weather: '',
-  terrain: '',
-  tailwindA: false,
-  tailwindB: false,
-  reflect: false,
-  lightScreen: false,
-  crit: false,
-  helpingHand: false,
-  doubles: true,
-  legacy: false,
-};
 
 const STAT_LABELS: Record<StatKey, string> = {
   hp: 'HP',
@@ -55,9 +37,8 @@ export function TeamLab({
   rules: Rules;
   dex: DexData | null;
 }) {
-  const { lang, t } = useI18n(),
-    es = lang === 'es';
-  const [params, setParams] = useSearchParams();
+  const { lang } = useI18n();
+  const es = lang === 'es';
   const g = generation(rules);
   const [sets, setSets] = useState<ToolSet[]>(
     Array.from({ length: 6 }, () => emptySet('')),
@@ -105,7 +86,6 @@ export function TeamLab({
     [sets, dex, rules],
   );
 
-  const valid = sets.filter((s) => s.species);
   const { text: exportText, invalid } = exportTeam(sets, rules, dex!);
   const errors = invalid.map(
     (n) =>
