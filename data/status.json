@@ -1,6 +1,6 @@
 {
-  "fecha": "2026-12-15T18:45:16.150Z",
-  "duracion_ms": 67958,
+  "fecha": "2026-12-16T05:59:13.019Z",
+  "duracion_ms": 70723,
   "torneos_revisados": 1341,
   "torneos_nuevos": 0,
   "equipos_nuevos": 0,
@@ -323,7 +323,7 @@
       "fuente": "limitless",
       "ok": true,
       "omitida": false,
-      "revisados": 1354,
+      "revisados": 1454,
       "nuevos": 0,
       "errores": [],
       "avisos": [
