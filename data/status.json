@@ -1,15 +1,15 @@
 {
-  "fecha": "2026-12-17T19:46:19.628Z",
-  "duracion_ms": 98202,
-  "torneos_revisados": 1341,
-  "torneos_nuevos": 0,
-  "equipos_nuevos": 0,
+  "fecha": "2026-12-18T00:41:09.960Z",
+  "duracion_ms": 80176,
+  "torneos_revisados": 1342,
+  "torneos_nuevos": 1,
+  "equipos_nuevos": 5,
   "totales": {
-    "torneos": 1668,
-    "equipos": 7915,
-    "jugadores": 3745
+    "torneos": 1669,
+    "equipos": 7920,
+    "jugadores": 3746
   },
-  "revisar": 149,
+  "revisar": 150,
   "fuentes": [
     {
       "fuente": "jugadores",
@@ -324,7 +324,7 @@
       "ok": true,
       "omitida": false,
       "revisados": 1454,
-      "nuevos": 0,
+      "nuevos": 5,
       "errores": [],
       "avisos": [
         "Sin LIMITLESS_API_KEY: se usa el acceso público de la API"
@@ -355,9 +355,7 @@
       "revisados": 46,
       "nuevos": 0,
       "errores": [],
-      "avisos": [
-        "Tabla de campeones desde la caché: HTTP 403 en https://bulbapedia.bulbagarden.net/w/api.php?action=parse&page=World%20Championships&prop=wikitext&format=json&redirects=1"
-      ]
+      "avisos": []
     },
     {
       "fuente": "pokepaste",

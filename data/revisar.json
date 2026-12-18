@@ -1745,6 +1745,31 @@
   },
   {
     "tipo": "posible_homonimo",
+    "mensaje": "\"Noktuska\" aparece con países distintos (US, FR): ¿son la misma persona?",
+    "torneo_id": null,
+    "jugador": "Noktuska",
+    "fuentes": [
+      "limitless"
+    ],
+    "detalle": {
+      "paises": [
+        "US",
+        "FR"
+      ],
+      "equipos": [
+        "4d1eeff689b3",
+        "01233dd7907e",
+        "18102955334a",
+        "71e04dbfc6b1",
+        "c9f3b36e7e68",
+        "799b0bab0bbf",
+        "1f88e4eded61",
+        "cfe2f76ed0a1"
+      ]
+    }
+  },
+  {
+    "tipo": "posible_homonimo",
     "mensaje": "\"Testing444\" aparece con países distintos (CH, US): ¿son la misma persona?",
     "torneo_id": null,
     "jugador": "Testing444",
