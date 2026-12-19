@@ -1,13 +1,13 @@
 {
-  "fecha": "2026-12-19T12:20:21.462Z",
-  "duracion_ms": 77705,
-  "torneos_revisados": 1342,
-  "torneos_nuevos": 1,
-  "equipos_nuevos": 5,
+  "fecha": "2026-12-19T19:08:48.667Z",
+  "duracion_ms": 89081,
+  "torneos_revisados": 1345,
+  "torneos_nuevos": 3,
+  "equipos_nuevos": 3,
   "totales": {
-    "torneos": 1673,
-    "equipos": 7940,
-    "jugadores": 3756
+    "torneos": 1676,
+    "equipos": 7943,
+    "jugadores": 3757
   },
   "revisar": 150,
   "fuentes": [
@@ -24,12 +24,10 @@
       "fuente": "vgcpastes-m-d",
       "ok": true,
       "omitida": false,
-      "revisados": 269,
-      "nuevos": 0,
+      "revisados": 304,
+      "nuevos": 4,
       "errores": [],
-      "avisos": [
-        "Sin cambios desde la última ejecución"
-      ]
+      "avisos": []
     },
     {
       "fuente": "vgcpastes-m-c",
@@ -60,7 +58,9 @@
       "revisados": 1104,
       "nuevos": 0,
       "errores": [],
-      "avisos": []
+      "avisos": [
+        "Sin cambios desde la última ejecución"
+      ]
     },
     {
       "fuente": "vgcpastes-sv-j",
@@ -322,7 +322,7 @@
       "ok": true,
       "omitida": false,
       "revisados": 1454,
-      "nuevos": 5,
+      "nuevos": 0,
       "errores": [],
       "avisos": [
         "Sin LIMITLESS_API_KEY: se usa el acceso público de la API"
@@ -353,16 +353,14 @@
       "revisados": 46,
       "nuevos": 0,
       "errores": [],
-      "avisos": [
-        "Tabla de campeones desde la caché: HTTP 403 en https://bulbapedia.bulbagarden.net/w/api.php?action=parse&page=World%20Championships&prop=wikitext&format=json&redirects=1"
-      ]
+      "avisos": []
     },
     {
       "fuente": "pokepaste",
       "ok": true,
       "omitida": false,
-      "revisados": 1568,
-      "nuevos": 0,
+      "revisados": 1572,
+      "nuevos": 4,
       "errores": [],
       "avisos": [
         "Paste 3f1172f05dbb7228: no coincide con el equipo de Arsal Puri",
