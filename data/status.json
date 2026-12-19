@@ -1,13 +1,13 @@
 {
-  "fecha": "2026-12-18T22:05:32.437Z",
-  "duracion_ms": 70809,
-  "torneos_revisados": 1341,
-  "torneos_nuevos": 0,
-  "equipos_nuevos": 0,
+  "fecha": "2026-12-19T05:21:10.412Z",
+  "duracion_ms": 86395,
+  "torneos_revisados": 1343,
+  "torneos_nuevos": 2,
+  "equipos_nuevos": 10,
   "totales": {
-    "torneos": 1670,
-    "equipos": 7925,
-    "jugadores": 3749
+    "torneos": 1672,
+    "equipos": 7935,
+    "jugadores": 3754
   },
   "revisar": 150,
   "fuentes": [
@@ -27,9 +27,7 @@
       "revisados": 269,
       "nuevos": 0,
       "errores": [],
-      "avisos": [
-        "Sin cambios desde la última ejecución"
-      ]
+      "avisos": []
     },
     {
       "fuente": "vgcpastes-m-c",
@@ -61,7 +59,7 @@
       "nuevos": 0,
       "errores": [],
       "avisos": [
-        "Sin cambios desde la última ejecución"
+        "PC892: fila incompleta (fecha o especies), se omite"
       ]
     },
     {
@@ -324,7 +322,7 @@
       "ok": true,
       "omitida": false,
       "revisados": 1454,
-      "nuevos": 0,
+      "nuevos": 10,
       "errores": [],
       "avisos": [
         "Sin LIMITLESS_API_KEY: se usa el acceso público de la API"
@@ -355,7 +353,9 @@
       "revisados": 46,
       "nuevos": 0,
       "errores": [],
-      "avisos": []
+      "avisos": [
+        "Tabla de campeones desde la caché: HTTP 403 en https://bulbapedia.bulbagarden.net/w/api.php?action=parse&page=World%20Championships&prop=wikitext&format=json&redirects=1"
+      ]
     },
     {
       "fuente": "pokepaste",
