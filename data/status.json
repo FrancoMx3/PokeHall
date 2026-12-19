@@ -1,13 +1,13 @@
 {
-  "fecha": "2026-12-19T05:21:10.412Z",
-  "duracion_ms": 86395,
-  "torneos_revisados": 1343,
-  "torneos_nuevos": 2,
-  "equipos_nuevos": 10,
+  "fecha": "2026-12-19T12:20:21.462Z",
+  "duracion_ms": 77705,
+  "torneos_revisados": 1342,
+  "torneos_nuevos": 1,
+  "equipos_nuevos": 5,
   "totales": {
-    "torneos": 1672,
-    "equipos": 7935,
-    "jugadores": 3754
+    "torneos": 1673,
+    "equipos": 7940,
+    "jugadores": 3756
   },
   "revisar": 150,
   "fuentes": [
@@ -27,7 +27,9 @@
       "revisados": 269,
       "nuevos": 0,
       "errores": [],
-      "avisos": []
+      "avisos": [
+        "Sin cambios desde la última ejecución"
+      ]
     },
     {
       "fuente": "vgcpastes-m-c",
@@ -58,9 +60,7 @@
       "revisados": 1104,
       "nuevos": 0,
       "errores": [],
-      "avisos": [
-        "PC892: fila incompleta (fecha o especies), se omite"
-      ]
+      "avisos": []
     },
     {
       "fuente": "vgcpastes-sv-j",
@@ -322,7 +322,7 @@
       "ok": true,
       "omitida": false,
       "revisados": 1454,
-      "nuevos": 10,
+      "nuevos": 5,
       "errores": [],
       "avisos": [
         "Sin LIMITLESS_API_KEY: se usa el acceso público de la API"
