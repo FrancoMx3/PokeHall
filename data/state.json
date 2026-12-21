@@ -1,26 +1,26 @@
 {
   "version": 1,
-  "ultima_ejecucion": "2026-12-21T10:43:38.610Z",
+  "ultima_ejecucion": "2026-12-21T21:07:40.450Z",
   "fuentes": {
     "vgcpastes-m-d": {
       "procesados": {},
       "hash": "2118c23a3557d747666258479583d28978d1ab74",
-      "actualizado": "2026-12-21T10:43:38.610Z"
+      "actualizado": "2026-12-21T21:07:40.450Z"
     },
     "vgcpastes-m-c": {
       "procesados": {},
       "hash": "732ee044a3a4460bf3264fd86c7e472e2ecdf5bc",
-      "actualizado": "2026-12-21T10:43:38.610Z"
+      "actualizado": "2026-12-21T21:07:40.450Z"
     },
     "vgcpastes-m-b": {
       "procesados": {},
       "hash": "8310fd0bbf5d26ddb7632a01433cd84733e7c7ea",
-      "actualizado": "2026-12-21T10:43:38.610Z"
+      "actualizado": "2026-12-21T21:07:40.450Z"
     },
     "vgcpastes-m-a": {
       "procesados": {},
       "hash": "8105d9aad58758632ac66dc8e7a19814f2e50a59",
-      "actualizado": "2026-12-21T10:43:38.610Z"
+      "actualizado": "2026-12-21T21:07:40.450Z"
     },
     "limitless": {
       "procesados": {
@@ -1156,7 +1156,7 @@
         "6b276a26d5f70d6bd1a1cce5": "2026-12-21",
         "6b1ff595d3a8bbad63669793": "2026-12-21"
       },
-      "actualizado": "2026-12-21T10:43:38.610Z",
+      "actualizado": "2026-12-21T21:07:40.450Z",
       "cursores": {
         "M-D": "2026-12-21",
         "M-C": "2026-12-21",
@@ -1177,57 +1177,57 @@
     },
     "pokepaste": {
       "procesados": {},
-      "actualizado": "2026-12-21T10:43:38.610Z"
+      "actualizado": "2026-12-21T21:07:40.450Z"
     },
     "vgcpastes-sv-j": {
       "procesados": {},
       "hash": "0fb1915ed5474652a79a8f02238285d6a3c44e24",
-      "actualizado": "2026-12-21T10:43:38.610Z"
+      "actualizado": "2026-12-21T21:07:40.450Z"
     },
     "vgcpastes-sv-i": {
       "procesados": {},
       "hash": "ffb7ba9b7ca6fb7a8c1fdbbaf9cb82ec189f39fc",
-      "actualizado": "2026-12-21T10:43:38.610Z"
+      "actualizado": "2026-12-21T21:07:40.450Z"
     },
     "vgcpastes-sv-h": {
       "procesados": {},
       "hash": "c13abc73d51baeb8fc10056aa9009c2089535e03",
-      "actualizado": "2026-12-21T10:43:38.610Z"
+      "actualizado": "2026-12-21T21:07:40.450Z"
     },
     "vgcpastes-sv-g": {
       "procesados": {},
       "hash": "d855fa0917c1738c8697d5e56a237c4536d011dc",
-      "actualizado": "2026-12-21T10:43:38.610Z"
+      "actualizado": "2026-12-21T21:07:40.450Z"
     },
     "vgcpastes-sv-f": {
       "procesados": {},
       "hash": "29cf5a2f7e2acf9dac9e8543a74e04c2a4370885",
-      "actualizado": "2026-12-21T10:43:38.610Z"
+      "actualizado": "2026-12-21T21:07:40.450Z"
     },
     "vgcpastes-sv-e": {
       "procesados": {},
       "hash": "7f6ba59ad7e80cc06888dd3094d12c05811176e6",
-      "actualizado": "2026-12-21T10:43:38.610Z"
+      "actualizado": "2026-12-21T21:07:40.450Z"
     },
     "vgcpastes-sv-d": {
       "procesados": {},
       "hash": "3eec39f3a911fc5e3bdfa2a8c032d179617eb13f",
-      "actualizado": "2026-12-21T10:43:38.610Z"
+      "actualizado": "2026-12-21T21:07:40.450Z"
     },
     "vgcpastes-sv-c": {
       "procesados": {},
       "hash": "9252c58b6e8af4ae607a635e8a3d2bf53f405c9b",
-      "actualizado": "2026-12-21T10:43:38.610Z"
+      "actualizado": "2026-12-21T21:07:40.450Z"
     },
     "vgcpastes-sv-b": {
       "procesados": {},
       "hash": "27d80dbb0b89cccc08c1ee489306ce54d97f2927",
-      "actualizado": "2026-12-21T10:43:38.610Z"
+      "actualizado": "2026-12-21T21:07:40.450Z"
     },
     "vgcpastes-sv-a": {
       "procesados": {},
       "hash": "e4312d09a2c33d6f6daf56bcf99b5406ba750312",
-      "actualizado": "2026-12-21T10:43:38.610Z"
+      "actualizado": "2026-12-21T21:07:40.450Z"
     },
     "pokedata": {
       "procesados": {
@@ -1383,31 +1383,31 @@
         "antiguo:0000021": "2026-12-14",
         "antiguo:0000020": "2026-12-14"
       },
-      "actualizado": "2026-12-21T10:43:38.610Z"
+      "actualizado": "2026-12-21T21:07:40.450Z"
     },
     "bulbapedia": {
       "procesados": {},
-      "actualizado": "2026-12-21T10:43:38.610Z"
+      "actualizado": "2026-12-21T21:07:40.450Z"
     },
     "vgcpastes-m-c-destacados": {
       "procesados": {},
       "hash": "eecff8ad88f127487a3a11435b99e9e46cb3cf57",
-      "actualizado": "2026-12-21T10:43:38.610Z"
+      "actualizado": "2026-12-21T21:07:40.450Z"
     },
     "vgcpastes-m-b-destacados": {
       "procesados": {},
       "hash": "210c0d557776d4dae786de3a4ee962fd8041b50f",
-      "actualizado": "2026-12-21T10:43:38.610Z"
+      "actualizado": "2026-12-21T21:07:40.450Z"
     },
     "vgcpastes-m-a-destacados": {
       "procesados": {},
       "hash": "3da7806187528c6c1a2242112ff83178121a1cba",
-      "actualizado": "2026-12-21T10:43:38.610Z"
+      "actualizado": "2026-12-21T21:07:40.450Z"
     },
     "vgcpastes-sv-i-destacados": {
       "procesados": {},
       "hash": "f06d1cf831d543f83ac62cc7efd486cde3d97622",
-      "actualizado": "2026-12-21T10:43:38.610Z"
+      "actualizado": "2026-12-21T21:07:40.450Z"
     },
     "vgcpastes-sv-f-destacados": {
       "procesados": {}
@@ -1415,39 +1415,39 @@
     "vgcpastes-sv-g-destacados": {
       "procesados": {},
       "hash": "e3906f59d4c30ce80634afe522cd2eb3941550fc",
-      "actualizado": "2026-12-21T10:43:38.610Z"
+      "actualizado": "2026-12-21T21:07:40.450Z"
     },
     "vgcpastes-sv-h-destacados": {
       "procesados": {},
       "hash": "a348d8a0be532dde937fd4cc42f8b90ef2e86bd2",
-      "actualizado": "2026-12-21T10:43:38.610Z"
+      "actualizado": "2026-12-21T21:07:40.450Z"
     },
     "vgcpastes-sv-j-destacados": {
       "procesados": {},
       "hash": "ef8fc5dd97f3e697091a8f3e642f6646e56032ef",
-      "actualizado": "2026-12-21T10:43:38.610Z"
+      "actualizado": "2026-12-21T21:07:40.450Z"
     }
   },
   "sprites_faltantes": {
-    "gen5/raichu-megay.png": "2026-12-20T12:28:40.840Z",
+    "gen5/raichu-megay.png": "2026-12-21T21:08:53.216Z",
     "ani/floette-eternalmega.gif": "2026-12-14T01:39:55.353Z",
     "gen5/floette-eternalmega.png": "2026-12-14T01:39:55.862Z",
-    "ani/heatran-mega.gif": "2026-12-20T12:28:40.840Z",
-    "ani/garchomp-megaz.gif": "2026-12-20T12:28:40.840Z",
-    "ani/golisopod-mega.gif": "2026-12-20T12:28:40.840Z",
-    "gen5/staraptor-mega.png": "2026-12-20T12:28:40.840Z",
-    "gen5/raichu-megax.png": "2026-12-20T12:28:40.840Z",
-    "ani/baxcalibur-mega.gif": "2026-12-20T12:28:40.840Z",
+    "ani/heatran-mega.gif": "2026-12-21T21:08:53.216Z",
+    "ani/garchomp-megaz.gif": "2026-12-21T21:08:53.216Z",
+    "ani/golisopod-mega.gif": "2026-12-21T21:08:53.216Z",
+    "gen5/staraptor-mega.png": "2026-12-21T21:08:53.216Z",
+    "gen5/raichu-megax.png": "2026-12-21T21:08:53.216Z",
+    "ani/baxcalibur-mega.gif": "2026-12-21T21:08:53.216Z",
     "ani/kommo-o.gif": "2026-12-14T01:40:33.173Z",
     "ani/kommo.gif": "2026-12-14T01:40:33.438Z",
     "gen5/kommo-o.png": "2026-12-14T01:40:33.677Z",
     "gen5/kommo.png": "2026-12-14T01:40:33.925Z",
-    "ani/absol-megaz.gif": "2026-12-20T12:28:40.840Z",
-    "ani/lucario-megaz.gif": "2026-12-20T12:28:40.840Z",
-    "gen5/pyroar-mega.png": "2026-12-20T12:28:40.840Z",
-    "gen5/scrafty-mega.png": "2026-12-20T12:28:40.840Z",
-    "ani/tatsugiri-stretchymega.gif": "2026-12-20T12:32:05.211Z",
-    "gen5/malamar-mega.png": "2026-12-20T12:28:40.840Z",
+    "ani/absol-megaz.gif": "2026-12-21T21:08:53.216Z",
+    "ani/lucario-megaz.gif": "2026-12-21T21:08:53.216Z",
+    "gen5/pyroar-mega.png": "2026-12-21T21:08:53.216Z",
+    "gen5/scrafty-mega.png": "2026-12-21T21:08:53.216Z",
+    "ani/tatsugiri-stretchymega.gif": "2026-12-21T21:12:20.091Z",
+    "gen5/malamar-mega.png": "2026-12-21T21:08:53.216Z",
     "gen5/barbaracle-mega.png": "2026-12-21T00:27:20.016Z",
     "gen5/dragalge-mega.png": "2026-12-21T00:27:20.016Z",
     "ani/miraidon.gif": "2026-12-21T00:27:20.016Z",
@@ -1472,27 +1472,27 @@
     "gen5/iceridercalyrex.png": "2026-12-14T09:45:09.590Z",
     "ani/ironboulder.gif": "2026-12-21T00:27:20.016Z",
     "ani/venusaur-gmax.gif": "2026-12-21T00:27:20.016Z",
-    "ani/ironleaves.gif": "2026-12-20T12:28:40.840Z",
-    "ani/ironthorns.gif": "2026-12-20T12:28:40.840Z",
+    "ani/ironleaves.gif": "2026-12-21T21:08:53.216Z",
+    "ani/ironthorns.gif": "2026-12-21T21:08:53.216Z",
     "ani/paldeantauros.gif": "2026-12-14T11:43:43.956Z",
     "gen5/paldeantauros.png": "2026-12-14T11:43:44.251Z",
     "ani/paldeantaurosaquabreed.gif": "2026-12-14T11:43:44.536Z",
     "gen5/paldeantaurosaquabreed.png": "2026-12-14T11:43:44.832Z",
     "ani/paldeantaurosblazebreed.gif": "2026-12-14T11:43:45.139Z",
     "gen5/paldeantaurosblazebreed.png": "2026-12-14T11:43:45.445Z",
-    "ani/rillaboom-gmax.gif": "2026-12-20T12:28:40.840Z",
-    "ani/blastoise-gmax.gif": "2026-12-20T12:28:40.840Z",
-    "ani/urshifu-rapidstrikegmax.gif": "2026-12-20T12:28:40.840Z",
-    "dex/raichu-megay.png": "2026-12-20T12:28:40.840Z",
-    "dex/raichu-megax.png": "2026-12-20T12:28:40.840Z",
-    "dex/staraptor-mega.png": "2026-12-20T12:28:40.840Z",
-    "dex/pyroar-mega.png": "2026-12-20T12:28:40.840Z",
-    "dex/malamar-mega.png": "2026-12-20T12:28:40.840Z",
-    "dex/barbaracle-mega.png": "2026-12-20T12:28:40.840Z",
-    "dex/scrafty-mega.png": "2026-12-20T12:28:40.840Z",
-    "dex/dragalge-mega.png": "2026-12-20T12:28:40.840Z",
-    "gen5/eelektross-mega.png": "2026-12-20T12:32:05.211Z",
-    "dex/eelektross-mega.png": "2026-12-20T12:32:05.211Z",
+    "ani/rillaboom-gmax.gif": "2026-12-21T21:08:53.216Z",
+    "ani/blastoise-gmax.gif": "2026-12-21T21:08:53.216Z",
+    "ani/urshifu-rapidstrikegmax.gif": "2026-12-21T21:08:53.216Z",
+    "dex/raichu-megay.png": "2026-12-21T21:08:53.216Z",
+    "dex/raichu-megax.png": "2026-12-21T21:08:53.216Z",
+    "dex/staraptor-mega.png": "2026-12-21T21:08:53.216Z",
+    "dex/pyroar-mega.png": "2026-12-21T21:08:53.216Z",
+    "dex/malamar-mega.png": "2026-12-21T21:08:53.216Z",
+    "dex/barbaracle-mega.png": "2026-12-21T21:08:53.216Z",
+    "dex/scrafty-mega.png": "2026-12-21T21:08:53.216Z",
+    "dex/dragalge-mega.png": "2026-12-21T21:08:53.216Z",
+    "gen5/eelektross-mega.png": "2026-12-21T21:12:20.091Z",
+    "dex/eelektross-mega.png": "2026-12-21T21:12:20.091Z",
     "gen5/falinks-mega.png": "2026-12-21T00:30:42.901Z",
     "dex/falinks-mega.png": "2026-12-21T00:30:42.901Z",
     "gen5/scolipede-mega.png": "2026-12-21T00:30:42.901Z",
@@ -1507,8 +1507,8 @@
   "sprites_revisados": {
     "ani/salamence-mega.gif": "2026-12-14T13:48:17.930Z",
     "gen5/salamence-mega.png": "2026-12-14T13:48:17.930Z",
-    "dex/raichu-megay.png": "2026-12-20T12:28:40.840Z",
-    "ani/raichu-megay.gif": "2026-12-20T19:23:43.243Z",
+    "dex/raichu-megay.png": "2026-12-21T21:08:53.216Z",
+    "ani/raichu-megay.gif": "2026-12-21T21:08:53.216Z",
     "ani/rillaboom.gif": "2026-12-14T13:48:17.930Z",
     "gen5/rillaboom.png": "2026-12-14T13:48:17.930Z",
     "ani/sneasler.gif": "2026-12-14T13:48:17.930Z",
@@ -1527,8 +1527,8 @@
     "gen5/metagross-mega.png": "2026-12-14T13:48:17.930Z",
     "ani/garchomp.gif": "2026-12-14T13:48:17.930Z",
     "gen5/garchomp.png": "2026-12-14T13:48:17.930Z",
-    "dex/raichu-megax.png": "2026-12-20T12:28:40.840Z",
-    "ani/raichu-megax.gif": "2026-12-20T19:23:43.243Z",
+    "dex/raichu-megax.png": "2026-12-21T21:08:53.216Z",
+    "ani/raichu-megax.gif": "2026-12-21T21:08:53.216Z",
     "ani/farigiraf.gif": "2026-12-14T13:48:17.930Z",
     "gen5/farigiraf.png": "2026-12-14T13:48:17.930Z",
     "gen5/golisopod-mega.png": "2026-12-14T13:48:17.930Z",
@@ -1538,8 +1538,8 @@
     "gen5/excadrill.png": "2026-12-14T13:48:17.930Z",
     "ani/sinistcha.gif": "2026-12-14T13:48:17.930Z",
     "gen5/sinistcha.png": "2026-12-14T13:48:17.930Z",
-    "dex/staraptor-mega.png": "2026-12-20T12:28:40.840Z",
-    "ani/staraptor-mega.gif": "2026-12-20T19:23:43.243Z",
+    "dex/staraptor-mega.png": "2026-12-21T21:08:53.216Z",
+    "ani/staraptor-mega.gif": "2026-12-21T21:08:53.216Z",
     "ani/primarina.gif": "2026-12-14T13:48:17.930Z",
     "gen5/primarina.png": "2026-12-14T13:48:17.930Z",
     "ani/gholdengo.gif": "2026-12-14T13:48:17.930Z",
@@ -1551,33 +1551,33 @@
     "ani/indeedee-f.gif": "2026-12-14T13:48:17.930Z",
     "gen5/indeedee-f.png": "2026-12-14T13:48:17.930Z",
     "ani/charizard-megay.gif": "2026-12-14T13:48:17.930Z",
-    "ani/floette-mega.gif": "2026-12-20T19:23:43.243Z",
-    "ani/delphox-mega.gif": "2026-12-20T19:23:43.243Z",
-    "ani/glimmora-mega.gif": "2026-12-20T19:23:43.243Z",
-    "ani/chandelure-mega.gif": "2026-12-20T19:23:43.243Z",
-    "ani/crabominable-mega.gif": "2026-12-20T19:23:43.243Z",
-    "ani/scovillain-mega.gif": "2026-12-20T19:23:43.243Z",
-    "ani/drampa-mega.gif": "2026-12-20T19:23:43.243Z",
-    "dex/pyroar-mega.png": "2026-12-20T12:28:40.840Z",
-    "ani/pyroar-mega.gif": "2026-12-20T19:23:43.243Z",
-    "ani/hawlucha-mega.gif": "2026-12-20T19:23:43.243Z",
-    "dex/malamar-mega.png": "2026-12-20T12:28:40.840Z",
-    "ani/malamar-mega.gif": "2026-12-20T19:23:43.243Z",
-    "ani/meowstic-fmega.gif": "2026-12-20T19:23:43.243Z",
-    "dex/barbaracle-mega.png": "2026-12-20T12:28:40.840Z",
-    "ani/barbaracle-mega.gif": "2026-12-20T19:23:43.243Z",
-    "dex/scrafty-mega.png": "2026-12-20T12:28:40.840Z",
-    "ani/scrafty-mega.gif": "2026-12-20T19:23:43.243Z",
-    "ani/chimecho-mega.gif": "2026-12-20T19:23:43.243Z",
-    "dex/dragalge-mega.png": "2026-12-20T12:28:40.840Z",
-    "ani/dragalge-mega.gif": "2026-12-20T19:23:43.243Z",
-    "ani/golurk-mega.gif": "2026-12-20T19:23:43.243Z",
-    "ani/greninja-mega.gif": "2026-12-20T19:23:43.243Z",
-    "ani/chesnaught-mega.gif": "2026-12-20T19:23:43.243Z",
-    "gen5/raichu-megay.png": "2026-12-20T12:28:40.840Z",
-    "gen5/raichu-megax.png": "2026-12-20T12:28:40.840Z",
-    "ani/golisopod-mega.gif": "2026-12-20T12:28:40.840Z",
-    "gen5/staraptor-mega.png": "2026-12-20T12:28:40.840Z",
+    "ani/floette-mega.gif": "2026-12-21T21:08:53.216Z",
+    "ani/delphox-mega.gif": "2026-12-21T21:08:53.216Z",
+    "ani/glimmora-mega.gif": "2026-12-21T21:08:53.216Z",
+    "ani/chandelure-mega.gif": "2026-12-21T21:08:53.216Z",
+    "ani/crabominable-mega.gif": "2026-12-21T21:08:53.216Z",
+    "ani/scovillain-mega.gif": "2026-12-21T21:08:53.216Z",
+    "ani/drampa-mega.gif": "2026-12-21T21:08:53.216Z",
+    "dex/pyroar-mega.png": "2026-12-21T21:08:53.216Z",
+    "ani/pyroar-mega.gif": "2026-12-21T21:08:53.216Z",
+    "ani/hawlucha-mega.gif": "2026-12-21T21:08:53.216Z",
+    "dex/malamar-mega.png": "2026-12-21T21:08:53.216Z",
+    "ani/malamar-mega.gif": "2026-12-21T21:08:53.216Z",
+    "ani/meowstic-fmega.gif": "2026-12-21T21:08:53.216Z",
+    "dex/barbaracle-mega.png": "2026-12-21T21:08:53.216Z",
+    "ani/barbaracle-mega.gif": "2026-12-21T21:08:53.216Z",
+    "dex/scrafty-mega.png": "2026-12-21T21:08:53.216Z",
+    "ani/scrafty-mega.gif": "2026-12-21T21:08:53.216Z",
+    "ani/chimecho-mega.gif": "2026-12-21T21:08:53.216Z",
+    "dex/dragalge-mega.png": "2026-12-21T21:08:53.216Z",
+    "ani/dragalge-mega.gif": "2026-12-21T21:08:53.216Z",
+    "ani/golurk-mega.gif": "2026-12-21T21:08:53.216Z",
+    "ani/greninja-mega.gif": "2026-12-21T21:08:53.216Z",
+    "ani/chesnaught-mega.gif": "2026-12-21T21:08:53.216Z",
+    "gen5/raichu-megay.png": "2026-12-21T21:08:53.216Z",
+    "gen5/raichu-megax.png": "2026-12-21T21:08:53.216Z",
+    "ani/golisopod-mega.gif": "2026-12-21T21:08:53.216Z",
+    "gen5/staraptor-mega.png": "2026-12-21T21:08:53.216Z",
     "gen5/charizard-megay.png": "2026-12-15T02:40:51.697Z",
     "ani/blaziken-mega.gif": "2026-12-15T02:40:51.697Z",
     "gen5/blaziken-mega.png": "2026-12-15T02:40:51.697Z",
@@ -1591,7 +1591,7 @@
     "gen5/arcanine-hisui.png": "2026-12-15T02:40:51.697Z",
     "ani/regieleki.gif": "2026-12-15T02:40:51.697Z",
     "gen5/regieleki.png": "2026-12-15T02:40:51.697Z",
-    "ani/garchomp-megaz.gif": "2026-12-20T12:28:40.840Z",
+    "ani/garchomp-megaz.gif": "2026-12-21T21:08:53.216Z",
     "gen5/garchomp-megaz.png": "2026-12-15T02:40:51.697Z",
     "ani/gardevoir-mega.gif": "2026-12-15T02:40:51.697Z",
     "gen5/gardevoir-mega.png": "2026-12-15T02:40:51.697Z",
@@ -1619,14 +1619,14 @@
     "gen5/politoed.png": "2026-12-15T02:40:51.697Z",
     "ani/decidueye-hisui.gif": "2026-12-15T02:40:51.697Z",
     "gen5/decidueye-hisui.png": "2026-12-15T02:40:51.697Z",
-    "ani/heatran-mega.gif": "2026-12-20T12:28:40.840Z",
-    "ani/tatsugiri-stretchymega.gif": "2026-12-20T12:32:05.211Z",
-    "ani/baxcalibur-mega.gif": "2026-12-20T12:28:40.840Z",
-    "gen5/pyroar-mega.png": "2026-12-20T12:28:40.840Z",
-    "ani/absol-megaz.gif": "2026-12-20T12:28:40.840Z",
-    "ani/lucario-megaz.gif": "2026-12-20T12:28:40.840Z",
-    "gen5/malamar-mega.png": "2026-12-20T12:28:40.840Z",
-    "gen5/scrafty-mega.png": "2026-12-20T12:28:40.840Z",
+    "ani/heatran-mega.gif": "2026-12-21T21:08:53.216Z",
+    "ani/tatsugiri-stretchymega.gif": "2026-12-21T21:12:20.091Z",
+    "ani/baxcalibur-mega.gif": "2026-12-21T21:08:53.216Z",
+    "gen5/pyroar-mega.png": "2026-12-21T21:08:53.216Z",
+    "ani/absol-megaz.gif": "2026-12-21T21:08:53.216Z",
+    "ani/lucario-megaz.gif": "2026-12-21T21:08:53.216Z",
+    "gen5/malamar-mega.png": "2026-12-21T21:08:53.216Z",
+    "gen5/scrafty-mega.png": "2026-12-21T21:08:53.216Z",
     "ani/gogoat.gif": "2026-12-15T02:48:08.597Z",
     "gen5/gogoat.png": "2026-12-15T02:48:08.597Z",
     "ani/alcremie-rainbowswirl.gif": "2026-12-15T02:48:08.597Z",
@@ -1640,8 +1640,8 @@
     "ani/alakazam.gif": "2026-12-15T02:48:08.597Z",
     "gen5/alakazam.png": "2026-12-15T02:48:08.597Z",
     "ani/eelektross-mega.gif": "2026-12-21T10:48:29.488Z",
-    "gen5/eelektross-mega.png": "2026-12-20T12:32:05.211Z",
-    "dex/eelektross-mega.png": "2026-12-20T12:32:05.211Z",
+    "gen5/eelektross-mega.png": "2026-12-21T21:12:20.091Z",
+    "dex/eelektross-mega.png": "2026-12-21T21:12:20.091Z",
     "ani/dracovish.gif": "2026-12-15T02:48:08.597Z",
     "gen5/dracovish.png": "2026-12-15T02:48:08.597Z",
     "ani/excadrill-mega.gif": "2026-12-21T10:48:29.488Z",
@@ -1798,10 +1798,10 @@
     "gen5/avalugg-hisui.png": "2026-12-15T03:04:57.975Z",
     "ani/heracross-mega.gif": "2026-12-15T03:04:57.975Z",
     "gen5/heracross-mega.png": "2026-12-15T03:04:57.975Z",
-    "ani/falinks-mega.gif": "2026-12-20T19:27:25.087Z",
+    "ani/falinks-mega.gif": "2026-12-21T21:12:20.091Z",
     "gen5/falinks-mega.png": "2026-12-21T00:30:42.901Z",
     "dex/falinks-mega.png": "2026-12-21T00:30:42.901Z",
-    "ani/scolipede-mega.gif": "2026-12-20T19:27:25.087Z",
+    "ani/scolipede-mega.gif": "2026-12-21T21:12:20.091Z",
     "gen5/scolipede-mega.png": "2026-12-21T00:30:42.901Z",
     "dex/scolipede-mega.png": "2026-12-21T00:30:42.901Z",
     "ani/ampharos.gif": "2026-12-15T13:25:30.520Z",
@@ -2284,7 +2284,7 @@
     "gen5/anorith.png": "2026-12-15T14:17:38.994Z",
     "ani/mantyke.gif": "2026-12-15T14:17:38.994Z",
     "gen5/mantyke.png": "2026-12-15T14:17:38.994Z",
-    "ani/ferroseed.gif": "2026-12-20T19:27:25.087Z",
+    "ani/ferroseed.gif": "2026-12-21T21:12:20.091Z",
     "gen5/ferroseed.png": "2026-12-15T14:17:38.994Z",
     "ani/kubfu.gif": "2026-12-15T14:17:38.994Z",
     "gen5/kubfu.png": "2026-12-15T14:17:38.994Z",
@@ -2378,7 +2378,7 @@
     "gen5/tatsugiri-curlymega.png": "2026-12-15T16:16:30.072Z",
     "ani/tatsugiri-droopymega.gif": "2026-12-21T00:27:20.016Z",
     "gen5/tatsugiri-droopymega.png": "2026-12-15T16:16:30.072Z",
-    "ani/meowstic-mmega.gif": "2026-12-20T19:27:25.087Z",
+    "ani/meowstic-mmega.gif": "2026-12-21T21:12:20.091Z",
     "gen5/meowstic-mmega.png": "2026-12-15T16:16:30.072Z",
     "ani/toxapex.gif": "2026-12-15T18:46:08.599Z",
     "gen5/toxapex.png": "2026-12-15T18:46:08.599Z",
@@ -2420,11 +2420,11 @@
     "gen5/mamoswine.png": "2026-12-15T18:46:08.599Z",
     "gen5/baxcalibur-mega.png": "2026-12-15T18:46:08.599Z",
     "ani/blaziken.gif": "2026-12-15T18:46:08.599Z",
-    "ani/ironleaves.gif": "2026-12-20T12:28:40.840Z",
-    "ani/ironthorns.gif": "2026-12-20T12:28:40.840Z",
-    "ani/rillaboom-gmax.gif": "2026-12-20T12:28:40.840Z",
-    "ani/blastoise-gmax.gif": "2026-12-20T12:28:40.840Z",
-    "ani/urshifu-rapidstrikegmax.gif": "2026-12-20T12:28:40.840Z",
+    "ani/ironleaves.gif": "2026-12-21T21:08:53.216Z",
+    "ani/ironthorns.gif": "2026-12-21T21:08:53.216Z",
+    "ani/rillaboom-gmax.gif": "2026-12-21T21:08:53.216Z",
+    "ani/blastoise-gmax.gif": "2026-12-21T21:08:53.216Z",
+    "ani/urshifu-rapidstrikegmax.gif": "2026-12-21T21:08:53.216Z",
     "ani/gourgeist-super.gif": "2026-12-15T18:50:14.525Z",
     "gen5/gourgeist-super.png": "2026-12-15T18:50:14.525Z",
     "ani/gourgeist-small.gif": "2026-12-15T18:50:14.525Z",
