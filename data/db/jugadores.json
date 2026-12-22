@@ -1288,6 +1288,7 @@
 {"id":"haraldhd","nombre":"HaraldHD","alias":[],"pais":null,"division":"masters","redes":{},"oculto":false,"automatico":true},
 {"id":"hari","nombre":"Hari","alias":[],"pais":"FR","division":"masters","redes":{},"oculto":false,"automatico":true},
 {"id":"hariharanmathavan","nombre":"Hariharan Mathavan","alias":[],"pais":null,"division":"masters","redes":{},"oculto":false,"automatico":true},
+{"id":"hariom","nombre":"Hari_Om","alias":[],"pais":"IN","division":"masters","redes":{},"oculto":false,"automatico":true},
 {"id":"harjapb","nombre":"Harjap B.","alias":[],"pais":"AU","division":"senior","redes":{},"oculto":false,"automatico":true},
 {"id":"harodtheone","nombre":"HarodTheOne","alias":[],"pais":"DE","division":"masters","redes":{},"oculto":false,"automatico":true},
 {"id":"harroldkhoo","nombre":"Harrold Khoo","alias":[],"pais":null,"division":"masters","redes":{},"oculto":false,"automatico":true},
