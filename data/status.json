@@ -1,13 +1,13 @@
 {
-  "fecha": "2026-12-22T02:42:29.858Z",
-  "duracion_ms": 76545,
+  "fecha": "2026-12-22T10:22:27.643Z",
+  "duracion_ms": 68751,
   "torneos_revisados": 1346,
   "torneos_nuevos": 1,
   "equipos_nuevos": 5,
   "totales": {
-    "torneos": 1682,
-    "equipos": 7973,
-    "jugadores": 3771
+    "torneos": 1683,
+    "equipos": 7978,
+    "jugadores": 3773
   },
   "revisar": 150,
   "fuentes": [
