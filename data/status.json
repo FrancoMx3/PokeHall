@@ -1,13 +1,13 @@
 {
-  "fecha": "2026-12-23T19:03:49.371Z",
-  "duracion_ms": 74358,
-  "torneos_revisados": 1345,
-  "torneos_nuevos": 0,
-  "equipos_nuevos": 0,
+  "fecha": "2026-12-24T01:31:08.921Z",
+  "duracion_ms": 80315,
+  "torneos_revisados": 1347,
+  "torneos_nuevos": 2,
+  "equipos_nuevos": 10,
   "totales": {
-    "torneos": 1684,
-    "equipos": 7983,
-    "jugadores": 3776
+    "torneos": 1686,
+    "equipos": 7993,
+    "jugadores": 3779
   },
   "revisar": 150,
   "fuentes": [
@@ -27,9 +27,7 @@
       "revisados": 304,
       "nuevos": 0,
       "errores": [],
-      "avisos": [
-        "Sin cambios desde la última ejecución"
-      ]
+      "avisos": []
     },
     {
       "fuente": "vgcpastes-m-c",
@@ -323,8 +321,8 @@
       "fuente": "limitless",
       "ok": true,
       "omitida": false,
-      "revisados": 1458,
-      "nuevos": 0,
+      "revisados": 1461,
+      "nuevos": 10,
       "errores": [],
       "avisos": [
         "Sin LIMITLESS_API_KEY: se usa el acceso público de la API"
