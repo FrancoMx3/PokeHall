@@ -1,9 +1,9 @@
 {
-  "fecha": "2026-12-26T10:09:43.139Z",
-  "duracion_ms": 58988,
-  "torneos_revisados": 1346,
-  "torneos_nuevos": 1,
-  "equipos_nuevos": 5,
+  "fecha": "2026-12-26T17:43:01.459Z",
+  "duracion_ms": 71652,
+  "torneos_revisados": 1345,
+  "torneos_nuevos": 0,
+  "equipos_nuevos": 0,
   "totales": {
     "torneos": 1688,
     "equipos": 8003,
@@ -323,8 +323,8 @@
       "fuente": "limitless",
       "ok": true,
       "omitida": false,
-      "revisados": 1365,
-      "nuevos": 5,
+      "revisados": 1366,
+      "nuevos": 0,
       "errores": [],
       "avisos": [
         "Sin LIMITLESS_API_KEY: se usa el acceso público de la API"
