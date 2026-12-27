@@ -1745,6 +1745,32 @@
   },
   {
     "tipo": "posible_homonimo",
+    "mensaje": "\"Magic_rana\" aparece con países distintos (IT, KR): ¿son la misma persona?",
+    "torneo_id": null,
+    "jugador": "Magic_rana",
+    "fuentes": [
+      "limitless",
+      "pokepaste",
+      "vgcpastes"
+    ],
+    "detalle": {
+      "paises": [
+        "IT",
+        "KR"
+      ],
+      "equipos": [
+        "8b9c0165bb18",
+        "658104491469",
+        "c8ac9d61f394",
+        "f4f8fd35e9e1",
+        "396e23533cd2",
+        "a28094a8c013",
+        "9965e9c5e643"
+      ]
+    }
+  },
+  {
+    "tipo": "posible_homonimo",
     "mensaje": "\"Noktuska\" aparece con países distintos (US, FR): ¿son la misma persona?",
     "torneo_id": null,
     "jugador": "Noktuska",
@@ -1802,31 +1828,6 @@
         "cbca30884a2b",
         "c30a00bec500",
         "ff0acb9ca39a"
-      ]
-    }
-  },
-  {
-    "tipo": "posible_homonimo",
-    "mensaje": "\"Magic_rana\" aparece con países distintos (KR, IT): ¿son la misma persona?",
-    "torneo_id": null,
-    "jugador": "Magic_rana",
-    "fuentes": [
-      "limitless",
-      "pokepaste",
-      "vgcpastes"
-    ],
-    "detalle": {
-      "paises": [
-        "KR",
-        "IT"
-      ],
-      "equipos": [
-        "658104491469",
-        "c8ac9d61f394",
-        "f4f8fd35e9e1",
-        "396e23533cd2",
-        "a28094a8c013",
-        "9965e9c5e643"
       ]
     }
   },
