@@ -1,6 +1,6 @@
 {
-  "fecha": "2026-12-29T17:20:44.140Z",
-  "duracion_ms": 69672,
+  "fecha": "2026-12-29T23:44:35.349Z",
+  "duracion_ms": 68555,
   "torneos_revisados": 1345,
   "torneos_nuevos": 0,
   "equipos_nuevos": 0,
@@ -355,7 +355,9 @@
       "revisados": 46,
       "nuevos": 0,
       "errores": [],
-      "avisos": []
+      "avisos": [
+        "Tabla de campeones desde la caché: HTTP 403 en https://bulbapedia.bulbagarden.net/w/api.php?action=parse&page=World%20Championships&prop=wikitext&format=json&redirects=1"
+      ]
     },
     {
       "fuente": "pokepaste",
