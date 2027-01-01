@@ -1,6 +1,6 @@
 {
-  "fecha": "2026-12-31T23:40:43.435Z",
-  "duracion_ms": 71924,
+  "fecha": "2027-01-01T07:03:17.968Z",
+  "duracion_ms": 58951,
   "torneos_revisados": 1345,
   "torneos_nuevos": 0,
   "equipos_nuevos": 0,
@@ -24,12 +24,10 @@
       "fuente": "vgcpastes-m-d",
       "ok": true,
       "omitida": false,
-      "revisados": 304,
-      "nuevos": 0,
+      "revisados": 303,
+      "nuevos": 7,
       "errores": [],
-      "avisos": [
-        "Sin cambios desde la última ejecución"
-      ]
+      "avisos": []
     },
     {
       "fuente": "vgcpastes-m-c",
@@ -61,6 +59,7 @@
       "nuevos": 0,
       "errores": [],
       "avisos": [
+        "Sin cambios desde la última ejecución",
         "PC892: fila incompleta (fecha o especies), se omite"
       ]
     },
@@ -323,7 +322,7 @@
       "fuente": "limitless",
       "ok": true,
       "omitida": false,
-      "revisados": 1393,
+      "revisados": 1394,
       "nuevos": 0,
       "errores": [],
       "avisos": [
