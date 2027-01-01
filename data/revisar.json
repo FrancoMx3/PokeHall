@@ -1771,6 +1771,38 @@
   },
   {
     "tipo": "posible_homonimo",
+    "mensaje": "\"Ko Tsukide\" aparece con países distintos (UK, JP): ¿son la misma persona?",
+    "torneo_id": null,
+    "jugador": "Ko Tsukide",
+    "fuentes": [
+      "pokepaste",
+      "vgcpastes",
+      "pokedata",
+      "limitless",
+      "bulbapedia"
+    ],
+    "detalle": {
+      "paises": [
+        "UK",
+        "JP"
+      ],
+      "equipos": [
+        "b22f5ef4b883",
+        "3b8e0f8bdf1f",
+        "2a1385d6f8d0",
+        "b60783e2e589",
+        "ca49f2adf1f0",
+        "afa6b959b87d",
+        "7d7d732280d5",
+        "9a0c71415297",
+        "dadee735eadf",
+        "a58eea744e4e",
+        "911c29c05142"
+      ]
+    }
+  },
+  {
+    "tipo": "posible_homonimo",
     "mensaje": "\"Noktuska\" aparece con países distintos (US, FR): ¿son la misma persona?",
     "torneo_id": null,
     "jugador": "Noktuska",
@@ -1828,37 +1860,6 @@
         "cbca30884a2b",
         "c30a00bec500",
         "ff0acb9ca39a"
-      ]
-    }
-  },
-  {
-    "tipo": "posible_homonimo",
-    "mensaje": "\"Ko Tsukide\" aparece con países distintos (UK, JP): ¿son la misma persona?",
-    "torneo_id": null,
-    "jugador": "Ko Tsukide",
-    "fuentes": [
-      "pokepaste",
-      "vgcpastes",
-      "pokedata",
-      "limitless",
-      "bulbapedia"
-    ],
-    "detalle": {
-      "paises": [
-        "UK",
-        "JP"
-      ],
-      "equipos": [
-        "3b8e0f8bdf1f",
-        "2a1385d6f8d0",
-        "b60783e2e589",
-        "ca49f2adf1f0",
-        "afa6b959b87d",
-        "7d7d732280d5",
-        "9a0c71415297",
-        "dadee735eadf",
-        "a58eea744e4e",
-        "911c29c05142"
       ]
     }
   },
