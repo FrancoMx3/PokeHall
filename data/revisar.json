@@ -1745,6 +1745,27 @@
   },
   {
     "tipo": "posible_homonimo",
+    "mensaje": "\"Banana Free\" aparece con países distintos (VN, US): ¿son la misma persona?",
+    "torneo_id": null,
+    "jugador": "Banana Free",
+    "fuentes": [
+      "limitless"
+    ],
+    "detalle": {
+      "paises": [
+        "VN",
+        "US"
+      ],
+      "equipos": [
+        "8a674dd9e408",
+        "692159cd323c",
+        "b30969a400c5",
+        "ddda34b0c442"
+      ]
+    }
+  },
+  {
+    "tipo": "posible_homonimo",
     "mensaje": "\"Magic_rana\" aparece con países distintos (IT, KR): ¿son la misma persona?",
     "torneo_id": null,
     "jugador": "Magic_rana",

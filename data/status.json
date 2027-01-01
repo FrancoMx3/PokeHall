@@ -1,15 +1,15 @@
 {
-  "fecha": "2027-01-01T17:30:59.145Z",
-  "duracion_ms": 74916,
-  "torneos_revisados": 1354,
-  "torneos_nuevos": 6,
-  "equipos_nuevos": 7,
+  "fecha": "2027-01-01T23:46:45.067Z",
+  "duracion_ms": 79174,
+  "torneos_revisados": 1355,
+  "torneos_nuevos": 1,
+  "equipos_nuevos": 5,
   "totales": {
-    "torneos": 1703,
-    "equipos": 8055,
-    "jugadores": 3800
+    "torneos": 1704,
+    "equipos": 8060,
+    "jugadores": 3801
   },
-  "revisar": 150,
+  "revisar": 151,
   "fuentes": [
     {
       "fuente": "jugadores",
@@ -25,9 +25,11 @@
       "ok": true,
       "omitida": false,
       "revisados": 417,
-      "nuevos": 7,
+      "nuevos": 0,
       "errores": [],
-      "avisos": []
+      "avisos": [
+        "Sin cambios desde la última ejecución"
+      ]
     },
     {
       "fuente": "vgcpastes-m-c",
@@ -58,7 +60,9 @@
       "revisados": 1104,
       "nuevos": 0,
       "errores": [],
-      "avisos": []
+      "avisos": [
+        "Sin cambios desde la última ejecución"
+      ]
     },
     {
       "fuente": "vgcpastes-sv-j",
@@ -319,8 +323,8 @@
       "fuente": "limitless",
       "ok": true,
       "omitida": false,
-      "revisados": 1394,
-      "nuevos": 0,
+      "revisados": 1396,
+      "nuevos": 5,
       "errores": [],
       "avisos": [
         "Sin LIMITLESS_API_KEY: se usa el acceso público de la API"
@@ -360,7 +364,7 @@
       "ok": true,
       "omitida": false,
       "revisados": 1579,
-      "nuevos": 7,
+      "nuevos": 0,
       "errores": [],
       "avisos": [
         "Paste 3f1172f05dbb7228: no coincide con el equipo de Arsal Puri",
