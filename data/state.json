@@ -1,26 +1,26 @@
 {
   "version": 1,
-  "ultima_ejecucion": "2027-01-01T23:46:45.067Z",
+  "ultima_ejecucion": "2027-01-02T06:33:42.393Z",
   "fuentes": {
     "vgcpastes-m-d": {
       "procesados": {},
       "hash": "1e04dabd27b00703b47ddb75b1322de3f710ae41",
-      "actualizado": "2027-01-01T23:46:45.067Z"
+      "actualizado": "2027-01-02T06:33:42.393Z"
     },
     "vgcpastes-m-c": {
       "procesados": {},
       "hash": "732ee044a3a4460bf3264fd86c7e472e2ecdf5bc",
-      "actualizado": "2027-01-01T23:46:45.067Z"
+      "actualizado": "2027-01-02T06:33:42.393Z"
     },
     "vgcpastes-m-b": {
       "procesados": {},
       "hash": "8310fd0bbf5d26ddb7632a01433cd84733e7c7ea",
-      "actualizado": "2027-01-01T23:46:45.067Z"
+      "actualizado": "2027-01-02T06:33:42.393Z"
     },
     "vgcpastes-m-a": {
       "procesados": {},
       "hash": "8105d9aad58758632ac66dc8e7a19814f2e50a59",
-      "actualizado": "2027-01-01T23:46:45.067Z"
+      "actualizado": "2027-01-02T06:33:42.393Z"
     },
     "limitless": {
       "procesados": {
@@ -1175,80 +1175,81 @@
         "6afff41de0b5cca158bb96d2": "2026-12-30",
         "6b1eaffc0b0fde77631dd0bc": "2026-12-30",
         "6b254679d5f70d6bd1a1b48a": "2026-12-31",
-        "6ad8eea18a8383117e3f0bb6": "2027-01-01"
+        "6ad8eea18a8383117e3f0bb6": "2027-01-01",
+        "6b32346005a20e299439ccbe": "2027-01-02"
       },
-      "actualizado": "2027-01-01T23:46:45.067Z",
+      "actualizado": "2027-01-02T06:33:42.393Z",
       "cursores": {
-        "M-D": "2027-01-01",
-        "M-C": "2027-01-01",
-        "M-B": "2027-01-01",
-        "M-A": "2027-01-01",
-        "SVI": "2027-01-01",
-        "SVH": "2027-01-01",
-        "SVG": "2027-01-01",
-        "SVF": "2027-01-01",
-        "SVE": "2027-01-01",
-        "VGC23": "2027-01-01",
-        "CUSTOM": "2027-01-01",
-        "23S3": "2027-01-01",
-        "23S2": "2027-01-01",
-        "23S1": "2027-01-01",
-        "VGC22": "2027-01-01"
+        "M-D": "2027-01-02",
+        "M-C": "2027-01-02",
+        "M-B": "2027-01-02",
+        "M-A": "2027-01-02",
+        "SVI": "2027-01-02",
+        "SVH": "2027-01-02",
+        "SVG": "2027-01-02",
+        "SVF": "2027-01-02",
+        "SVE": "2027-01-02",
+        "VGC23": "2027-01-02",
+        "CUSTOM": "2027-01-02",
+        "23S3": "2027-01-02",
+        "23S2": "2027-01-02",
+        "23S1": "2027-01-02",
+        "VGC22": "2027-01-02"
       }
     },
     "pokepaste": {
       "procesados": {},
-      "actualizado": "2027-01-01T23:46:45.067Z"
+      "actualizado": "2027-01-02T06:33:42.393Z"
     },
     "vgcpastes-sv-j": {
       "procesados": {},
       "hash": "0fb1915ed5474652a79a8f02238285d6a3c44e24",
-      "actualizado": "2027-01-01T23:46:45.067Z"
+      "actualizado": "2027-01-02T06:33:42.393Z"
     },
     "vgcpastes-sv-i": {
       "procesados": {},
       "hash": "ffb7ba9b7ca6fb7a8c1fdbbaf9cb82ec189f39fc",
-      "actualizado": "2027-01-01T23:46:45.067Z"
+      "actualizado": "2027-01-02T06:33:42.393Z"
     },
     "vgcpastes-sv-h": {
       "procesados": {},
       "hash": "c13abc73d51baeb8fc10056aa9009c2089535e03",
-      "actualizado": "2027-01-01T23:46:45.067Z"
+      "actualizado": "2027-01-02T06:33:42.393Z"
     },
     "vgcpastes-sv-g": {
       "procesados": {},
       "hash": "d855fa0917c1738c8697d5e56a237c4536d011dc",
-      "actualizado": "2027-01-01T23:46:45.067Z"
+      "actualizado": "2027-01-02T06:33:42.393Z"
     },
     "vgcpastes-sv-f": {
       "procesados": {},
       "hash": "29cf5a2f7e2acf9dac9e8543a74e04c2a4370885",
-      "actualizado": "2027-01-01T23:46:45.067Z"
+      "actualizado": "2027-01-02T06:33:42.393Z"
     },
     "vgcpastes-sv-e": {
       "procesados": {},
       "hash": "7f6ba59ad7e80cc06888dd3094d12c05811176e6",
-      "actualizado": "2027-01-01T23:46:45.067Z"
+      "actualizado": "2027-01-02T06:33:42.393Z"
     },
     "vgcpastes-sv-d": {
       "procesados": {},
       "hash": "3eec39f3a911fc5e3bdfa2a8c032d179617eb13f",
-      "actualizado": "2027-01-01T23:46:45.067Z"
+      "actualizado": "2027-01-02T06:33:42.393Z"
     },
     "vgcpastes-sv-c": {
       "procesados": {},
       "hash": "9252c58b6e8af4ae607a635e8a3d2bf53f405c9b",
-      "actualizado": "2027-01-01T23:46:45.067Z"
+      "actualizado": "2027-01-02T06:33:42.393Z"
     },
     "vgcpastes-sv-b": {
       "procesados": {},
       "hash": "27d80dbb0b89cccc08c1ee489306ce54d97f2927",
-      "actualizado": "2027-01-01T23:46:45.067Z"
+      "actualizado": "2027-01-02T06:33:42.393Z"
     },
     "vgcpastes-sv-a": {
       "procesados": {},
       "hash": "e4312d09a2c33d6f6daf56bcf99b5406ba750312",
-      "actualizado": "2027-01-01T23:46:45.067Z"
+      "actualizado": "2027-01-02T06:33:42.393Z"
     },
     "pokedata": {
       "procesados": {
@@ -1404,31 +1405,31 @@
         "antiguo:0000021": "2026-12-14",
         "antiguo:0000020": "2026-12-14"
       },
-      "actualizado": "2027-01-01T23:46:45.067Z"
+      "actualizado": "2027-01-02T06:33:42.393Z"
     },
     "bulbapedia": {
       "procesados": {},
-      "actualizado": "2027-01-01T23:46:45.067Z"
+      "actualizado": "2027-01-02T06:33:42.393Z"
     },
     "vgcpastes-m-c-destacados": {
       "procesados": {},
       "hash": "eecff8ad88f127487a3a11435b99e9e46cb3cf57",
-      "actualizado": "2027-01-01T23:46:45.067Z"
+      "actualizado": "2027-01-02T06:33:42.393Z"
     },
     "vgcpastes-m-b-destacados": {
       "procesados": {},
       "hash": "210c0d557776d4dae786de3a4ee962fd8041b50f",
-      "actualizado": "2027-01-01T23:46:45.067Z"
+      "actualizado": "2027-01-02T06:33:42.393Z"
     },
     "vgcpastes-m-a-destacados": {
       "procesados": {},
       "hash": "3da7806187528c6c1a2242112ff83178121a1cba",
-      "actualizado": "2027-01-01T23:46:45.067Z"
+      "actualizado": "2027-01-02T06:33:42.393Z"
     },
     "vgcpastes-sv-i-destacados": {
       "procesados": {},
       "hash": "f06d1cf831d543f83ac62cc7efd486cde3d97622",
-      "actualizado": "2027-01-01T23:46:45.067Z"
+      "actualizado": "2027-01-02T06:33:42.393Z"
     },
     "vgcpastes-sv-f-destacados": {
       "procesados": {}
@@ -1436,17 +1437,17 @@
     "vgcpastes-sv-g-destacados": {
       "procesados": {},
       "hash": "e3906f59d4c30ce80634afe522cd2eb3941550fc",
-      "actualizado": "2027-01-01T23:46:45.067Z"
+      "actualizado": "2027-01-02T06:33:42.393Z"
     },
     "vgcpastes-sv-h-destacados": {
       "procesados": {},
       "hash": "a348d8a0be532dde937fd4cc42f8b90ef2e86bd2",
-      "actualizado": "2027-01-01T23:46:45.067Z"
+      "actualizado": "2027-01-02T06:33:42.393Z"
     },
     "vgcpastes-sv-j-destacados": {
       "procesados": {},
       "hash": "ef8fc5dd97f3e697091a8f3e642f6646e56032ef",
-      "actualizado": "2027-01-01T23:46:45.067Z"
+      "actualizado": "2027-01-02T06:33:42.393Z"
     }
   },
   "sprites_faltantes": {
