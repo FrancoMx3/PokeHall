@@ -1,13 +1,13 @@
 {
-  "fecha": "2027-01-02T06:33:42.393Z",
-  "duracion_ms": 76155,
+  "fecha": "2027-01-02T16:21:46.440Z",
+  "duracion_ms": 77042,
   "torneos_revisados": 1355,
   "torneos_nuevos": 1,
   "equipos_nuevos": 5,
   "totales": {
-    "torneos": 1705,
-    "equipos": 8065,
-    "jugadores": 3804
+    "torneos": 1706,
+    "equipos": 8070,
+    "jugadores": 3806
   },
   "revisar": 151,
   "fuentes": [
@@ -323,7 +323,7 @@
       "fuente": "limitless",
       "ok": true,
       "omitida": false,
-      "revisados": 1398,
+      "revisados": 1399,
       "nuevos": 5,
       "errores": [],
       "avisos": [
